@@ -44,8 +44,9 @@ Order: see ROADMAP.md.
 - Trading: creature-for-creature only in v1?
 - Gifting: lifetime cap, and in-room only or also remote?
 - Does accepting a circle invite from the friends list (ENC-032) automatically make the two players friends?
-- Invite: code expiry and per-player invite limit?
-- Invite: is the gift creature optional, and which creatures are giftable?
+- First-friend eggs: which two parents produce them? The new player has no creature yet.
+- First-friend eggs: does the existing player get this egg for every new player they befriend, and is there a cap?
+- First-friend payout: how does the optional gift creature fit now?
 - Reward design for passing encounters.
 - Daily passing-encounter cap?
 - Nearby list cap at school scale?

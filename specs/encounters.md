@@ -5,7 +5,7 @@ Status: Proposed, except ENC-001â€“ENC-005, ENC-019, ENC-021, ENC-022, ENC-030â€
 - ENC-002 Agreed: The encounters list shows only generated name, showcase creature, and coarse time. No location or distance.
 - ENC-003 Agreed: The only way forward from an encounter is a friend request from that list. The other player accepts, and they become friends. BLE plus mutual Confirm means request and accept from the encounters list.
 - ENC-004 Agreed: A QR scan skips the encounters list and makes the two players friends directly. Mutual and in person. Scan is on-device; frames are not stored.
-- ENC-033 Agreed: A new-player invite is redeemed only by that in-app QR scan after an in-person BLE encounter (ONB-004, ONB-006). No remote invite links.
+- ENC-033 Agreed: A new player's first friendship is the in-person QR flow (ENC-004). No invite codes or links. Payout: ONB-004.
 - ENC-005 Agreed: No physical phone-to-phone NFC tap.
 - ENC-006 MUST: Each player shows a 3-creature showcase.
 - ENC-007 MUST: Passing can still grant the one-way pass reward. Friendship uses ENC-003 or ENC-004 only.
