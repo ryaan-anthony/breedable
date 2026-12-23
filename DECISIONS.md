@@ -3,7 +3,7 @@ One line each: date, decision, why. Newest last.
 
 - 2026-12-23: Docs are AGENTS.md, SPEC.md (index), specs/ (max 40 lines each) and DECISIONS.md. Why: Ryan reads everything; agents load only what they need.
 - 2026-12-23: Every PR gets an independent fresh-context review for scope, drift, security and tests; the author addresses findings. Why: catch drift and security issues before merge.
-- 2026-12-23: Agents merge once review passes, except design decisions, which Ryan approves from screenshots. Why: keep momentum; Ryan owns the look and feel.
+- 2026-12-23: Design and mockup decisions need Ryan's approval from screenshots. Why: Ryan owns the look and feel.
 - 2026-12-23: Ryan renders the characters; agents spec only what the game needs from a model. Why: Ryan owns the art.
 - 2026-12-23: Design for players under 13 (COPPA). Why: Ryan expects children to play.
 - 2026-12-23: v1 has no login; identity is an anonymous app-generated ID; optional parent account later. Why: no personal info means no parental consent needed (COPPA 312.5(c)(7)); Toca Boca World shipped this way.
@@ -19,3 +19,4 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: Creatures have no individual names or nicknames and cannot be renamed; a creature is shown by its species name only. Why: Ryan; no free text; keeps it simple; species identity is the point.
 - 2026-12-23: Each breed gives both players an egg. Each egg is rolled independently from the same two parents with a separate seed, so the offspring are full siblings with different genes and cannot breed together. Why: Ryan; fair; no fighting over one egg; encourages new bloodlines.
 - 2026-12-23: Block breeding pairs within two generations: parent-child, grandparent-grandchild, full siblings, and half siblings. Cousins and more distant relatives may breed with no special penalty. Why: Ryan; close kin stay blocked; shared ancestry already raises the chance hidden recessives express, including rare or dull traits.
+- 2026-12-23: Ryan reviews the first few PRs himself before merge. Until he says otherwise, PRs wait for his approval even after independent review passes. Why: Ryan; confirm we're on the right track early.

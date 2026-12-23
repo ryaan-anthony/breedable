@@ -36,4 +36,4 @@ Rules for every agent on Breedable. Brevity is a requirement: say each thing onc
 - A separate agent with fresh context reviews the diff against AGENTS.md, SPEC.md, touched specs and DECISIONS.md.
 - Checks: scope (Agreed IDs only, nothing extra), drift (no contradiction with specs or decisions), security (server authority, authz on every endpoint, input validation, no secrets or raw location/BLE data in code or logs, dependency vulns), tests.
 - Findings are blocking or non-blocking. The author answers each with a fix or a reason. Re-review until no blockers.
-- Merge once review passes. Exception: design and mockup decisions need Ryan's approval first, via screenshots.
+- Ryan reviews the first few PRs himself before merge. Until he says otherwise, PRs wait for his approval even after independent review passes. Design and mockup decisions still need his approval via screenshots.
