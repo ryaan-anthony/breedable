@@ -5,7 +5,7 @@ Status: Proposed, except BRD-001 Locked and BRD-002–BRD-010 Agreed.
 - BRD-002 Agreed: Cooldown is additive, per creature: 4h after the first breed, +3h each subsequent breed (4, 7, 10, 13, 16...).
 - BRD-003 Agreed: No hard lifetime breed limit. The growing cooldown (BRD-002) is the soft cap. This is not visual aging (COL-003).
 - BRD-004 Agreed: Block pairs within two generations: parent-child, grandparent-grandchild, full siblings, and half siblings. Cousins and more distant relatives may breed, with no special penalty.
-- BRD-005 Agreed: No global or per-player breeding cap. A per-pair cooldown applies to breeding requests between any two specific players. Duration TBD.
+- BRD-005 Agreed: No global or per-player breeding cap. The per-pair breeding-request cooldown between two specific players doubles: a short first cooldown, then each later request between the same pair doubles the wait. Starting duration TBD.
 - BRD-006 Agreed: Cross-player breeding requires the two players to be in the same room as friends (ENC-031), or to share a circle. Both still approve. Creature cooldowns, per-pair cooldown, and relative rules still apply.
 - BRD-007 Agreed: Eggs from breeding incubate 5 minutes, then hatch. No maturity period: a hatched creature can breed right away, subject to BRD-002 cooldown and BRD-004. First-friend eggs: ONB-007.
 - BRD-008 Agreed: Each breed gives both players an egg. Each egg is rolled independently from the same two parents, with a separate seed. The offspring are full siblings with different genes. Full siblings cannot breed (BRD-004).

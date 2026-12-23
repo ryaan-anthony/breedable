@@ -44,7 +44,8 @@ Order: see ROADMAP.md.
 - Gifting: lifetime cap, and in-room only or also remote?
 - Does accepting a circle invite from the friends list (ENC-032) automatically make the two players friends?
 - First-friend eggs: does the existing player get this egg for every new player they befriend, and is there a cap?
-- Per-pair breeding cooldown duration (BRD-005)?
+- Per-pair breeding-request cooldown starting duration (BRD-005)? Should let a few breeds fit in one session. Suggestion only, not decided: 30 min, giving 30m, 1h, 2h, 4h...
+- Per-pair breeding-request cooldown: whether and when the curve resets (for example after a quiet period)?
 - Push in v1: TEC-011 lists push as Later / maybe, but BRD-010 and TRD-007 imply push if permitted. Which wins?
 - First-friend payout: how does the optional gift creature fit now?
 - Reward design for passing encounters.
