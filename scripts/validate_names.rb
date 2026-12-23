@@ -144,7 +144,9 @@ def validate!
     riesling zinfandel vermouth daiquiri firewater intoxicant angelic blessed
     devout divine heavenly pious sacred saintly spiritual worshipped alluring
     chaste curvaceous curvy foxy saucy shapely childlike mature youthful elder
-    locoweed
+    locoweed hot desirous enticing luscious steamy juicy penetrating yearning
+    moist strangler firebug gamecock salmonella escherichia streptococci cootie
+    pansy
   ]
   (adjectives + nouns).each do |word|
     fail!(errors, "NAM-007/PRV-006: username word #{word} is not kid-safe") if unsafe.include?(word)

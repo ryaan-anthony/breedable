@@ -123,6 +123,7 @@ blonde
 blooming
 blossoming
 blue
+bluish
 blush
 blushing
 blustery
@@ -152,6 +153,7 @@ broadening
 bronze
 brotherly
 brown
+brownish
 bubbly
 bulbous
 bullish
@@ -342,7 +344,6 @@ deluxe
 denim
 dependable
 deserving
-desirous
 detachable
 determined
 developing
@@ -425,7 +426,6 @@ enough
 enterprising
 entertaining
 enthusiastic
-enticing
 entire
 enviable
 epic
@@ -605,9 +605,11 @@ gratifying
 gravel
 gravelly
 gray
+grayish
 great
 greatest
 green
+greenish
 gregarious
 grinning
 groovy
@@ -649,7 +651,6 @@ honored
 hopeful
 horizontal
 hospitable
-hot
 huge
 humane
 humble
@@ -722,7 +723,6 @@ joyful
 joyous
 jubilant
 judicious
-juicy
 jumbo
 just
 keen
@@ -773,7 +773,6 @@ lucid
 lucky
 luminous
 lunar
-luscious
 lush
 lustrous
 luxuriant
@@ -837,7 +836,6 @@ moderate
 modern
 modest
 modish
-moist
 momentous
 monumental
 moral
@@ -937,7 +935,6 @@ pebbly
 pecan
 peculiar
 peerless
-penetrating
 penny
 pensive
 peppermint
@@ -958,6 +955,7 @@ picked
 picturesque
 pine
 pink
+pinkish
 pithy
 placid
 plain
@@ -1050,6 +1048,7 @@ recent
 receptive
 rectangular
 red
+reddish
 reed
 reedy
 refined
@@ -1244,7 +1243,6 @@ staunch
 steadfast
 steady
 stealthy
-steamy
 steel
 steely
 stellar
@@ -1495,7 +1493,6 @@ worthy
 woven
 wriggly
 wrinkly
-yearning
 yeasty
 yellow
 yielding

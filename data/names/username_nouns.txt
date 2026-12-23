@@ -383,7 +383,6 @@ cookie
 cookout
 cooky
 coot
-cootie
 copper
 copperhead
 copra
@@ -577,7 +576,6 @@ engine
 envelope
 ephemeral
 escarole
-escherichia
 espresso
 essential
 estuary
@@ -612,7 +610,6 @@ fiord
 fir
 fireball
 firebrand
-firebug
 firefly
 firewood
 fish
@@ -683,7 +680,6 @@ fur
 fuzz
 gadfly
 galaxy
-gamecock
 gannet
 garbanzo
 garden
@@ -1208,7 +1204,6 @@ palette
 palmetto
 palmyra
 panda
-pansy
 panther
 papaw
 papaya
@@ -1461,7 +1456,6 @@ sail
 sailfish
 salamander
 salmon
-salmonella
 salt
 saltine
 saltwater
@@ -1640,12 +1634,10 @@ stone
 stork
 storm
 stove
-strangler
 straw
 strawberry
 stream
 streamer
-streptococci
 string
 strudel
 stuffing
