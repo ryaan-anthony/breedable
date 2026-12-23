@@ -2,7 +2,6 @@
 {
   const G = Genetics, $ = id => document.getElementById(id), KEY = 'breedable-play-1';
   const NAMES = ['LivelySunfish', 'SilveryDragonfly', 'StrawFlamingo', 'TangyFern', 'ZippyComet'];
-  const SHOWN_SLOTS = ['color', 'pattern', 'crest', 'tail', 'eyes', 'aura'];
   let S = null, tab = 'home', pick = [null, null], sound = false, ac;
   const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
   const any = a => a[Math.floor(Math.random() * a.length)];
@@ -80,7 +79,7 @@
         const why = blocked(a, b);
         if (why) more = `<p><b>${why}</b></p>`;
         else {
-          const x = knownGenome(a), y = knownGenome(b), r = [11, 12, 13].map(i => G.breed(x, y, a.n * 1000 + b.n * 10 + i));
+          const x = knownGenome(a), y = knownGenome(b), r = [11, 12, 13].map(i => G.breed(x, y, a.n * 1000 + b.n * 10 + i, { preview: true }));
           more = `<div class="row"><button type="button" class="go" id="breed">Breed</button>${b.owner === 'me' ? '' : `<span>You each get an egg.</span>`}${a.partners.includes(b.id) ? '' : '<span class="tag">New partner: more mutations</span>'}</div>
             <h3>Could look like</h3><div class="maybe">${r.map(g => Art.creature(g, { still: 1 })).join('')}</div>
             <p class="soft">Hidden genes you haven't found yet can still surprise you.</p>`;
@@ -91,7 +90,7 @@
     people() {
       const fr = S.people.filter(p => p.friend).length, circle = S.people.some(p => p.circle);
       const row = (p, i) => {
-        const cs = Object.values(S.all).filter(c => c.owner === i).slice(0, 3), ok = canMeet(i), h = Object.values(S.all).find(c => c.heirloom && c.owner === i);
+        const all = Object.values(S.all).filter(c => c.owner === i), cs = [...all.filter(c => c.heirloom), ...all.filter(c => !c.heirloom).reverse()].slice(0, 6), ok = canMeet(i), h = Object.values(S.all).find(c => c.heirloom && c.owner === i);
         return `<div class="person"><div class="row"><h3>${p.name}</h3><span class="soft">${p.circle ? 'In your circle' : p.friend ? 'Friend' : ''}${hereNow(i) ? (p.friend ? ', here now' : 'Here now') : (p.friend ? ', away' : 'Away')}</span></div>
           <div class="trio">${cs.map(c => `<button type="button" data-c="${c.id}">${Art.creature(c.g, { still: 1 })}${c.g.species}</button>`).join('')}</div>
           ${h ? `<p>Heirloom: <b class="t${G.tierOf(h.heirloom.slot, h.heirloom.name)}">${h.heirloom.name} ${G.SLOTS[h.heirloom.slot].label.toLowerCase()}</b></p>` : ''}
@@ -129,6 +128,13 @@
     return '';
   }
 
+  // Anyone's hatchling can finish the quest (CIR-032).
+  function finishes(c) {
+    const q = S.quest; if (!q || q.done || !c.parents.length) return false;
+    if (!G.shown(c.g, 'color').includes(q.color) || G.shown(c.g, q.gene.slot)[0] !== q.gene.name) return false;
+    q.done = c.id; return true;
+  }
+
   function draw() {
     document.body.classList.toggle('intro', !S); scene();
     if (!S) { $('panel').innerHTML = `<h2>Choose your first egg</h2><p>It carries an heirloom: a rare gene you'll be known for.</p><div class="eggs">${Object.keys(Art.GENERA).map((n, i) => { const g = G.wild(n, Art.GENERA[n][0], i + 1); g.slots.color = [['Clay', 'Honey'], ['Sky', 'Frost'], ['Fern', 'Plum']][i]; return `<button type="button" data-egg="${n}">${Art.egg(g)}${n}</button>`; }).join('')}</div><p class="soft">${['Pebblin hop.', 'Cloudrel float.', 'Fernwick hide in ferns.'].join(' ')}</p>`; return; }
@@ -154,12 +160,11 @@
       const fresh = Object.keys(S.book).filter(k => before[k] !== 'found' && S.book[k] === 'found');
       const st = e.parents ? G.story(C(e.parents[0]).g, C(e.parents[1]).g, c.g) : null;
       if (st) for (const s of st) for (const side of s.reveals) { const p = C(e.parents[side]); if (!knows(p, s.slot)) p.known.push(s.slot); }
-      const q = S.quest; let won = false;
-      if (q && !q.done && c.parents.length && G.shown(c.g, 'color').includes(q.color) && G.shown(c.g, q.gene.slot)[0] === q.gene.name) { q.done = c.id; won = true; }
+      const won = finishes(c);
       save(); chime();
       const bits = Array.from({ length: 16 }, (_, k) => { const a = k * .39, r = 110 + (k % 4) * 22; return `<i style="--dx:${(r * Math.cos(a)).toFixed()}px;--dy:${(r * Math.sin(a)).toFixed()}px;--c:${Art.COLOR[G.shown(c.g, 'color')[0]][k % 3]}"></i>`; }).join('');
       const r = G.rarity(c.g);
-      const rows = st ? `<div class="genes" style="width:100%;text-align:left">${st.filter(s => SHOWN_SLOTS.includes(s.slot) && s.see[0] !== 'None').map(s => `<div><span class="soft">${G.SLOTS[s.slot].label}</span><b>${s.see.join(' + ')} ${s.mutation ? '<span class="tag">Mutation</span>' : s.reveals.length ? '<span class="tag h">Was hidden</span>' : ''}</b><span class="who">${s.from.map(k => Art.creature(C(e.parents[k]).g, { still: 1, noShadow: 1 })).join('')}</span></div>`).join('')}</div>` : '';
+      const rows = st ? `<div class="genes" style="width:100%;text-align:left">${st.filter(s => s.see[0] !== 'None' && (s.slot !== 'size' || s.mutation)).map(s => `<div><span class="soft">${G.SLOTS[s.slot].label}</span><b>${s.see.join(' + ')} ${s.mutation ? '<span class="tag">Mutation</span>' : s.reveals.length ? '<span class="tag h">Was hidden</span>' : ''}</b><span class="who">${s.from.map(k => Art.creature(C(e.parents[k]).g, { still: 1, noShadow: 1 })).join('')}</span></div>`).join('')}</div>` : '';
       sheet(`<div class="burst"><div class="pop">${Art.creature(c.g)}</div>${bits}</div><h2>${c.g.species}</h2><b class="t${r}">${G.TIERS[r]}</b>
         ${won ? '<p><span class="tag">Circle quest complete</span></p>' : ''}
         ${e.first ? `<p>Your heirloom is <b class="t${G.tierOf(e.heirloom.slot, e.heirloom.name)}">${e.heirloom.name} ${G.SLOTS[e.heirloom.slot].label.toLowerCase()}</b>. All its offspring will carry it, but it may hide.</p>` : ''}
@@ -176,7 +181,7 @@
     if (!me) { discover(c.g, 'spotted'); save(); }
     const rows = G.KEYS.map(k => {
       const s = G.shown(c.g, k), hid = G.hidden(c.g, k), kn = knows(c, k);
-      const right = s.length === 2 ? 'Both show' : kn ? (hid ? `Hides ${hid}` : 'Nothing hidden') : 'Hides ?';
+      const right = s.length === 2 ? 'Both show' : k === 'color' ? 'Nothing hidden' : kn ? (hid ? `Hides ${hid}` : 'Nothing hidden') : 'Hides ?';
       return `<div><span class="soft">${G.SLOTS[k].label}</span><b class="t${Math.max(...s.map(n => G.tierOf(k, n)))}">${s.join(' + ')}</b><span class="soft">${right}</span></div>`; }).join('');
     const n = offspringOf(c.id), age = Math.floor((S.clock - c.born) / 24);
     sheet(`<div class="hero">${Art.creature(c.g)}</div><div style="text-align:center"><h2>${c.g.species}</h2><p><b class="t${G.rarity(c.g)}">${G.TIERS[G.rarity(c.g)]}</b> <span class="soft">${c.g.genus}, generation ${c.gen}</span></p>
@@ -202,7 +207,7 @@
     for (const [x, y] of [[a, b], [b, a]]) { x.breeds++; x.ready = S.clock + G.cooldown(x.breeds); if (novel) x.partners.push(y.id); }
     const mk = () => G.breed(a.g, b.g, seed(), { novel }), org = b.owner === 'me' ? 'Bred by you' : `Bred with ${S.people[b.owner].name}`;
     // Both players get an egg, rolled separately (BRD-008).
-    if (b.owner !== 'me') add(mk(), b.owner, [a.id, b.id], 'Bred with you');
+    if (b.owner !== 'me') { const c = add(mk(), b.owner, [a.id, b.id], 'Bred with you'); if (finishes(c)) toast(`${S.people[b.owner].name}'s hatchling finished the circle quest.`); }
     S.nest.push({ g: mk(), parents: [a.id, b.id], novel, origin: org });
     hatch(S.nest.length - 1);
   }
@@ -225,7 +230,7 @@
   }
 
   function rest() {
-    S.clock += 4; while (S.clock >= S.nextWild) { if (S.nest.length < 3) { const n = any(Object.keys(Art.GENERA)); S.nest.push({ g: G.wild(n, any(Art.GENERA[n]), seed()) }); toast('A wild egg turned up.'); } S.nextWild += 24; }
+    S.clock += 4; while (S.clock >= S.nextWild) { if (S.nest.filter(e => !e.parents).length < 3) { const n = any(Object.keys(Art.GENERA)); S.nest.push({ g: G.wild(n, any(Art.GENERA[n]), seed()) }); toast('A wild egg turned up.'); } S.nextWild += 24; }
     const k = Math.floor(S.clock / 4); S.here = [k % 5, (k + 1) % 5, (k + 3) % 5];
     save(); draw();
   }
@@ -238,7 +243,7 @@
     else if (d.slot) choose(+d.slot);
     else if (d.friend) { S.people[d.friend].friend = true; Object.values(S.all).filter(c => c.owner === +d.friend).forEach(c => discover(c.g, 'spotted')); save(); chime(); draw(); toast(`You and ${S.people[d.friend].name} are friends.`); }
     else if (d.invite) { S.people[d.invite].circle = true; save(); draw(); }
-    else if (d.with) { pick[1] = null; if (pick[0] && C(pick[0]).owner !== 'me') pick[0] = null; if (!pick[0]) pick[0] = mine().find(c => c.g.genus === S.genus && !wait(c))?.id || null; go('pair'); choose(1); }
+    else if (d.with) { pick[1] = null; if (pick[0] && C(pick[0]).owner !== 'me') pick[0] = null; const kinds = Object.values(S.all).filter(c => c.owner === +d.with).map(c => c.g.genus), fits = mine().filter(c => kinds.includes(c.g.genus)); if (!fits.length) return toast(`You have no creature that can breed with ${S.people[d.with].name}'s yet. Try a trade.`); if (!pick[0] || !kinds.includes(C(pick[0]).g.genus)) pick[0] = (fits.find(c => !wait(c)) || fits[0]).id; go('pair'); choose(1); }
     else if (d.trade) trade(+d.trade);
     else if (d.c) detail(C(d.c));
     else if (b.id === 'breed') breedNow();
@@ -247,9 +252,12 @@
     else if (b.id === 'sound') { sound = !sound; b.textContent = sound ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', sound); chime(); }
     else if (b.id === 'again') { if (b.dataset.sure) { S = null; tab = 'home'; pick = [null, null]; try { localStorage.removeItem(KEY); } catch {} draw(); } else { b.dataset.sure = 1; b.textContent = 'Erase everything and start over?'; } }
   });
-  $('sheet').addEventListener('close', () => { if (S) draw(); });
+  // The two starters must hatch before anything else opens.
+  const starting = () => S?.nest[0]?.first || S?.nest[0]?.second;
+  $('sheet').addEventListener('cancel', e => { if (starting()) e.preventDefault(); });
+  $('sheet').addEventListener('close', () => { if (S) draw(); if (starting()) hatch(0); });
   $('stars').innerHTML = Array.from({ length: 46 }, (_, i) => `<circle cx="${(i * 173) % 800}" cy="${(i * 97) % 260}" r="${1 + i % 3 * .7}" fill="#fff"/>`).join('');
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch {}
-  draw();
+  draw(); if (starting()) hatch(0);
   window.__game = { get S() { return S; } };   // for playtests
 }

@@ -1,4 +1,4 @@
-// Run: node --test prototype/
+// Run: node --test prototype/*.test.js
 const test = require('node:test'), assert = require('node:assert');
 const G = require('./genetics.js');
 const N = 40000;
@@ -40,10 +40,32 @@ test('GEN-006, BRD-011 mutation rate and new-partner bonus', () => {
   near(novel / (N * 3), 0.0375 * 0.99, 0.0025, 'novel');
 });
 
-test('GEN-007 rarer mutations are rarer', () => {
-  const p = all(), c = [0, 0, 0, 0, 0];
-  for (let i = 0; i < N * 5; i++) { const b = G.breed(p, p, i); for (const m of b.mutated) if (m.slot === 'color' || m.slot === 'crest') c[G.tierOf(m.slot, b.slots[m.slot][m.side])]++; }
-  assert.ok(c[1] > c[2] && c[2] > c[3] && c[3] > c[4] && c[4] > 0, c.join());
+test('GEN-007 mutations land on tiers at 50/30/14/5/1, on either side equally', () => {
+  const p = all({ crest: ['Comet', 'Comet'] }), c = [0, 0, 0, 0, 0], side = [0, 0]; let n = 0;
+  for (let i = 0; i < N * 15; i++) { const b = G.breed(p, p, i); for (const m of b.mutated) if (m.slot === 'crest') { n++; side[m.side]++; c[G.tierOf('crest', b.slots.crest[m.side])]++; } }
+  [50, 30, 14, 5].forEach((w, t) => near(c[t] / n, w / 99, 0.015, G.TIERS[t]));
+  assert.strictEqual(c[4], 0);   // rerolling the same gene is not a mutation
+  near(side[0] / n, 0.5, 0.02, 'side');
+});
+
+test('GEN-007 a Legendary can appear by mutation', () => {
+  const p = all(); let hit = false;
+  for (let i = 0; i < N * 5 && !hit; i++) hit = G.breed(p, p, i).slots.crest.includes('Comet');
+  assert.ok(hit);
+});
+
+test('GEN-012 the new-partner flag is stored and replays the same offspring', () => {
+  const a = G.wild('A', 'x', 1), b = G.wild('A', 'y', 2);
+  for (let i = 0; i < 500; i++) { const c = G.breed(a, b, i, { novel: i % 2 === 0 }); assert.deepStrictEqual(G.breed(a, b, c.seed, { novel: c.novel }), c); }
+});
+
+test('GEN-018 previews never show a gene the parents lack', () => {
+  for (let i = 0; i < 3000; i++) { const a = G.wild('A', 'x', i), b = G.wild('A', 'y', i + 5e5), c = G.breed(a, b, i, { preview: true }); assert.strictEqual(c.mutated.length, 0); }
+});
+
+test('GEN-017 wild genes are three quarters Common', () => {
+  let c = 0; for (let i = 0; i < N; i++) c += G.tierOf('crest', G.wild('A', 'x', i).slots.crest[0]) === 0;
+  near(c / N, 0.75, 0.01, 'Common');
 });
 
 test('GEN-017 wild eggs never carry Rare or better', () => {

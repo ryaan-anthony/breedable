@@ -1,5 +1,5 @@
 // Breedable genetics engine. Pure functions, no DOM. Runs in the browser and in Node.
-// Same parents + seed + version always give the same child (GEN-012).
+// Same parents + seed + version + new-partner flag always give the same child (GEN-012).
 (function (root) {
   const VERSION = 1;
   const TIERS = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
@@ -88,7 +88,7 @@
   function breed(first, second, seed, opts = {}) {
     if (first.genus !== second.genus) throw new Error('BRD-001: same genus only');
     const r = rng(seed), slots = {}, mutated = [];
-    const chance = MUTATION * (opts.novel ? NOVELTY : 1);
+    const novel = !!opts.novel, chance = opts.preview ? 0 : MUTATION * (novel ? NOVELTY : 1);
     for (const k of KEYS) {
       const pair = [first.slots[k][r() < 0.5 ? 0 : 1], second.slots[k][r() < 0.5 ? 0 : 1]];
       if (r() < chance) {
@@ -98,7 +98,7 @@
       slots[k] = pair;           // [from first, from second]
     }
     const species = r() < 0.5 ? first.species : second.species;   // GEN-011
-    return { genus: first.genus, species, slots, seed, version: VERSION, mutated };
+    return { genus: first.genus, species, slots, seed, version: VERSION, novel, mutated };
   }
 
   // Where each visible look came from, and which hidden genes it gives away (GEN-015).
