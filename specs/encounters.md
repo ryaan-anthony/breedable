@@ -12,7 +12,7 @@ Status: Proposed, except ENC-002 Agreed, ENC-003 Agreed, ENC-019 Agreed, ENC-021
 - ENC-009 MUST: BLE broadcasts and QR payloads use short-lived rotating server-signed tokens, never the player ID. The server resolves tokens.
 - ENC-011 MUST: The same stranger counts once per day. Daily pass cap TBD.
 - ENC-012 MUST: Expiring signed tokens prevent replay farming, including QR.
-- ENC-013 MUST: Nearby list is capped and sorted by recency at school scale. Cap TBD.
+- ENC-013 MUST: Nearby list is capped at school scale. Cap TBD. Default sort is recency; crowd filters are ENC-024.
 - ENC-014 MUST: Beta: encounters only while the app is in the foreground.
 - ENC-015 Later: Background passive passes are an experiment (iOS and Android background BLE limits, especially cross-platform).
 - ENC-016 MUST: iOS asks once for Bluetooth (`NSBluetoothAlwaysUsageDescription`) with a kid-friendly purpose string.
@@ -26,4 +26,3 @@ Status: Proposed, except ENC-002 Agreed, ENC-003 Agreed, ENC-019 Agreed, ENC-021
 - ENC-022 Agreed: Bulk applies only to incoming requests. If several people have already sent encounter requests, the player can Accept all pending.
 - ENC-023 MUST: No push notification per nearby player. One quiet in-app Nearby list, collapsed into a count (example: 12 nearby). Passes arrive as a batched digest.
 - ENC-024 MUST: Nearby filters and sort: circle members first, players with a genus you need, friends seen before.
-- ENC-025 MUST: Busy places must not spam players, and must still allow selective confirming and Accept all pending.
