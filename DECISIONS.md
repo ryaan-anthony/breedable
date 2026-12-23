@@ -11,4 +11,5 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: No aging or growth. Why: Ryan; keeps one render per creature and keeps genomes immutable.
 - 2026-12-23: v1 is a controlled beta with a limited invited group, not a public store launch. Why: Ryan.
 - 2026-12-23: Defer Apple Declared Age Range and Google Play Age Signals out of v1, possibly never. Why: Ryan.
-- 2026-12-23: Bluetooth (BLE) is the encounter transport; no NFC tap. Why: Ryan; iOS does not allow third-party peer-to-peer NFC.
+- 2026-12-23: BLE and QR are both first-class encounter methods; no NFC tap. Why: Ryan; iOS does not allow third-party peer-to-peer NFC.
+- 2026-12-23: No parent gate in v1. Why: Ryan; parental gate only if we add purchases or outside links, or list in a Kids category.

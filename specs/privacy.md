@@ -1,5 +1,5 @@
 # Privacy and identity
-Audience includes children under 13. Design to COPPA. Status: Agreed, except PRV-009 Deferred.
+Audience includes children under 13. Design to COPPA. Status: Agreed, except PRV-009 and PRV-010 Deferred.
 
 - PRV-001 MUST: No sign-up in v1. The app generates a random player ID on first launch.
 - PRV-002 MUST: Store the ID in Keychain (iOS) and Block Store (Android) so a reinstall restores the player.
@@ -10,6 +10,6 @@ Audience includes children under 13. Design to COPPA. Status: Agreed, except PRV
 - PRV-007 MUST: No free-text chat. Preset emotes only, if any.
 - PRV-008 MUST: An encounter record stores two player IDs and a timestamp. Never location or raw BLE data.
 - PRV-009 Deferred: Where legally required, read Apple Declared Age Range and Google Play Age Signals and gate features on the result. Needed before any public launch. Out of v1.
-- PRV-010 MUST: Parental gate before purchases and external links.
+- PRV-010 Deferred: Parental gate before purchases and external links. Out of v1. Needed only if we add purchases or outside links, or list in a Kids category (Apple requires a parental gate there).
 - PRV-011 SHOULD: Delete data for inactive players after a set period (period TBD).
 - PRV-012 Later: Optional parent account for backup and purchases. Requires verifiable parental consent first.
