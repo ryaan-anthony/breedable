@@ -5,3 +5,5 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: Every PR gets an independent fresh-context review for scope, drift, security and tests; the author addresses findings. Why: catch drift and security issues before merge.
 - 2026-12-23: Agents merge once review passes, except design decisions, which Ryan approves from screenshots. Why: keep momentum; Ryan owns the look and feel.
 - 2026-12-23: Ryan renders the characters; agents spec only what the game needs from a model. Why: Ryan owns the art.
+- 2026-12-23: Design for players under 13 (COPPA). Why: Ryan expects children to play.
+- 2026-12-23: v1 has no login; identity is an anonymous app-generated ID; optional parent account later. Why: no personal info means no parental consent needed (COPPA 312.5(c)(7)); Toca Boca World shipped this way.

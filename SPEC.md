@@ -24,6 +24,7 @@ TBD
 ## Specs (planned)
 Order: see ROADMAP.md.
 - specs/tech.md: stack, architecture, data model, sign-in
+- specs/privacy.md: identity, child privacy, data limits
 - specs/genetics.md: genome, traits, rarity, inheritance, mutation
 - specs/creatures.md: genera, species, content scale, what the game needs from a model
 - specs/collection.md: collection grid and creature detail
@@ -35,3 +36,5 @@ Order: see ROADMAP.md.
 
 ## Open questions
 - Who is v1 for: a prototype with friends, a closed beta, or a store launch?
+- Do encounters with a new player need parent approval?
+- Lawyer review of specs/privacy.md before launch.
