@@ -48,7 +48,9 @@ Order: see ROADMAP.md.
 - Circles: does shared membership replace BRD-006's active encounter for remote breed and trade?
 - Circles: grace period, or warn/confirm, before leaving when the last creature leaves a circle?
 - Circles: does an invite still require an in-person join?
-- Circles: group-size sweet spot and perk numbers?
+- Circles: group-size sweet spot?
+- Circles: multi-circle activity bonus thresholds?
+- Circles: each creature lives in one circle, so multi-circle play means spreading creatures. How should that work?
 - Circles: gift lifetime cap per recipient?
 - Circles: health formulas and weights?
 - Circles: is health visible to members?

@@ -13,9 +13,10 @@ Status: Proposed, except CIR-002–CIR-007, CIR-013, CIR-015 and CIR-023–CIR-0
 
 ## Group size curve
 - CIR-013 Agreed: Like social species, a circle benefits from each added member up to a point, then benefits plateau or taper. Every new member, new or experienced, adds value until the circle passes its sweet spot. Size TBD.
-- CIR-007 Agreed: Perks rise with size to an optimum, then flatten or decline gently. Big circles still keep reach.
-- CIR-008 MUST: Proposed perks along the curve: shorter breeding cooldowns, better encounter egg rates, exclusive tier-2 genera. Numbers TBD.
+- CIR-007 Agreed: Benefits rise with each added member up to the sweet spot, then level off. Big circles still keep reach.
+- CIR-008 MUST: Smaller circles naturally make it easier to control quality and level up via circle health (CIR-017).
 - CIR-009 MUST: Big circles give reach: more trade and breed partners, and a bigger showcase audience.
+- CIR-030 MUST: Players active in many circles are eligible for a multi-circle activity bonus. Thresholds TBD.
 - CIR-014 MUST: Circle perks, standing, and health never use averages of member collections, rarity, or experience. Perks depend on the size curve and activity only.
 - CIR-016 MUST: No public circle ranking by member strength.
 
