@@ -42,7 +42,7 @@ Order: see ROADMAP.md.
 - Lawyer review of specs/privacy.md before launch.
 - Trading: creature-for-creature only in v1?
 - Gifting: lifetime cap, and in-room only or also remote?
-- Pending bonuses (ONB-008): which bonuses exist and how often each repeats? A per-friend bonus is one candidate, not an automatic payout. Other bonuses TBD. Suggestions only, not decided: first circle joined, first trade, first gift, first breed with a new partner.
+- Pending bonuses badge list (ONB-008): which bonuses exist and how often each repeats? A per-friend bonus is one candidate, not an automatic payout. Suggestions only, not decided: first circle joined, first trade, first gift, first breed with a new partner.
 - Per-pair breeding-request cooldown base duration (BRD-005)? Suggestion only, not decided: 30 min.
 - Per-pair breeding-request cooldown decay gap and rate (BRD-005)? Suggestion only, not decided: after 24h with no requests between the pair, drop one doubling step per day until back at base.
 - Push in v1: TEC-011 lists push as Later / maybe, but BRD-010 and TRD-007 imply push if permitted. Which wins?
