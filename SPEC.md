@@ -45,3 +45,4 @@ Order: see ROADMAP.md.
 - Trading: creature-for-creature only in v1?
 - Do circle invite accepts auto-add friends?
 - Gift: one-way creature transfer rules?
+- Pending Bonuses: final badge list?

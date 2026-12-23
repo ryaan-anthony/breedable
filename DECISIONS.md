@@ -21,3 +21,4 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: Whether accepting a circle invite auto-adds friends is open. Why: Ryan.
 - 2026-12-23: No new-player invites, codes, or links. A new player installs, meets in person, and scans the existing player's QR to become first friends. That first friendship gives both players an egg: one random starter species, each egg rolled separately from the starter gene pool; the two eggs are siblings. Why: Ryan.
 - 2026-12-23: Invite-to-circle lives only on the friends list, per friend row. Vote-out lives only on a circle member list, per member, behind a confirm, visually low-key. Why: Ryan.
+- 2026-12-23: Pending Bonuses is a merit-badge screen. Each badge is a short task that awards a new egg. States: locked or in progress with progress, and completed (egg earned, claimed). Badge list is not final. Why: Ryan.

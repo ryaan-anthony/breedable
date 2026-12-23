@@ -162,6 +162,7 @@
     ["#/trade-lock", "10b. Trade lock"],
     ["#/trade-confirm", "10c. Trade confirm"],
     ["#/trade-success", "10d. Swap success"],
+    ["#/bonuses", "11. Pending Bonuses"],
     ["#/more", "More"]
   ];
 
@@ -198,11 +199,12 @@
     "trade-lock": "TRD-001 lock both sides before confirm",
     "trade-confirm": "TRD-001 confirm after lock · TEC-004 two-player flow",
     "trade-success": "TRD-001 atomic swap · history TBD (ROADMAP M4)",
+    bonuses: "ONB-006 Proposed · Pending Bonuses merit badges · each task awards a new egg · list TBD · no shop, no currency",
     more: "PRV-007 no free-text chat · PRV-010/TEC-008 parental gate Deferred out of v1"
   };
 
   var MAIN = {
-    collection: 1, species: 1, friends: 1, circles: 1, creature: 1, more: 1
+    collection: 1, species: 1, friends: 1, circles: 1, creature: 1, bonuses: 1, more: 1
   };
 
   var state = loadState();
@@ -400,6 +402,7 @@
       "trade-lock": "Trade",
       "trade-confirm": "Trade",
       "trade-success": "Trade",
+      bonuses: "Pending Bonuses",
       more: "More"
     };
     return titles[name] || "Breedable";
@@ -466,6 +469,7 @@
       case "trade-lock": html = viewTrade("lock"); break;
       case "trade-confirm": html = viewTrade("confirm"); break;
       case "trade-success": html = viewTrade("success"); break;
+      case "bonuses": html = viewBonuses(); break;
       case "more": html = viewMore(); break;
       default: html = viewWelcome();
     }
@@ -614,6 +618,7 @@
     }).join("") || '<p class="muted">No creatures match these filters.</p>';
     return (
       '<div class="stack">' +
+        '<button type="button" class="btn btn-ghost btn-block hub-link" data-go="#/bonuses">Pending Bonuses</button>' +
         '<p class="tiny">Fake demo collection so filters can be tried. Rarity tier names TBD (genetics spec missing). Shown by species name only.</p>' +
         '<div class="chip-scroll" role="group" aria-label="Genus filter">' + genusChips + "</div>" +
         '<div class="chip-scroll" role="group" aria-label="Species filter">' + speciesChips + "</div>" +
@@ -1210,11 +1215,45 @@
     );
   }
 
+  function viewBonuses() {
+    var badges = [
+      { title: "First friend", task: "Make your first friend", state: "completed", progress: "1/1", detail: "Egg earned · claimed · first-friend egg" },
+      { title: "First circle joined", task: "Join your first circle", state: "progress", progress: "0/1", detail: "Awards a new egg" },
+      { title: "First trade", task: "Complete your first trade", state: "progress", progress: "0/1", detail: "Awards a new egg" },
+      { title: "First gift", task: "Send your first gift", state: "locked", progress: "0/1", detail: "Awards a new egg" },
+      { title: "First breed with a new partner", task: "Breed with a new partner", state: "progress", progress: "0/1", detail: "Awards a new egg" }
+    ];
+    var cards = badges.map(function (b) {
+      var done = b.state === "completed";
+      var locked = b.state === "locked";
+      var pct = done ? "100%" : "0%";
+      var label = done ? "Completed" : (locked ? "Locked" : "In progress");
+      return (
+        '<div class="card merit' + (done ? " done" : "") + (locked ? " locked" : "") + (b.title.length > 22 ? " merit-wide" : "") + '">' +
+          '<div class="merit-mark">' + silhouette("mossback", "egg-compact") + "</div>" +
+          "<strong>" + b.title + "</strong>" +
+          '<div class="tiny">Do: ' + b.task + "</div>" +
+          '<div class="row spread merit-meta"><span class="badge">' + label + '</span><span class="tiny">' + b.progress + "</span></div>" +
+          '<div class="progress-bar" aria-hidden="true"><span style="width:' + pct + '"></span></div>' +
+          '<div class="tiny">' + b.detail + "</div>" +
+        "</div>"
+      );
+    }).join("");
+    return (
+      '<div class="stack">' +
+        "<h3>Pending Bonuses</h3>" +
+        '<p class="lead">Merit badges. Each task awards a new egg. Placeholder list, not final. ONB-006.</p>' +
+        '<div class="badge-grid">' + cards + "</div>" +
+      "</div>"
+    );
+  }
+
   function viewMore() {
     return (
       '<div class="stack">' +
         "<h3>More</h3>" +
         '<div class="banner">No free-text chat. Preset emotes only, if any. PRV-007.</div>' +
+        '<button type="button" class="btn btn-ghost btn-block hub-link" data-go="#/bonuses">Pending Bonuses</button>' +
         '<p class="tiny">Signed in as ' + (state.username || "unnamed") + ". Player ID is hidden in this mock.</p>" +
       "</div>"
     );

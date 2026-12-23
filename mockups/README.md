@@ -20,4 +20,6 @@ These are design mockups for Ryan’s review. They are not the game client.
 
 Social screens: Friends (invite-to-circle on each friend row), QR meet, first-friend sibling eggs (ONB-004), Encounters, Incoming requests, remote and together-now friend, Gift, circle invite accept/decline, Circles, circle detail, members (vote-out only here), pool, move creature, leave.
 
+Pending Bonuses: merit-badge grid from Collection or More. Each badge is a short task that awards an egg. List is not final. ONB-006.
+
 Not wireframed here: ONB-005 first-breeder credit (mentioned as TBD on the breed result).
