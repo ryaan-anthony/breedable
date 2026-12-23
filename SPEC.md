@@ -44,6 +44,7 @@ Order: see ROADMAP.md.
 - Gifting: lifetime cap, and in-room only or also remote?
 - Does accepting a circle invite from the friends list (ENC-032) automatically make the two players friends?
 - First-friend eggs: does the existing player get this egg for every new player they befriend, and is there a cap?
+- Population growth control: with offspring able to breed at once, a 5-player group modeled at 300k+ eggs within days. Options like a daily breed cap per player, TBD.
 - First-friend payout: how does the optional gift creature fit now?
 - Reward design for passing encounters.
 - Daily passing-encounter cap?
