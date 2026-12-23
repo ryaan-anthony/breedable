@@ -155,7 +155,7 @@
     incubate: "BRD-007 eggs incubate before hatching (Proposed) · duration TBD",
     hatch: "BRD-007 hatch · COL-003 Agreed: hatched creatures never age or grow",
     collection: "COL-001 filters genus/species/rarity (Proposed) · favorites TBD (not in COL) · COL-003 no aging",
-    creature: "COL-002 model, traits+tiers, 2-gen lineage, origin who/when never where · COL-003 · creature rename TBD · PRV-006 is player names · favorite TBD",
+    creature: "COL-002 model, traits+tiers, 2-gen lineage, origin who/when never where · COL-003 · shown by species name only · favorite TBD",
     species: "ONB-003 species list shows silhouettes (Proposed) · species counts TBD",
     nearby: "ENC-001 BLE nearby list · ENC-002 3-creature showcase · PRV-006 generated names only · PRV-003/PRV-008 no location or raw BLE",
     "encounter-confirm": "ENC-003 mutual confirm (Proposed) · no parent approval to meet a new player",
@@ -455,13 +455,14 @@
 
   function viewHatch() {
     var g = state.starterGenus || "mossback";
+    var pair = SPECIES.filter(function (s) { return s.genus === g; }).slice(0, 2);
     return (
       '<div class="stack">' +
         "<h3>Your starters hatched</h3>" +
-        '<p class="lead">Appearance is fixed at hatch. Creatures never age or grow.</p>' +
+        '<p class="lead">Appearance is fixed at hatch. Creatures never age or grow. Shown by species name only.</p>' +
         '<div class="grid-2">' +
-          '<div class="card">' + silhouette(g) + "<strong>Starter A</strong></div>" +
-          '<div class="card">' + silhouette(g) + "<strong>Starter B</strong></div>" +
+          '<div class="card">' + silhouette(g) + "<strong>" + pair[0].name + "</strong></div>" +
+          '<div class="card">' + silhouette(g) + "<strong>" + pair[1].name + "</strong></div>" +
         "</div>" +
         '<div class="banner">COL-003 Agreed: genome and render stay as first rendered.</div>' +
         '<button type="button" class="btn btn-block" id="finish-hatch">Open collection</button>' +
@@ -538,10 +539,9 @@
         '<div class="actions">' +
           '<button type="button" class="btn" data-go="#/breed">Breed</button>' +
           '<button type="button" class="btn" data-go="#/trade">Trade</button>' +
-          '<button type="button" class="btn btn-ghost" disabled>Rename · locked</button>' +
           '<button type="button" class="btn btn-ghost" data-fav="' + c.id + '">' + (c.favorite ? "Unfavorite" : "Favorite") + "</button>" +
         "</div>" +
-        '<p class="tiny">Player rename is an earned reward (PRV-006). Creature rename is TBD and shown locked here. Favorite is TBD.</p>' +
+        '<p class="tiny">Shown by species name only. Favorite is TBD.</p>' +
       "</div>"
     );
   }
