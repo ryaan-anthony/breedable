@@ -48,7 +48,7 @@ Order: see ROADMAP.md.
 - First-friend payout: how does the optional gift creature fit now?
 - Reward design for passing encounters. Daily passing-encounter cap? Nearby list cap at school scale?
 - Crowds: notification limits per hour? Room mode and room size cap?
-- Encounters list window length? Friend list cap?
+- Encounters list window length? Friend list cap? One-tap block on an encounter, as mocked up?
 - Releasing: confirm step before release? Descendant count: all descendants, or direct children only?
 - Novelty bonus size (BRD-011), tied to rarity and mutation odds? Proposed, confirm: shimmer only when the bonus truly applied, never a fake near-miss (BRD-013).
 - Genetics: render approach and gene-slot-to-art mapping (GEN-013)? Rarity odds, mutation rate, and confirm GEN-011?
