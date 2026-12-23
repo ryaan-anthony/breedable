@@ -8,7 +8,7 @@ Non-functional requirements. Status: Proposed. Numeric targets TBD.
 - QLT-005 MUST: Authenticate device ID tokens.
 - QLT-006 MUST: No secrets in the client.
 - QLT-007 MUST: Offline, the app is usable read-only. Actions queue or fail clearly.
-- QLT-008 MUST: Accessibility: dynamic type, contrast, and screen reader labels.
+- QLT-008 MUST: Accessibility: dynamic type, contrast, screen reader labels, and reduced motion.
 - QLT-009 MUST: Unit tests, plus statistical tests for genetics.
 - QLT-010 MUST: Tests reference requirement IDs.
 - QLT-011 MUST: Data backups and restore. Frequency and restore time TBD.

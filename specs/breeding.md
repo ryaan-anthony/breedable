@@ -12,5 +12,5 @@ Status: Proposed, except BRD-001 Locked and BRD-002–BRD-013 Agreed.
 - BRD-009 Agreed: Each creature can have only one open outgoing request at a time, either one trade or one breeding request. The sender can revoke it anytime before acceptance. Requests expire 24 hours after creation if not accepted.
 - BRD-010 Agreed: Notifications fire instantly on creation (push if permitted, plus in-app). No quiet hours or scheduling. The expiry clock starts at creation.
 - BRD-011 Agreed: Novelty bonus: when a creature breeds with a partner it has never bred with before, that breeding gets a small bonus to mutation odds. Mutation odds themselves live in specs/genetics.md (GEN-006, GEN-007). The mutation chance is multiplied by 1.5.
-- BRD-012 Agreed: Novelty bonus visual: a subtle shimmer or shake on the egg/hatch screen hints that the new-partner bonus applied.
+- BRD-012 Agreed: Novelty bonus visual: a subtle casino-style shimmer or shake on the egg/hatch screen hints that the new-partner bonus applied.
 - BRD-013 Agreed: The cue only fires when the bonus truly applied, never as a fake near-miss tease, since players are kids.

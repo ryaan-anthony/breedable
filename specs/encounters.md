@@ -4,7 +4,7 @@ Status: Proposed, except ENC-001â€“ENC-007, ENC-019, ENC-021, ENC-022, ENC-030â€
 - ENC-001 Agreed: BLE proximity in the same room adds people to a time-limited encounters list. Entries drop off after 24 hours.
 - ENC-002 Agreed: The encounters list shows only generated name, showcase creature, and coarse time. No location or distance.
 - ENC-003 Agreed: The only way forward from an encounter is a friend request from that list. The other player accepts, and they become friends. BLE plus mutual Confirm means request and accept from the encounters list.
-- ENC-034 Agreed: One tap blocks a player from the encounters list, a request, or the friends list. It is silent and mutual: neither sees the other again, in circles too.
+- ENC-034 Agreed: One tap blocks a player from the encounters list, a request, or the friends list. It is silent and mutual: neither sees the other, in circles too. Only the player who blocked can undo it, from a blocked list.
 - ENC-004 Agreed: A QR scan skips the encounters list and makes the two players friends directly. Mutual and in person. Scan is on-device; frames are not stored.
 - ENC-033 Agreed: No invite codes or links. First-friend payout uses the in-person QR flow (ENC-004, ONB-004).
 - ENC-005 Agreed: No physical phone-to-phone NFC tap.

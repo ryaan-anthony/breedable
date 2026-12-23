@@ -28,7 +28,7 @@ Status: Proposed, except CIR-002â€“CIR-007, CIR-010, CIR-013, CIR-015, CIR-023â€
 - CIR-020 MUST: Activity = breeds, trades, and hatches over the last 7 days.
 - CIR-021 MUST: Size vs the group-size-curve sweet spot (CIR-013).
 - CIR-022 MUST: Diversity and rarity pool can improve breeding outcomes inside the circle (example: mutation or rare-trait odds). Tuning TBD.
-- CIR-032 Agreed: A circle quest pictures one creature that needs genes from several members' families. When anyone hatches it, it joins the circle's mural with everyone whose creatures are in its lineage. The reward is the mural, never an egg (ONB-008).
+- CIR-032 Agreed: A circle quest pictures one creature that needs genes from several members' families. When anyone hatches it, it joins the circle's mural with the current circle members whose creatures are in its lineage, and nobody else. The reward is the mural, never an egg (ONB-008).
 
 ## Community
 - CIR-023 Agreed: Incentivize inviting new people.

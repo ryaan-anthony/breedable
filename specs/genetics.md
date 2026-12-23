@@ -1,8 +1,8 @@
 # Genetics
 Status: Agreed. Server authority: TEC-002. Genome fixed after hatch: COL-003. Same genus: BRD-001. Tests: QLT-009.
 
-- GEN-001 Agreed: Every genus has the same eight gene slots: color, pattern, pattern color, eyes, crest, tail, size, aura. The shared starting gene list and its dominance order live in prototype/genetics.js. A genus may later add its own genes.
-- GEN-002 Agreed: Each slot holds two alleles (diploid). An allele belongs to one slot and one genus.
+- GEN-001 Agreed: Every genus has the same eight gene slots: color, pattern, pattern color, eyes, crest, tail, size, aura. All genera start from the gene list below.
+- GEN-002 Agreed: Each slot holds two alleles (diploid). An allele belongs to one slot. Genes never cross genera (BRD-001).
 - GEN-003 Agreed: Visible variants per species MUST be at least 200,000. The starting gene list gives about 4.3 million.
 - GEN-004 Agreed: For each slot, each parent passes one of its two alleles at random (50/50).
 - GEN-005 Agreed: Color is codominant: two different colors both show. Every other slot is dominant/recessive with alleles ranked, commoner over rarer. So rare looks can be carried hidden and appear in a later offspring.
@@ -12,10 +12,21 @@ Status: Agreed. Server authority: TEC-002. Genome fixed after hatch: COL-003. Sa
 - GEN-009 Agreed: A creature is as rare as the rarest gene you can see on it.
 - GEN-010 Agreed: Same-species parents produce that species.
 - GEN-011 Agreed: Cross-species parents (same genus, BRD-001) produce an offspring of one parent's species, chosen 50/50. Hybrids deferred to specs/hybrids.md.
-- GEN-012 Agreed: Offspring genome = f(parent genomes, seed, algorithm version). Store seed and algorithm version on the offspring. Same inputs reproduce the same genome.
+- GEN-012 Agreed: Offspring genome = f(parent genomes, seed, algorithm version, new-partner bonus on or off). Store seed, version and bonus flag on the offspring. Same inputs reproduce the same genome.
 - GEN-013 Agreed: Every visible gene has a visible effect. Drawing rules: specs/creatures.md.
 - GEN-014 Agreed: Unit tests and statistical tests cover inheritance ratios and mutation rates (QLT-009, QLT-010).
 - GEN-015 Agreed: A creature's hidden gene shows as "?" to players until an offspring shows it. The hatch screen shows which parent each look came from and marks hidden genes and mutations.
 - GEN-016 Agreed: Each new player gets one heirloom: a Rare or Epic gene in pattern, eyes, crest, tail or aura. Their starter has two copies, so it shows and every offspring inherits a copy unless it mutates.
 - GEN-017 Agreed: Wild and starter-pool eggs hold only Common and Uncommon genes. Rare and better come from heirlooms and mutation. Legendary comes only from mutation.
 - GEN-018 Agreed: Before breeding, players see sample offspring drawn only from genes they know about. No odds are shown.
+
+## Gene list
+Most to least dominant. C Common, U Uncommon, R Rare, E Epic, L Legendary.
+- Color (codominant): Clay C, Fern C, Sky C, Honey C, Plum U, Coral U, Frost R, Midnight E, Sunrise L
+- Pattern: Plain C, Spots C, Stripes U, Patches U, Swirls R, Petals R, Stars E
+- Pattern color: Cream C, Cocoa C, Berry U, Mint U, Gold R, Glow E
+- Eyes: Round C, Sleepy C, Sparkle U, Cat R, Moon E
+- Crest: Tuft C, Nubs C, Sprout U, Curls U, Antlers R, Crystal E, Comet L
+- Tail: Stub C, Puff C, Frond U, Ribbon R, Lantern E
+- Size: Medium C, Little C, Large U
+- Aura: None C, Pollen U, Bubbles R, Fireflies E, Aurora L
