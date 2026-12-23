@@ -1,0 +1,49 @@
+# Whole words never allowed in username lists (NAM-007, PRV-006). Enforced by scripts/validate_names.rb.
+# A name is assigned to a child, so each word must be kind when it describes a person.
+
+# Skin tone, hair and origin
+brown brownish black white tan tawny ebony ivory pale dusky dark swarthy fair ruddy blond blonde ginger native exotic freckled
+abyssinian siamese mandarin neanderthal chinook mademoiselle
+
+# Body size and looks
+chubby tubby beefy plump plumpness stubby stocky burly bulbous big huge enormous gigantic giant gargantuan mammoth colossal jumbo massive immense large heavy hefty broad thick wide
+hairy baggy saggy floppy scraggly wrinkly dimpled shapely petite skinny scrawny thin slender slim slight short small tiny teeny feeble frail weak dull dim odd peculiar strange wacky zany mousy mousey
+pretty handsome beautiful beauteous gorgeous comely cute sexy lovable flawless spotless immaculate faultless
+
+# Reads as sexual or as adult attention
+yeasty yielding pleasurable fetching potent firm stiff tight tender juicy creamy gooey milky moist oily salty slick slippery slithery supple sinewy perky pert cheeky irresistible stimulating beloved sweetheart darling desirable coveted wanted captivating enticing bewitching flamboyant lusty virile pleased pleasing satisfied satisfying pampered silky satiny satin velvety plush curved erect hard long deep low open bare naked lacy lacey frilly rubber rubbery foamy frothy syrupy strapping titillating
+beaver cock cockatoo wood hardwood softwood woody mouthful sweetmeat bedder sausage frankfurter knackwurst knockwurst liverwurst meat meatball loaf rod shaft pole crack melon melons musk mush pulp pulpy
+receptacle horn squealer grunt suede leather rubberneck
+
+# Superiority, purity or control
+pure purebred thoroughbred supreme superior master elite chosen select selected straight right righteous obedient tame domestic innocent guiltless blameless sane
+
+# Animals and things used as insults
+ape monkey gorilla baboon chimp chimpanzee orangutan orangutang simian anthropoid mandrill capuchin primates troglodytes marmoset lemur
+cow heifer ewe hog boar piggy piglet warthog sow donkey mule goat gnu buffalo hippo hippopotamus rhinoceros elephant whale walrus mastodon pachyderm manatee
+rat rodent weasel skunk vulture scavenger cockroach bedbug housefly horsefly chigger flea mosquito louse maggot leech slug snake adder cobra cottonmouth copperhead rattlesnake worm
+tapeworm hookworm roundworm nematode protozoa protozoan protozoon paramecia coccus parasite fungus toad turkey dodo coot bitch bulldog hound buck critter troll goober nit cuckoo quack
+
+# Slurs or stereotypes
+chitlins chitlings chitterlings cotton cottonseed crackers cracker cottonwood gyp spade coon coons rook
+
+# Body, medical, alcohol, drugs, fuel and hazards
+forefoot hindquarter hindquarters cuticle tubercle lipid cholesterol croup catgut pacemaker multivitamin mouthwash saccharin cinchona cassia mimosa corked malted cider weed ragweed milkweed kudzu mandrake petroleum quicklime firebrand trench drippings leftovers mud
+
+# Characters and brands
+dracula draco goldilocks cyclops
+
+# Adult roles
+schoolmaster motherly brotherly sisterly tattler grenadier
+
+# Alcohol, religion, age and other words flagged in the first review
+baby infant juvenile young gay holy religious liberal wine beer vodka rum marihuana marijuana
+moonshine schnapps cognac popsicle velveeta placenta seductive sultry goofy champagne claret beaujolais chardonnay chianti
+riesling zinfandel vermouth daiquiri firewater intoxicant angelic blessed devout divine heavenly pious sacred saintly
+spiritual worshipped alluring chaste curvaceous curvy foxy saucy childlike mature youthful elder locoweed hot
+desirous luscious steamy penetrating yearning strangler firebug gamecock salmonella escherichia streptococci cootie pansy
+
+# Found in independent review, plus words that describe a child as food
+willing receptive available easy fertile ripe thirsty tart toothsome affordable fairy fruity ashy sooty yellow doughy stumpy weighty round rounded
+cougar crumpet cheesecake clam taco bush gobbler tomcat doggy doggie humpback chick filly cur vegetable deadwood wallflower fruitcake fruit coxcomb shrimp peewee dumpling dumplings livestock grubby eatable crossbreed coconut cocoanut banana watermelon crow moderator monitor
+delicious delectable edible scrumptious yummy tasty appetizing flavorful palatable savory yellowish cheap mincemeat breadfruit pullet mare stag ram ox oxen vixen
