@@ -1,5 +1,5 @@
 # Breedable spec
-Index of the product. Details live in specs/. Requirement status: Draft, Agreed or Locked.
+Index of the product. Details live in specs/. Requirement status: Proposed, Draft, Agreed or Locked.
 
 ## Pitch
 A social mobile game (iOS, Android) where players collect, breed and trade creatures whose traits pass to offspring. The best traits come from players you meet in person.
@@ -23,7 +23,7 @@ TBD
 
 ## Specs (planned)
 Order: see ROADMAP.md.
-- specs/tech.md: stack, architecture, data model, sign-in
+- specs/tech.md: stack, architecture, data model
 - specs/privacy.md: identity, child privacy, data limits
 - specs/genetics.md: genome, traits, rarity, inheritance, mutation
 - specs/creatures.md: genera, species, content scale, what the game needs from a model
@@ -36,5 +36,10 @@ Order: see ROADMAP.md.
 
 ## Open questions
 - Who is v1 for: a prototype with friends, a closed beta, or a store launch?
+- Can players find creatures solo (wild spawns or daily eggs), or only via other players?
 - Do encounters with a new player need parent approval?
 - Lawyer review of specs/privacy.md before launch.
+- Breeding: lifetime limit yes/no?
+- Breeding: how strict is the relative rule?
+- Breeding: does each player get an offspring?
+- Trading: creature-for-creature only in v1?
