@@ -46,7 +46,8 @@ Order: see ROADMAP.md.
 - First-friend eggs: does the existing player get this egg for every new player they befriend, and is there a cap?
 - Per-pair breeding cooldown duration (BRD-005)?
 - Trade and breeding request expiry window (BRD-009, TRD-006)?
-- Quiet hours (night/school) for trade and breeding request pushes, and how that interacts with crowds notification limits per hour?
+- Proposed: Quiet hours for trade/breeding request pushes: night 9 PM–7 AM and school 8 AM–3 PM Mon–Fri, device local time; no push during quiet hours, request still in the in-app inbox; queued pushes deliver when the window ends and the expiry clock starts on delivery. NY SAFE for Kids Act (effective Jan 25, 2027) bars notifications to under-18s 12–6 AM ET without parental consent; the night window covers that. Interacts with crowds notification limits per hour. Conflicts with Agreed expiry clock at creation (BRD-010, TRD-007).
+- Push in v1: TEC-011 lists push as Later / maybe, but BRD-010 and TRD-007 imply push if permitted. Which wins?
 - First-friend payout: how does the optional gift creature fit now?
 - Reward design for passing encounters.
 - Daily passing-encounter cap?
