@@ -24,7 +24,7 @@ Status: Proposed, except CIR-002–CIR-007, CIR-013, CIR-015, CIR-023–CIR-026 
 - CIR-015 Agreed: Incentivize players to place their best creatures in circles and to keep regular activity.
 - CIR-017 MUST: Circle health is scored on the circle's creature pool, using counts never averages. Adding a member's creatures cannot lower gene diversity or the rarity pool. Removing rares lowers those counts. Size vs the sweet spot is CIR-021.
 - CIR-018 MUST: Gene diversity = distinct alleles across circle creatures.
-- CIR-019 MUST: Rarity pool = count of Rare, Epic, and Legendary traits present.
+- CIR-019 MUST: Rarity pool counts Rare, Epic, and Legendary traits present, plus descendant counts (CIR-031).
 - CIR-031 Agreed: A creature's descendant count feeds the rarity pool (CIR-019) and does not count toward gene diversity (CIR-018).
 - CIR-020 MUST: Activity = breeds, trades, and hatches over the last 7 days.
 - CIR-021 MUST: Size vs the group-size-curve sweet spot (CIR-013).
