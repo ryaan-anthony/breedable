@@ -1,0 +1,15 @@
+# Circles
+Status: Proposed, except CIR-002–CIR-007 Agreed. Names and chat: PRV-006, PRV-007.
+
+- CIR-001 MUST: Circles are opt-in and never required. In-room friend-encounter breeding and trading always works without a circle.
+- CIR-002 Agreed: Join a circle only in person, via a friend encounter with a member (BLE+Confirm or QR).
+- CIR-003 Agreed: Circle members can trade and breed with each other remotely, without being in the same room.
+- CIR-004 Agreed: Circles can grow large, including a whole school. No hard size cap.
+- CIR-005 Agreed: A player can be in multiple circles. Each creature is a citizen of one circle at a time. Creatures can move between circles.
+- CIR-006 Agreed: A player cannot remain in a circle with no creature in it. Moving, trading, or gifting away the last creature in a circle removes the player from it.
+- CIR-007 Agreed: Incentivize small circles while enabling big ones.
+- CIR-008 MUST: Proposed small-circle perks: shorter breeding cooldowns, better encounter egg rates, exclusive tier-2 genera under a size threshold. Numbers TBD.
+- CIR-009 MUST: Big circles give reach: more trade and breed partners, and a bigger showcase audience.
+- CIR-010 MUST: Circle UI shows a member list of generated usernames only, which circles a member is in, and invite of a member into another circle you are in.
+- CIR-011 MUST: Members see only generated names and creatures. No chat. No PII.
+- CIR-012 MUST: Gifts follow TRD-003.

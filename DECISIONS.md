@@ -11,3 +11,10 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: No aging or growth. Why: Ryan; keeps one render per creature and keeps genomes immutable.
 - 2026-12-23: v1 is a controlled beta with a limited invited group, not a public store launch. Why: Ryan.
 - 2026-12-23: Defer Apple Declared Age Range and Google Play Age Signals out of v1, possibly never. Why: Ryan.
+- 2026-12-23: Join a circle only in person via a friend encounter. Why: Ryan.
+- 2026-12-23: Circle members can trade and breed remotely. Why: Ryan.
+- 2026-12-23: Circles have no hard size cap. Why: Ryan.
+- 2026-12-23: Players may join multiple circles; each creature is a citizen of one circle. Why: Ryan.
+- 2026-12-23: A player with no creature in a circle leaves that circle. Why: Ryan.
+- 2026-12-23: Incentivize small circles while enabling big ones. Why: Ryan.
+- 2026-12-23: Trade within trusted circles, not a global marketplace. Why: Ryan; a global market turns into gambling and flipping.

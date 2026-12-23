@@ -11,6 +11,7 @@ A social mobile game (iOS, Android) where players collect, breed and trade creat
 - Genome: a creature's full set of traits.
 - Hybrid: offspring of two different species in the same genus.
 - Encounter: a verified in-person meeting of two players. Unlocks breeding and trading between them.
+- Circle: an opt-in group. Details: specs/circles.md.
 
 ## Pillars
 TBD
@@ -32,6 +33,7 @@ Order: see ROADMAP.md.
 - specs/breeding.md: pairing rules and offspring
 - specs/encounters.md: BLE discovery, showcases, in-person verification
 - specs/trading.md: trades and economy
+- specs/circles.md: opt-in circles, remote circle trade and breed, gifts
 - specs/onboarding.md: first-run journey to the social loop
 - specs/hybrids.md: cross-species model and skin generation
 
@@ -43,3 +45,8 @@ Order: see ROADMAP.md.
 - Breeding: how strict is the relative rule?
 - Breeding: does each player get an offspring?
 - Trading: creature-for-creature only in v1?
+- Circles: does shared membership replace BRD-006's active encounter for remote breed and trade?
+- Circles: grace period, or warn/confirm, before leaving when the last creature leaves a circle?
+- Circles: does an invite still require an in-person join?
+- Circles: small-circle perk numbers and size threshold?
+- Circles: gift lifetime cap per recipient?
