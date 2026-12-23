@@ -1,7 +1,7 @@
 # Tech
 Status: Proposed. Identity, parental gate and data limits: specs/privacy.md.
 
-- TEC-001 MUST: One codebase for iOS and Android, with small native BLE modules.
+- TEC-001 MUST: One codebase for iOS and Android, with small native BLE modules. Beta minSdk 31 (Android 12+) so Nearby devices does not require a location prompt.
 - TEC-002 MUST: Authoritative game server API owns genomes, seeded breeding rolls, encounters and atomic trades. Rails suggested.
 - TEC-003 MUST: Postgres stores players, creatures, lineage, encounters and trades.
 - TEC-004 MUST: WebSockets carry two-player flows: breed approval and trade lock-and-confirm.
