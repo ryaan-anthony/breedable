@@ -11,4 +11,4 @@ Status: Proposed. Identity and data limits: specs/privacy.md.
 - TEC-008 Deferred: Client applies PRV-010. Out of v1.
 - TEC-009 MUST: Host on AWS. Small internal admin tool for support and data deletion.
 - TEC-010 MUST: Crash reporting is privacy-safe only.
-- TEC-011 Later: AI hybrid pipeline, optional parent account (PRV-012), maybe push.
+- TEC-011 Later: AI hybrid pipeline, optional parent account (PRV-012). Trade and breeding request push: BRD-010, TRD-007.

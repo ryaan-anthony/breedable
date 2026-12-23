@@ -45,6 +45,8 @@ Order: see ROADMAP.md.
 - Does accepting a circle invite from the friends list (ENC-032) automatically make the two players friends?
 - First-friend eggs: does the existing player get this egg for every new player they befriend, and is there a cap?
 - Per-pair breeding cooldown duration (BRD-005)?
+- Trade and breeding request expiry window (BRD-009, TRD-006)?
+- Quiet hours (night/school) for trade and breeding request pushes, and how that interacts with crowds notification limits per hour?
 - First-friend payout: how does the optional gift creature fit now?
 - Reward design for passing encounters.
 - Daily passing-encounter cap?
