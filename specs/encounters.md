@@ -20,7 +20,7 @@ Status: Proposed, except ENC-001â€“ENC-005, ENC-019, ENC-021, ENC-022, ENC-030â€
 ## Friends
 - ENC-030 Agreed: A player can unfriend anytime, silently.
 - ENC-031 Agreed: The friends list does not show creatures remotely. Friends in the same room can see each other's creatures as if in a circle, including creatures not placed in any circle. Breeding: BRD-006. Trading: TRD-003.
-- ENC-032 Agreed: Invite to a circle exists only on the friends list, per friend. The friends list has no vote-out.
+- ENC-032 Agreed: Invite to a circle exists only on the friends list, per friend. Circle invites can only be sent to an existing friend. Joining a circle requires an existing friendship with the inviter. The friends list has no vote-out.
 
 ## Crowds (e.g. school)
 - ENC-021 Agreed: No Confirm All that broadcasts requests to everyone nearby. Sending a friend request is one person at a time.

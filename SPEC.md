@@ -42,7 +42,6 @@ Order: see ROADMAP.md.
 - Lawyer review of specs/privacy.md before launch.
 - Trading: creature-for-creature only in v1?
 - Gifting: lifetime cap, and in-room only or also remote?
-- Does accepting a circle invite from the friends list (ENC-032) automatically make the two players friends?
 - First-friend eggs: does the existing player get this egg for every new player they befriend, and is there a cap?
 - Per-pair breeding-request cooldown base duration (BRD-005)? Suggestion only, not decided: 30 min.
 - Per-pair breeding-request cooldown decay gap and rate (BRD-005)? Suggestion only, not decided: after 24h with no requests between the pair, drop one doubling step per day until back at base.
@@ -58,3 +57,4 @@ Order: see ROADMAP.md.
 - Releasing: confirm step before release?
 - Descendant count: all descendants, or direct children only?
 - Novelty bonus size (BRD-011), tied to rarity and mutation odds? Proposed, confirm: shimmer only when the bonus truly applied, never a fake near-miss (BRD-013).
+- Gene-slot-to-art mapping?
