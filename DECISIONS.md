@@ -16,6 +16,5 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: Circles have no hard size cap. Why: Ryan.
 - 2026-12-23: Players may join multiple circles; each creature is a citizen of one circle. Why: Ryan.
 - 2026-12-23: A player with no creature in a circle leaves that circle. Why: Ryan.
-- 2026-12-23: Incentivize small circles while enabling big ones. Why: Ryan.
+- 2026-12-23: Circle group size curve: each added member adds value until a sweet spot, then benefits plateau or taper. Why: Ryan; like social species. Big circles still keep reach.
 - 2026-12-23: Trade within trusted circles, not a global marketplace. Why: Ryan; a global market turns into gambling and flipping.
-- 2026-12-23: A new member must never drain a circle or average down circle value. Why: Ryan; adding a member is neutral or beneficial, so no one is excluded for being new.
