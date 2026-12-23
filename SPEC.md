@@ -38,13 +38,12 @@ Order: see ROADMAP.md.
 - specs/hybrids.md: cross-species model and skin generation
 
 ## Open questions
-- Can players find creatures solo (wild spawns or daily eggs), or only via other players?
+- How do new players get their first creatures? First-friend eggs (ONB-004) give a generation-0 egg from a starter genome pool. Still open: starter choice (ONB-001, ONB-002), and whether players can find creatures solo (wild spawns or daily eggs) or only via other players.
 - Lawyer review of specs/privacy.md before launch.
 - Breeding: lifetime limit yes/no?
 - Trading: creature-for-creature only in v1?
 - Gifting: lifetime cap, and in-room only or also remote?
 - Does accepting a circle invite from the friends list (ENC-032) automatically make the two players friends?
-- First-friend eggs: which two parents produce them? The new player has no creature yet.
 - First-friend eggs: does the existing player get this egg for every new player they befriend, and is there a cap?
 - First-friend payout: how does the optional gift creature fit now?
 - Reward design for passing encounters.
