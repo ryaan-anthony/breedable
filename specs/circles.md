@@ -3,7 +3,7 @@ Status: Proposed, except CIR-002â€“CIR-007, CIR-010, CIR-013, CIR-015, CIR-023â€
 
 - CIR-001 MUST: Circles are opt-in and never required. In-room friend-encounter breeding and trading always works without a circle.
 - CIR-002 Agreed: Join a circle only in person, via a friend encounter with a member (BLE+Confirm or QR).
-- CIR-003 Agreed: Circle members can trade and breed with each other remotely, without being in the same room. Interplay with BRD-006 is an open question.
+- CIR-003 Agreed: Circle members can trade and breed with each other remotely, without being in the same room. Breeding: BRD-006. Trading: TRD-003.
 - CIR-004 Agreed: Circles can grow large, including a whole school. No hard size cap.
 - CIR-005 Agreed: A player can be in multiple circles. Each creature is a citizen of one circle at a time. Creatures can move between circles.
 - CIR-006 Agreed: A player cannot remain in a circle with no creature in it. Moving, trading, or gifting away the last creature in a circle removes the player from it.

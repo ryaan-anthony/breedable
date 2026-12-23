@@ -2,7 +2,7 @@
 Non-functional requirements. Status: Proposed. Numeric targets TBD.
 
 - QLT-001 MUST: API response time targets TBD.
-- QLT-002 MUST: Beta uptime target TBD.
+- QLT-002 MUST: Uptime target TBD.
 - QLT-003 MUST: Server-side validation of every action.
 - QLT-004 MUST: Rate limits on API actions. Limits TBD.
 - QLT-005 MUST: Authenticate device ID tokens.
