@@ -1,5 +1,5 @@
 # Breeding
-Status: Proposed, except BRD-001.
+Status: Proposed, except BRD-001 Locked and BRD-004 / BRD-006 / BRD-008 Agreed.
 
 - BRD-001 Locked: Breeding is same genus only.
 - BRD-002 MUST: After breeding, a creature has a cooldown that grows with each breed. Example 4h; duration TBD.

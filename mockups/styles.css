@@ -401,8 +401,6 @@ h4 { margin-bottom: 6px; }
 
 .list { display: flex; flex-direction: column; gap: 8px; }
 
-.player-card .showcase { margin-top: 8px; }
-
 .lineage {
   display: grid;
   grid-template-columns: 1fr 1fr;

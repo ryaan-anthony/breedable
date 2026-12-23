@@ -1078,9 +1078,9 @@
     );
   }
 
-  function addFriend(username) {
+  function addFriend(username, sameRoom) {
     var exists = state.friends.some(function (f) { return f.username === username; });
-    if (!exists) state.friends.push({ id: "f-" + username, username: username, sameRoom: true });
+    if (!exists) state.friends.push({ id: "f-" + username, username: username, sameRoom: !!sameRoom });
   }
 
   function bindApp() {
@@ -1105,7 +1105,7 @@
       }
       if (t.id === "qr-scan") {
         state.qrMet = "CleverWillow";
-        addFriend("CleverWillow");
+        addFriend("CleverWillow", true);
         render();
         return;
       }
