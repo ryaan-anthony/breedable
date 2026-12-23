@@ -23,3 +23,13 @@ Social screens: Friends (invite-to-circle on each friend row), QR meet, first-fr
 Pending Bonuses: merit-badge grid from Collection or More. Each badge is a short task that awards an egg. List is not final. ONB-006.
 
 Not wireframed here: ONB-005 first-breeder credit (mentioned as TBD on the breed result).
+
+## Behind the specs
+
+Drawn before the current specs. Where they differ, SPEC.md and specs/ win. Known differences:
+
+- Requirement IDs on screens use older ENC, CIR and ONB numbering. Pending Bonuses is now ONB-008.
+- Bred eggs hatch after 5 minutes (BRD-007) and first-friend eggs hatch immediately (ONB-007). The mockup shows a placeholder timer for both.
+- Creature cooldown is additive (BRD-002), with no fertility drop (BRD-003) and no daily pair cap (BRD-005).
+- The encounters list shows a showcase creature (ENC-002). The mockup shows only the name.
+- Circle invites go only to existing friends (CIR-010), so "auto-friend" no longer applies.

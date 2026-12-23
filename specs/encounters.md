@@ -1,10 +1,29 @@
 # Encounters and friends
-Status: Agreed, except ENC-002 Proposed. Records: PRV-008. Names: PRV-006.
+Status: Proposed, except ENC-001–ENC-005, ENC-019, ENC-021, ENC-022, ENC-030–ENC-033 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
 
-- ENC-001 MUST: While the app is open, BLE lists players detected in the same room. Generated username only. No creature showcase on this list.
-- ENC-002 Proposed: A detection lasts about 24 hours, then drops off.
-- ENC-003 MUST: From a detection the only actions are send friend request and one-tap block.
-- ENC-004 MUST: An in-person QR scan makes two players friends directly. A new player's first QR friendship grants both players a sibling starter egg (ONB-004).
-- ENC-005 MUST: Incoming requests can be accepted one by one, or all pending accepted. No broadcast confirm-all.
-- ENC-006 MUST: Friends list rows show username and remove friend. Remote friends see no creatures. Together now (same room) unlocks all creatures, breed, and trade.
-- ENC-007 MUST: Gift is available to friends or circle members only. Never to strangers or encounter entries. Transfer rules TBD.
+- ENC-001 Agreed: BLE proximity in the same room adds people to a time-limited encounters list. Entries drop off after the window. Window TBD.
+- ENC-002 Agreed: The encounters list shows only generated name, showcase creature, and coarse time. No location or distance.
+- ENC-003 Agreed: The only way forward from an encounter is a friend request from that list. The other player accepts, and they become friends. BLE plus mutual Confirm means request and accept from the encounters list.
+- ENC-004 Agreed: A QR scan skips the encounters list and makes the two players friends directly. Mutual and in person. Scan is on-device; frames are not stored.
+- ENC-033 Agreed: No invite codes or links. First-friend payout uses the in-person QR flow (ENC-004, ONB-004).
+- ENC-005 Agreed: No physical phone-to-phone NFC tap.
+- ENC-006 MUST: Each player shows a 3-creature showcase.
+- ENC-007 MUST: Passing can still grant the one-way pass reward. Friendship uses ENC-003 or ENC-004 only.
+- ENC-008 MUST: BLE broadcasts and QR payloads use short-lived rotating server-signed tokens, never the player ID. The server resolves tokens.
+- ENC-009 MUST: Nearby list is capped at school scale. Cap TBD.
+- ENC-014 MUST: Encounters run only while the app is in the foreground.
+- ENC-015 Deferred: Background passive passes are an experiment. Not in the product yet.
+- ENC-016 MUST: iOS asks once for Bluetooth with a kid-friendly purpose string. Android 12+ asks for Nearby devices, never location.
+- ENC-011 MUST: The same stranger counts once per day. Daily pass cap TBD. Expiring signed tokens prevent replay farming.
+- ENC-019 Agreed: If Bluetooth permission is declined, QR friendship still works and Nearby explains how to turn Bluetooth on.
+
+## Friends
+- ENC-030 Agreed: A player can unfriend anytime, silently.
+- ENC-031 Agreed: The friends list does not show creatures remotely. Friends in the same room can see each other's creatures as if in a circle, including creatures not placed in any circle. Breeding: BRD-006. Trading: TRD-003.
+- ENC-032 Agreed: Invite to a circle exists only on the friends list, per friend. Circle invites can only be sent to an existing friend. Joining a circle requires an existing friendship with the inviter. The friends list has no vote-out.
+
+## Crowds (e.g. school)
+- ENC-021 Agreed: No Confirm All that broadcasts requests to everyone nearby. Sending a friend request is one person at a time.
+- ENC-022 Agreed: Bulk applies only to incoming requests. Accept all pending.
+- ENC-023 MUST: No push notification per nearby player. One quiet Nearby list, collapsed into a count. Passes arrive as a batched digest.
+- ENC-024 MUST: Nearby filters: friends first, players with a genus you need, people seen before.
