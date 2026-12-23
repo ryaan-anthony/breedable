@@ -67,7 +67,7 @@
       parents: ["c5", "p-sunny-1"], grandparents: [null, null, "c5", null]
     }),
     creature("c7", "tidewisp", "driplet", "Uncommon", false, {
-      cooldown: false, relativeOf: [], originWho: "Invite egg (TBD)", originWhen: "21 Dec 2026",
+      cooldown: false, relativeOf: [], originWho: "First-friend egg", originWhen: "21 Dec 2026",
       traits: [["Coat", "Clear", "Common"], ["Fin", "Fan", "Uncommon"], ["Glow", "Soft", "Uncommon"]],
       parents: [null, null], grandparents: [null, null, null, null]
     }),
@@ -148,8 +148,7 @@
     ["#/gift/f-remote", "7g. Gift"],
     ["#/circle-invite/f-remote", "7h. Invite friend to circle"],
     ["#/circle-invite-accept", "7i. Circle invite accept"],
-    ["#/invite-new", "7j. New-player invite"],
-    ["#/invite-new-accept", "7k. New-player accept"],
+    ["#/first-friend", "7j. First-friend eggs"],
     ["#/circles", "8. My circles"],
     ["#/circle/park", "8b. Circle detail"],
     ["#/circle-members/park", "8c. Circle members"],
@@ -177,14 +176,13 @@
     creature: "COL-002 model, traits+tiers, 2-gen lineage, origin who/when never where · COL-003 · shown by species name only · favorite TBD",
     species: "ONB-003 species list shows silhouettes (Proposed) · species counts TBD",
     friends: "Friends first · ENC-006 username + remove · Gift ENC-007 · invite-to-circle on friend rows only",
-    qr: "ENC-004 show my code / scan theirs · instantly friends · PRV-003 no personal info · QR payload TBD",
+    qr: "ENC-004 show my code / scan theirs · instantly friends · first friendship grants sibling starter eggs ONB-004 · QR payload TBD",
     encounters: "ENC-001 BLE same-room detections · ENC-002 ~24h Proposed · ENC-003 friend request or one-tap block · no Gift",
     requests: "ENC-005 accept one or accept all pending · no broadcast confirm-all",
     friend: "ENC-006 remote: no creatures · together now: all creatures, breed/trade · Gift ENC-007",
     gift: "ENC-007 Gift friends or circle members only · never strangers or encounter entries · transfer rules TBD",
     "circle-invite-accept": "CIR-001 join only in person · accept or decline · TBD: auto-friend?",
-    "invite-new": "ONB-004 invite-a-friend grants a bonus egg · TBD: auto-friend?",
-    "invite-new-accept": "ONB-004 bonus egg · accept or decline · TBD: auto-friend?",
+    "first-friend": "ONB-004 first QR friendship · both players get a sibling starter egg · each rolled separately · species name only",
     circles: "CIR-001 opt-in · CIR-003 many circles · CIR-004 each creature in one circle",
     circle: "CIR-006 health counts never averages · CIR-002 remote breed/trade · CIR-005 keep one creature to stay",
     "circle-members": "CIR-007 username + one showcase creature · no ranking · CIR-008 vote-out only here, low-key, confirm first",
@@ -292,7 +290,7 @@
       circleInviteSent: false,
       voteConfirm: null,
       circleInviteDecision: null,
-      newInviteDecision: null,
+      firstFriendEggs: null,
       inviteJoined: false,
       voteTarget: null,
       voteStarted: false,
@@ -386,8 +384,7 @@
       friend: "Friend",
       gift: "Gift",
       "circle-invite-accept": "Circle invite",
-      "invite-new": "Invite player",
-      "invite-new-accept": "New player invite",
+      "first-friend": "First friends",
       circles: "Circles",
       circle: "Circle",
       "circle-members": "Members",
@@ -423,7 +420,7 @@
       var tab = a.getAttribute("data-tab");
       var on = tab === name ||
         (name === "creature" && tab === "collection") ||
-        ((name === "encounters" || name === "requests" || name === "qr" || name === "friend" || name === "gift" || name === "invite-new" || name === "invite-new-accept" || name === "circle-invite-accept") && tab === "friends") ||
+        ((name === "encounters" || name === "requests" || name === "qr" || name === "friend" || name === "gift" || name === "first-friend" || name === "circle-invite-accept") && tab === "friends") ||
         (name.indexOf("circle") === 0 && tab === "circles");
       if (on) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
@@ -452,8 +449,7 @@
       case "friend": html = viewFriend(r.id); break;
       case "gift": html = viewGift(r.id); break;
       case "circle-invite-accept": html = viewCircleInviteAccept(); break;
-      case "invite-new": html = viewInviteNew(); break;
-      case "invite-new-accept": html = viewInviteNewAccept(); break;
+      case "first-friend": html = viewFirstFriend(); break;
       case "circles": html = viewCircles(); break;
       case "circle": html = viewCircle(r.id); break;
       case "circle-members": html = viewCircleMembers(r.id); break;
@@ -694,7 +690,6 @@
         '<button type="button" class="btn btn-block" data-go="#/qr">QR meet in person</button>' +
         '<button type="button" class="btn btn-ghost btn-block hub-link" data-go="#/encounters">Encounters · ' + state.encounters.length + " nearby detections</button>" +
         '<button type="button" class="btn btn-ghost btn-block hub-link" data-go="#/requests">Incoming requests · ' + state.incoming.length + "</button>" +
-        '<button type="button" class="btn btn-ghost btn-block hub-link" data-go="#/invite-new">Invite a new player</button>' +
         "<h4>Friends</h4>" +
         cards +
       "</div>"
@@ -707,7 +702,7 @@
     return (
       '<div class="stack">' +
         "<h3>Meet in person</h3>" +
-        '<p class="lead">Show my code, or scan theirs. Instantly friends. No typed names, photos, or location.</p>' +
+        '<p class="lead">Show my code, or scan theirs. Instantly friends. A new player scans an existing player\'s QR. No invites, codes, or links. No typed names, photos, or location.</p>' +
         '<div class="chip-row">' +
           '<button type="button" class="chip" data-qr-mode="show" aria-pressed="' + show + '">Show my code</button>' +
           '<button type="button" class="chip" data-qr-mode="scan" aria-pressed="' + (!show) + '">Scan theirs</button>' +
@@ -715,7 +710,7 @@
         (show
           ? '<div class="qr-box">My QR code<br>payload TBD</div><p class="tiny">Your generated name: ' + (state.username || "LuckyPebble") + ". Player ID stays hidden.</p>"
           : (met
-            ? '<div class="banner">Now friends with ' + met + ". ENC-004.</div>"
+            ? '<div class="banner">Now friends with ' + met + ". ENC-004.</div><button type=\"button\" class=\"btn btn-block\" data-go=\"#/first-friend\">See first-friend eggs</button>"
             : '<div class="qr-box">Scan viewfinder<br>placeholder</div><button type="button" class="btn btn-block" id="qr-scan">Mock: scan CleverWillow</button>')) +
         '<button type="button" class="btn btn-ghost btn-block" data-go="#/friends">Back to friends</button>' +
       "</div>"
@@ -836,33 +831,33 @@
     );
   }
 
-  function viewInviteNew() {
-    return (
-      '<div class="stack">' +
-        "<h3>Invite a new player</h3>" +
-        '<p class="lead">Invite-a-friend grants a bonus egg. ONB-004. In person. No typed names or contacts.</p>' +
-        '<div class="qr-box">New-player invite<br>payload TBD</div>' +
-        '<div class="banner warn">TBD: auto-friend?</div>' +
-        '<button type="button" class="btn btn-block" data-go="#/invite-new-accept">Open accept / decline mock</button>' +
-        '<button type="button" class="btn btn-ghost btn-block" data-go="#/friends">Back to friends</button>' +
-      "</div>"
-    );
+  function rollStarterEgg() {
+    var s = SPECIES[Math.floor(Math.random() * SPECIES.length)];
+    return { species: s.id, genus: s.genus, name: s.name };
   }
 
-  function viewInviteNewAccept() {
-    var decided = state.newInviteDecision;
+  function viewFirstFriend() {
+    var eggs = state.firstFriendEggs;
+    if (!eggs) {
+      return (
+        '<div class="stack">' +
+          "<h3>First friends</h3>" +
+          '<p class="lead">Scan an existing player\'s QR in person to become first friends. ONB-004.</p>' +
+          '<button type="button" class="btn btn-block" data-go="#/qr">QR meet</button>' +
+        "</div>"
+      );
+    }
     return (
       '<div class="stack">' +
-        "<h3>New-player invite</h3>" +
-        '<p class="lead">Mock of the new player\'s screen. BravePebble invited you. Accepting grants a bonus egg. ONB-004.</p>' +
-        '<div class="banner warn">TBD: auto-friend?</div>' +
-        (decided === "accept"
-          ? '<div class="banner">Accepted. Bonus egg placeholder. Friendship was not auto-decided.</div>' + silhouette("mossback", "egg")
-          : "") +
-        (decided === "decline" ? '<div class="banner">Declined. No egg. Friendship was not auto-decided.</div>' : "") +
-        (!decided
-          ? '<button type="button" class="btn btn-block" data-new-invite="accept">Accept</button><button type="button" class="btn btn-ghost btn-block" data-new-invite="decline">Decline</button>'
-          : '<button type="button" class="btn btn-ghost btn-block" data-go="#/friends">Friends</button>') +
+        "<h3>First friends with " + eggs.friend + "</h3>" +
+        '<p class="lead">Both players get an egg. Each egg is one random starter species, rolled separately from the starter gene pool. The two eggs are siblings. ONB-004.</p>' +
+        '<div class="grid-2">' +
+          '<div class="card">' + silhouette(eggs.you.genus, "egg") + "<strong>Your egg</strong><div class=\"tiny\">" + eggs.you.name + " · starter species</div></div>" +
+          '<div class="card">' + silhouette(eggs.them.genus, "egg") + "<strong>Their egg</strong><div class=\"tiny\">" + eggs.them.name + " · " + eggs.friend + "</div></div>" +
+        "</div>" +
+        '<div class="banner">Siblings from the first friendship. Shown by species name only. Eggs incubate before hatching. BRD-007.</div>' +
+        '<button type="button" class="btn btn-block" data-go="#/incubate">Incubate your egg</button>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/friends">Friends</button>' +
       "</div>"
     );
   }
@@ -1220,7 +1215,7 @@
   function bindApp() {
     var root = document.getElementById("app");
     root.onclick = function (ev) {
-      var t = ev.target.closest("[data-go],[data-pick-genus],[data-pick-name],[data-filter],[data-fav],[data-breed-own],[data-breed-partner],[data-request],[data-block],[data-accept],[data-remove-friend],[data-breed-friend],[data-trade-friend],[data-breed-circle],[data-trade-circle],[data-move-pick],[data-move-to],[data-leave],[data-vote],[data-vote-confirm],[data-vote-cancel],[data-qr-mode],[data-gift-pick],[data-invite-circle],[data-new-invite],[data-circle-invite],#reroll-btn,#finish-hatch,#qr-scan,#accept-all,#move-confirm,#invite-mock,#gift-confirm");
+      var t = ev.target.closest("[data-go],[data-pick-genus],[data-pick-name],[data-filter],[data-fav],[data-breed-own],[data-breed-partner],[data-request],[data-block],[data-accept],[data-remove-friend],[data-breed-friend],[data-trade-friend],[data-breed-circle],[data-trade-circle],[data-move-pick],[data-move-to],[data-leave],[data-vote],[data-vote-confirm],[data-vote-cancel],[data-qr-mode],[data-gift-pick],[data-invite-circle],[data-circle-invite],#reroll-btn,#finish-hatch,#qr-scan,#accept-all,#move-confirm,#invite-mock,#gift-confirm");
       if (!t || t.disabled) return;
       if (t.id === "reroll-btn") {
         if (state.rerollsLeft > 0) {
@@ -1240,7 +1235,12 @@
       if (t.id === "qr-scan") {
         state.qrMet = "CleverWillow";
         addFriend("CleverWillow", true);
-        render();
+        state.firstFriendEggs = {
+          friend: "CleverWillow",
+          you: rollStarterEgg(),
+          them: rollStarterEgg()
+        };
+        go("#/first-friend");
         return;
       }
       if (t.id === "accept-all") {
@@ -1296,11 +1296,6 @@
       if (t.hasAttribute("data-invite-circle")) {
         state.inviteCircle = t.getAttribute("data-invite-circle");
         state.circleInviteSent = false;
-        render();
-        return;
-      }
-      if (t.hasAttribute("data-new-invite")) {
-        state.newInviteDecision = t.getAttribute("data-new-invite");
         render();
         return;
       }

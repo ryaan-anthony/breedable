@@ -18,6 +18,6 @@ Use **Reset first launch** in the desktop sidebar to replay onboarding. Hash lin
 
 These are design mockups for Ryan’s review. They are not the game client.
 
-Social screens: Friends (invite-to-circle on each friend row), QR meet, Encounters, Incoming requests, remote and together-now friend, Gift, circle invite accept/decline, new-player invite (ONB-004), Circles, circle detail, members (vote-out only here), pool, move creature, leave.
+Social screens: Friends (invite-to-circle on each friend row), QR meet, first-friend sibling eggs (ONB-004), Encounters, Incoming requests, remote and together-now friend, Gift, circle invite accept/decline, Circles, circle detail, members (vote-out only here), pool, move creature, leave.
 
 Not wireframed here: ONB-005 first-breeder credit (mentioned as TBD on the breed result).

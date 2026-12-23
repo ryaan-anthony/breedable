@@ -43,5 +43,5 @@ Order: see ROADMAP.md.
 - Lawyer review of specs/privacy.md before launch.
 - Breeding: lifetime limit yes/no?
 - Trading: creature-for-creature only in v1?
-- Do circle or new-player invite accepts auto-add friends?
+- Do circle invite accepts auto-add friends?
 - Gift: one-way creature transfer rules?
