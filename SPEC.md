@@ -10,7 +10,7 @@ A social mobile game (iOS, Android) where players collect, breed and trade creat
 - Trait: an inheritable characteristic with a rarity tier.
 - Genome: a creature's full set of traits.
 - Hybrid: offspring of two different species in the same genus.
-- Encounter: a verified in-person meeting of two players. Unlocks breeding and trading between them.
+- Encounter: a verified in-person meeting of two players. Friend encounters unlock breeding and trading; passing encounters do not.
 
 ## Pillars
 TBD
@@ -30,7 +30,7 @@ Order: see ROADMAP.md.
 - specs/creatures.md: genera, species, content scale, what the game needs from a model
 - specs/collection.md: collection grid and creature detail
 - specs/breeding.md: pairing rules and offspring
-- specs/encounters.md: BLE discovery, showcases, in-person verification
+- specs/encounters.md: friend and passing encounters, BLE discovery, showcases
 - specs/trading.md: trades and economy
 - specs/onboarding.md: first-run journey to the social loop
 - specs/hybrids.md: cross-species model and skin generation
@@ -43,3 +43,4 @@ Order: see ROADMAP.md.
 - Breeding: how strict is the relative rule?
 - Breeding: does each player get an offspring?
 - Trading: creature-for-creature only in v1?
+- Reward design for passing encounters.
