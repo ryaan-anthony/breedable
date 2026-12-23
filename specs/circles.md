@@ -1,5 +1,5 @@
 # Circles
-Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023–CIR-026 and CIR-031 Agreed. Names and chat: PRV-006, PRV-007.
+Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023–CIR-026, CIR-031 and CIR-032 Agreed. Names and chat: PRV-006, PRV-007.
 
 - CIR-001 MUST: Circles are opt-in and never required. In-room friend-encounter breeding and trading always works without a circle.
 - CIR-002 Agreed: Join a circle only in person, via a friend encounter with a member (BLE+Confirm or QR).
@@ -14,8 +14,7 @@ Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023�
 ## Group size curve
 - CIR-013 Agreed: A circle benefits from each added member up to a point, then benefits level off. Every new member, new or experienced, adds value until the circle passes its sweet spot. Size TBD.
 - CIR-007 Agreed: Benefits rise with each added member up to the sweet spot, then level off. Big circles still keep reach.
-- CIR-008 MUST: Smaller circles naturally make it easier to control quality and level up via circle health (CIR-017).
-- CIR-009 MUST: Big circles give reach: more trade and breed partners, and a bigger showcase audience.
+- CIR-008 MUST: Smaller circles find it easier to level up via circle health (CIR-017). Big circles give reach: more partners and a bigger showcase audience.
 - CIR-030 MUST: Players active in many circles are eligible for a multi-circle activity bonus. Thresholds TBD.
 - CIR-014 MUST: Circle perks, standing, and health never use averages of member collections, rarity, or experience.
 - CIR-016 MUST: No public circle ranking by member strength.
@@ -29,6 +28,7 @@ Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023�
 - CIR-020 MUST: Activity = breeds, trades, and hatches over the last 7 days.
 - CIR-021 MUST: Size vs the group-size-curve sweet spot (CIR-013).
 - CIR-022 MUST: Diversity and rarity pool can improve breeding outcomes inside the circle (example: mutation or rare-trait odds). Tuning TBD.
+- CIR-032 Agreed: A circle quest pictures one creature that needs genes from several members' families. When anyone hatches it, it joins the circle's mural with the current circle members whose creatures are in its lineage, and nobody else. The reward is the mural, never an egg (ONB-008).
 
 ## Community
 - CIR-023 Agreed: Incentivize inviting new people.
@@ -36,5 +36,5 @@ Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023�
 - CIR-025 Agreed: Value and reward a strong community.
 - CIR-026 Agreed: Discourage voting people out, but provide a vote-out mechanism because bad actors exist at every age.
 - CIR-027 MUST: Inviter and circle get rewards when newcomers stay active.
-- CIR-028 MUST: Gifting and helping earn the giver standing and rewards. Respect the TRD-004 gift lifetime cap per recipient.
+- CIR-028 MUST: Gifting and helping earn the giver standing and rewards. Gift limits: TRD-004.
 - CIR-029 MUST: Vote-out exists only on a circle's member list, per member, behind a confirm (Agreed). The friends list has no vote-out. Vote-out requires a majority or quorum of active members and has a cost or cooldown for the circle (example: temporary health dip). A removed member keeps their creatures; they return to the member's collection.

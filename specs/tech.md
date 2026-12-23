@@ -7,7 +7,7 @@ Status: Proposed. Identity and data limits: specs/privacy.md.
 - TEC-004 MUST: WebSockets carry two-player flows: breed approval and trade lock-and-confirm.
 - TEC-005 MUST: Server genetics engine maps a genome to traits and rarity. Statistical tests cover spec'd rates.
 - TEC-006 MUST: Server generates display names (PRV-006).
-- TEC-007 MUST: Creature models and art by Ryan, served via CDN.
+- TEC-007 MUST: The client draws creatures from the genome (CRE-001). The server never stores or sends creature images.
 - TEC-008 Deferred: Client applies PRV-010. Out of scope.
 - TEC-009 MUST: Host on AWS. Small internal admin tool for support and data deletion.
 - TEC-010 MUST: Crash reporting is privacy-safe only.

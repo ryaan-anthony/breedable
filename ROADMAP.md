@@ -1,10 +1,9 @@
 # Roadmap
-Each milestone: one spec PR, then build PRs. Status lives in SPEC.md requirements.
+Each milestone answers one question about fun before the next begins. Status lives in the specs.
 
-- M0 Foundations: specs/tech.md (stack, data model), specs/privacy.md. Build: scaffold, first launch, creature record.
-- M1 Collection: specs/genetics.md, specs/creatures.md, specs/collection.md, specs/releasing.md. Build: starter creatures, collection grid, detail view, releasing; mockups to Ryan first. Blocked on: solo discovery or players only.
-- M2 Breeding: specs/breeding.md. Build: solo breeding with seeded RNG, lineage.
-- M3 Friends: specs/encounters.md. Build: encounters list, friend requests, QR friendship, friends list.
-- M4 Trading: specs/trading.md. Build: offer, lock and confirm, atomic swap, history. Blocked on: creature-for-creature only.
-- M5 Onboarding and social loop: specs/onboarding.md. Build: first-run flow, species silhouettes, invites, first-breeder credit.
-- After friends: specs/circles.md, built after friends and layered on friends. specs/hybrids.md (AI hybrids), not in the product yet.
+- M0 Core loop: is hatching and breeding fun? Build: playable with creatures drawn from genes, heirlooms, hidden genes, gene book, pretend players (specs/genetics.md, specs/creatures.md). Done when children ask to hatch another.
+- M1 Real game, solo: does it hold up over a week? Build: app scaffold, anonymous identity, server-owned genomes and breeding, meadow, wild eggs, onboarding (specs/tech.md, specs/privacy.md, specs/collection.md, specs/onboarding.md, specs/releasing.md).
+- M2 Two friends in a room: is it better together? Build: QR friendship, first-friend eggs, breeding and trading in the same room, block (specs/encounters.md, specs/breeding.md, specs/trading.md).
+- M3 Circles: does a group keep playing? Build: circles, remote breeding and trading, gifts, quests, mural, push (specs/circles.md).
+- M4 A crowd: does it work at a school? Build: Bluetooth encounters, spotted genes, crowd limits. Bluetooth comes after QR because QR is simpler and proves the social loop.
+- Alongside: new genera, a few at a time, each with its own rig. AI hybrids (specs/hybrids.md) are not in the product yet.
