@@ -58,3 +58,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-23: A creature's descendant count feeds the circle rarity pool and does not count toward gene diversity. Who: Ryan. Why: prolific founders add value, but descendants aren't new genetic variety.
 - 2026-12-23: Vote-out exists only on a circle's member list, per member, behind a confirm. Who: Ryan. Why: it's a membership action, so it lives with the members; the confirm keeps it deliberate since vote-out is discouraged.
 - 2026-12-23: Invite exists only on the friends list; vote-out exists only on a circle's member list. The member list has no invite. The friends list has no vote-out. Who: Ryan. Why: one clear place per action keeps screens simple for kids and avoids accidental or duplicate actions.
+- 2026-12-23: Ship the full 50-genus, 3,000-species library; username space must be millions of combinations. Who: Ryan. Why: TBD (Ryan).
