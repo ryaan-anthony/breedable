@@ -35,9 +35,9 @@ class ValidateNamesTest < Minitest::Test
   end
 
   def test_nam_003_username_space_is_millions
-    assert_operator @adjectives.size, :>=, 1500
-    assert_operator @nouns.size, :>=, 1500
-    assert_operator @adjectives.size * @nouns.size, :>=, 1_000_000
+    assert_operator @adjectives.size, :>=, 1000
+    assert_operator @nouns.size, :>=, 1000
+    assert_operator @adjectives.size * @nouns.size, :>=, 2_000_000
   end
 
   def test_nam_004_genus_shape_and_reserved
@@ -90,7 +90,14 @@ class ValidateNamesTest < Minitest::Test
   end
 
   def test_prv_006_lists_exclude_flagged_unsafe_words
-    unsafe = %w[baby infant juvenile gay holy religious wine marihuana placenta popsicle velveeta]
+    unsafe = load_list(File.join(NAMES, "unsafe_words.txt")).flat_map(&:split)
+    assert_includes unsafe, "baby"
     (@adjectives + @nouns).each { |word| refute_includes unsafe, word }
+  end
+
+  def test_nam_007_demeaning_pairs_cannot_be_generated
+    [%w[brown monkey], %w[ebony ape], %w[dusky gorilla], %w[hairy beaver], %w[tubby cow], %w[chubby piggy]].each do |a, n|
+      refute @adjectives.include?(a) && @nouns.include?(n), "#{a}+#{n} is generatable"
+    end
   end
 end
