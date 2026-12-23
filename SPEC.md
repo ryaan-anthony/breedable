@@ -42,6 +42,7 @@ Order: see ROADMAP.md.
 - Lawyer review of specs/privacy.md before launch.
 - Breeding: lifetime limit yes/no?
 - Trading: creature-for-creature only in v1?
+- Gifting: lifetime cap, and in-room only or also remote?
 - Reward design for passing encounters.
 - Daily passing-encounter cap?
 - Nearby list cap at school scale?
