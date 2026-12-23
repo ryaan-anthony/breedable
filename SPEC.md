@@ -20,7 +20,7 @@ TBD
 TBD
 
 ## v1 scope
-Controlled beta with a limited invited group. Not a public store launch. No parent gate. Meeting a new player does not need parent approval.
+Controlled beta with a limited invited group. Not a public store launch. No parent gate. Meeting a new player does not need parent approval. Care and maintenance are not in v1 (COL-006).
 
 ## Specs (planned)
 Order: see ROADMAP.md.
@@ -29,10 +29,11 @@ Order: see ROADMAP.md.
 - specs/quality.md: non-functional requirements
 - specs/genetics.md: genome, traits, rarity, inheritance, mutation
 - specs/creatures.md: genera, species, content scale, what the game needs from a model
-- specs/collection.md: collection grid and creature detail
+- specs/collection.md: collection grid, creature detail, age, lineage
 - specs/breeding.md: pairing rules and offspring
 - specs/encounters.md: encounters list, friend requests, QR friendship, friends list
-- specs/trading.md: trades and economy
+- specs/trading.md: trades, gifts, and economy
+- specs/releasing.md: releasing a creature into the wild
 - specs/onboarding.md: first-run journey to the social loop
 - specs/hybrids.md: cross-species model and skin generation
 
@@ -48,3 +49,5 @@ Order: see ROADMAP.md.
 - Crowds: room mode and room size cap?
 - Encounters list window length?
 - Friend list cap?
+- Releasing: confirm step before release?
+- Descendant count: all descendants, or direct children only?
