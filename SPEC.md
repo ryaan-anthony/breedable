@@ -37,7 +37,6 @@ Order: see ROADMAP.md.
 
 ## Open questions
 - Can players find creatures solo (wild spawns or daily eggs), or only via other players?
-- Do encounters with a new player need parent approval?
 - Lawyer review of specs/privacy.md before launch.
 - Breeding: lifetime limit yes/no?
 - Breeding: how strict is the relative rule?

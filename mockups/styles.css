@@ -426,12 +426,6 @@ h4 { margin-bottom: 6px; }
   gap: 8px;
 }
 
-.gate-box {
-  border: 2px dashed var(--line);
-  padding: 16px;
-  text-align: center;
-}
-
 .more-sheet {
   position: absolute;
   inset: 0;

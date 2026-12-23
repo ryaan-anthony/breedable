@@ -144,8 +144,7 @@
     ["#/trade-lock", "9b. Trade lock"],
     ["#/trade-confirm", "9c. Trade confirm"],
     ["#/trade-success", "9d. Swap success"],
-    ["#/gate", "10. Parental gate"],
-    ["#/more", "More / shop TBD"]
+    ["#/more", "More"]
   ];
 
   var SPEC = {
@@ -159,7 +158,7 @@
     creature: "COL-002 model, traits+tiers, 2-gen lineage, origin who/when never where · COL-003 · creature rename TBD · PRV-006 is player names · favorite TBD",
     species: "ONB-003 species list shows silhouettes (Proposed) · species counts TBD",
     nearby: "ENC-001 BLE nearby list · ENC-002 3-creature showcase · PRV-006 generated names only · PRV-003/PRV-008 no location or raw BLE",
-    "encounter-confirm": "ENC-003 mutual confirm (Proposed) · parent approval for new players TBD (SPEC open question)",
+    "encounter-confirm": "ENC-003 mutual confirm (Proposed) · no parent approval to meet a new player",
     "encounter-active": "ENC-003 time-limited encounter · duration TBD · BRD-006 breeding needs encounter · trade encounter rule TBD",
     breed: "BRD-001 Locked same genus only · BRD-002 cooldown (duration TBD) · BRD-004 close relatives · BRD-003 fertility TBD · BRD-005 daily cap TBD · BRD-006 encounter",
     "breed-wait": "Both players approve (TEC-004 Proposed) · BRD-006 active encounter · offspring ownership TBD",
@@ -168,8 +167,7 @@
     "trade-lock": "TRD-001 lock both sides before confirm",
     "trade-confirm": "TRD-001 confirm after lock · TEC-004 two-player flow",
     "trade-success": "TRD-001 atomic swap · history TBD (ROADMAP M4)",
-    gate: "PRV-010 parental gate before purchases and external links · TEC-008 client applies gate · gate UX TBD",
-    more: "PRV-010 entry points for purchase/external link · shop contents TBD · PRV-007 no free-text chat"
+    more: "PRV-007 no free-text chat · PRV-010/TEC-008 parental gate Deferred out of v1"
   };
 
   var MAIN = { collection: 1, species: 1, nearby: 1, creature: 1, more: 1 };
@@ -312,7 +310,6 @@
       "trade-lock": "Trade",
       "trade-confirm": "Trade",
       "trade-success": "Trade",
-      gate: "Parental gate",
       more: "More"
     };
     return titles[name] || "Breedable";
@@ -367,7 +364,6 @@
       case "trade-lock": html = viewTrade("lock"); break;
       case "trade-confirm": html = viewTrade("confirm"); break;
       case "trade-success": html = viewTrade("success"); break;
-      case "gate": html = viewGate(); break;
       case "more": html = viewMore(); break;
       default: html = viewWelcome();
     }
@@ -597,7 +593,6 @@
         '<div class="card"><strong>You</strong><div class="tiny">' + (state.username || "LuckyPebble") + " · ready to confirm</div></div>" +
         '<div class="card"><strong>' + who + '</strong><div class="tiny">Waiting for their confirm</div></div>' +
         '<div class="banner">Encounter record: two player IDs + timestamp. Never location or raw BLE. PRV-008.</div>' +
-        '<p class="tiny">Parent approval for a new player: TBD (SPEC open question).</p>' +
         '<button type="button" class="btn btn-block" data-go="#/encounter-active">Confirm encounter</button>' +
         '<button type="button" class="btn btn-ghost btn-block" data-go="#/nearby">Cancel</button>' +
       "</div>"
@@ -735,27 +730,10 @@
     );
   }
 
-  function viewGate() {
-    return (
-      '<div class="stack">' +
-        '<div class="gate-box">' +
-          "<h3>Ask a parent</h3>" +
-          '<p class="lead">A parental gate appears before any purchase or external link. Gate method TBD. No birth year is asked.</p>' +
-          '<p class="tiny">Placeholder only. PRV-010 / TEC-008.</p>' +
-        "</div>" +
-        '<button type="button" class="btn btn-block" data-go="#/more">Parent continues (mock)</button>' +
-        '<button type="button" class="btn btn-ghost btn-block" data-go="#/collection">Cancel</button>' +
-      "</div>"
-    );
-  }
-
   function viewMore() {
     return (
       '<div class="stack">' +
         "<h3>More</h3>" +
-        '<p class="lead">These entries are TBD. They exist so the parental gate can be opened.</p>' +
-        '<button type="button" class="btn btn-block" data-go="#/gate">Shop / purchase (TBD)</button>' +
-        '<button type="button" class="btn btn-ghost btn-block" data-go="#/gate">External link (TBD)</button>' +
         '<div class="banner">No free-text chat. Preset emotes only, if any. PRV-007.</div>' +
         '<p class="tiny">Signed in as ' + (state.username || "unnamed") + ". Player ID is hidden in this mock.</p>" +
       "</div>"
