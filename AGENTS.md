@@ -5,7 +5,7 @@ Rules for every agent on Breedable. Brevity is a requirement: say each thing onc
 1. AGENTS.md
 2. SPEC.md
 3. Only the specs/*.md your task touches
-4. DECISIONS.md
+4. DECISIONS.md, and ROADMAP.md when planning work
 
 ## Decision hierarchy (higher wins)
 1. Ryan's decisions in DECISIONS.md
@@ -23,7 +23,8 @@ Rules for every agent on Breedable. Brevity is a requirement: say each thing onc
 - Breeding uses seeded RNG; store the seed with the offspring.
 - Genetics and economy code need tests, including statistical tests of spec'd rates.
 - Small, single-purpose PRs. Reference requirement IDs in commits and PR descriptions.
-- Location, BLE and identity data: collect the minimum, never log raw.
+- Privacy rules in specs/privacy.md are hard constraints on every feature.
+- Quality rules in specs/quality.md apply to every feature.
 
 ## Docs
 - Each fact lives in exactly one file. Elsewhere, reference its ID (e.g. GEN-004).

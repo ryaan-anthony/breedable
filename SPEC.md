@@ -1,5 +1,5 @@
 # Breedable spec
-Index of the product. Details live in specs/. Requirement status: Draft, Agreed or Locked.
+Index of the product. Details live in specs/. Requirement status: Proposed, Draft, Agreed, Locked or Deferred.
 
 ## Pitch
 A social mobile game (iOS, Android) where players collect, breed and trade creatures whose traits pass to offspring. The best traits come from players you meet in person.
@@ -19,16 +19,27 @@ TBD
 TBD
 
 ## v1 scope
-TBD
+Controlled beta with a limited invited group. Not a public store launch.
 
 ## Specs (planned)
-- specs/genetics.md: genome, traits, rarity, inheritance, mutation
-- specs/breeding.md: pairing rules and offspring
-- specs/hybrids.md: cross-species model and skin generation
-- specs/encounters.md: BLE discovery and in-person verification
-- specs/trading.md: trades and economy
-- specs/creatures.md: genera, species, content scale
+Order: see ROADMAP.md.
 - specs/tech.md: stack, architecture, data model
+- specs/privacy.md: identity, child privacy, data limits
+- specs/quality.md: non-functional requirements
+- specs/genetics.md: genome, traits, rarity, inheritance, mutation
+- specs/creatures.md: genera, species, content scale, what the game needs from a model
+- specs/collection.md: collection grid and creature detail
+- specs/breeding.md: pairing rules and offspring
+- specs/encounters.md: BLE discovery, showcases, in-person verification
+- specs/trading.md: trades and economy
+- specs/onboarding.md: first-run journey to the social loop
+- specs/hybrids.md: cross-species model and skin generation
 
 ## Open questions
-- Who is v1 for: a prototype with friends, a closed beta, or a store launch?
+- Can players find creatures solo (wild spawns or daily eggs), or only via other players?
+- Do encounters with a new player need parent approval?
+- Lawyer review of specs/privacy.md before launch.
+- Breeding: lifetime limit yes/no?
+- Breeding: how strict is the relative rule?
+- Breeding: does each player get an offspring?
+- Trading: creature-for-creature only in v1?
