@@ -1,5 +1,5 @@
 # Breedable spec
-Index of the product. Details live in specs/. Requirement status: Proposed, Draft, Agreed or Locked.
+Index of the product. Details live in specs/. Requirement status: Proposed, Draft, Agreed, Locked or Deferred.
 
 ## Pitch
 A social mobile game (iOS, Android) where players collect, breed and trade creatures whose traits pass to offspring. The best traits come from players you meet in person.
@@ -19,7 +19,7 @@ TBD
 TBD
 
 ## v1 scope
-TBD
+Controlled beta with a limited invited group. Not a public store launch.
 
 ## Specs (planned)
 Order: see ROADMAP.md.
@@ -35,7 +35,6 @@ Order: see ROADMAP.md.
 - specs/hybrids.md: cross-species model and skin generation
 
 ## Open questions
-- Who is v1 for: a prototype with friends, a closed beta, or a store launch?
 - Can players find creatures solo (wild spawns or daily eggs), or only via other players?
 - Do encounters with a new player need parent approval?
 - Lawyer review of specs/privacy.md before launch.

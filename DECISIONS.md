@@ -9,3 +9,5 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: v1 has no login; identity is an anonymous app-generated ID; optional parent account later. Why: no personal info means no parental consent needed (COPPA 312.5(c)(7)); Toca Boca World shipped this way.
 - 2026-12-23: Generated usernames (pick of 3 with rerolls) instead of typed names. Why: child safety.
 - 2026-12-23: No aging or growth. Why: Ryan; keeps one render per creature and keeps genomes immutable.
+- 2026-12-23: v1 is a controlled beta with a limited invited group, not a public store launch. Why: Ryan.
+- 2026-12-23: Defer Apple Declared Age Range and Google Play Age Signals out of v1, possibly never. Why: Ryan.

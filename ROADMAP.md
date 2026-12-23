@@ -1,7 +1,7 @@
 # Roadmap
 Each milestone: one spec PR, then build PRs. Status lives in SPEC.md requirements.
 
-- M0 Foundations: specs/tech.md (stack, data model), specs/privacy.md. Build: scaffold, first launch, creature record. Blocked on: who v1 is for.
+- M0 Foundations: specs/tech.md (stack, data model), specs/privacy.md. Build: scaffold, first launch, creature record.
 - M1 Collection: specs/genetics.md, specs/creatures.md, specs/collection.md. Build: starter creatures, collection grid, detail view; mockups to Ryan first. Blocked on: solo discovery or players only.
 - M2 Breeding: specs/breeding.md. Build: solo breeding with seeded RNG, lineage. Blocked on: does each player get an offspring.
 - M3 Discovery: specs/encounters.md. Build: BLE nearby list, showcases, encounter confirm.
