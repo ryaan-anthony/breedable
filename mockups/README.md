@@ -1,0 +1,19 @@
+# Breedable mockups
+
+Low-fidelity clickable wireframes. Fake local data only. No build step.
+
+## Open
+
+From the repo root:
+
+```bash
+python3 -m http.server 8765 --directory mockups
+```
+
+Then open [http://localhost:8765/](http://localhost:8765/). You can also open `mockups/index.html` directly in a browser.
+
+On a desktop the app sits in a ~390×844 phone frame. On a narrow phone viewport it goes full-screen.
+
+Use **Reset first launch** in the desktop sidebar to replay onboarding. Hash links such as `#/collection` jump to a screen.
+
+These are design mockups for Ryan’s review. They are not the game client.
