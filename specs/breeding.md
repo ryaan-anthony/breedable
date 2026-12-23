@@ -9,5 +9,5 @@ Status: Proposed, except BRD-001 Locked and BRD-002–BRD-010 Agreed.
 - BRD-006 Agreed: Cross-player breeding requires the two players to be in the same room as friends (ENC-031), or to share a circle. Both still approve. Creature cooldowns, per-pair cooldown, and relative rules still apply.
 - BRD-007 Agreed: Eggs from breeding incubate 5 minutes, then hatch. No maturity period: a hatched creature can breed right away, subject to BRD-002 cooldown and BRD-004. First-friend eggs: ONB-007.
 - BRD-008 Agreed: Each breed gives both players an egg. Each egg is rolled independently from the same two parents, with a separate seed. The offspring are full siblings with different genes. Full siblings cannot breed (BRD-004).
-- BRD-009 Agreed: Each creature can have only one open outgoing request at a time, either one trade or one breeding request. The sender can revoke it anytime before acceptance. Requests expire 1 hour after creation if not accepted.
+- BRD-009 Agreed: Each creature can have only one open outgoing request at a time, either one trade or one breeding request. The sender can revoke it anytime before acceptance. Requests expire 24 hours after creation if not accepted.
 - BRD-010 Agreed: Notifications fire instantly on creation (push if permitted, plus in-app). No quiet hours or scheduling. The expiry clock starts at creation.
