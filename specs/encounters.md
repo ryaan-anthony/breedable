@@ -18,7 +18,7 @@ Status: Proposed, except ENC-001–ENC-005, ENC-019, ENC-021, ENC-022 and ENC-03
 
 ## Friends
 - ENC-030 Agreed: A player can unfriend anytime, silently.
-- ENC-031 MUST: Friends see more than encounters: full showcase or collection highlights, species discovered count, and shared lineage. Still no PII and no chat.
+- ENC-031 MUST: Friends see more than encounters: collection, a looking-for list, creatures bred together, and a feed of new hatches. Still no PII and no chat.
 
 ## Crowds (e.g. school)
 - ENC-021 Agreed: No Confirm All that broadcasts requests to everyone nearby. Sending a friend request is one person at a time.

@@ -48,6 +48,5 @@ Order: see ROADMAP.md.
 - Nearby list cap at school scale?
 - Crowds: notification limits per hour?
 - Crowds: room mode and room size cap?
-- Friends: what do friends unlock: breed or trade remotely, or only during an in-person session?
 - Encounters list window length?
 - Friend list cap?

@@ -15,3 +15,4 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: No Confirm All that broadcasts nearby requests; bulk is Accept all pending only. Why: Ryan; avoid spam and noise in crowds; mutual intent stays deliberate.
 - 2026-12-23: Design friends before circles. BLE adds a time-limited encounters list; friendship comes from a request and accept, or from an in-person QR scan. Why: Ryan; a real-world meeting can become a friendship without a lasting stranger channel; QR is the direct in-person path; no NFC because iOS does not allow third-party peer-to-peer NFC.
 - 2026-12-23: Circles are built after friends and layered on friends. Why: Ryan; friends are the base social model.
+- 2026-12-23: Once two players are friends, they can breed remotely. Both still approve. Why: Ryan; friendship is the trust gate; in-person or QR is how you become friends.
