@@ -5,7 +5,7 @@ Rules for every agent on Breedable. Brevity is a requirement: say each thing onc
 1. AGENTS.md
 2. SPEC.md
 3. Only the specs/*.md your task touches
-4. DECISIONS.md
+4. DECISIONS.md, and ROADMAP.md when planning work
 
 ## Decision hierarchy (higher wins)
 1. Ryan's decisions in DECISIONS.md

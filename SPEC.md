@@ -22,13 +22,16 @@ TBD
 TBD
 
 ## Specs (planned)
+Order: see ROADMAP.md.
+- specs/tech.md: stack, architecture, data model, sign-in
 - specs/genetics.md: genome, traits, rarity, inheritance, mutation
+- specs/creatures.md: genera, species, content scale, what the game needs from a model
+- specs/collection.md: collection grid and creature detail
 - specs/breeding.md: pairing rules and offspring
-- specs/hybrids.md: cross-species model and skin generation
-- specs/encounters.md: BLE discovery and in-person verification
+- specs/encounters.md: BLE discovery, showcases, in-person verification
 - specs/trading.md: trades and economy
-- specs/creatures.md: genera, species, content scale
-- specs/tech.md: stack, architecture, data model
+- specs/onboarding.md: first-run journey to the social loop
+- specs/hybrids.md: cross-species model and skin generation
 
 ## Open questions
 - Who is v1 for: a prototype with friends, a closed beta, or a store launch?
