@@ -1,5 +1,5 @@
 # Circles
-Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023–CIR-026, CIR-029 and CIR-031 Agreed. Names and chat: PRV-006, PRV-007.
+Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023–CIR-026 and CIR-031 Agreed. Names and chat: PRV-006, PRV-007.
 
 - CIR-001 MUST: Circles are opt-in and never required. In-room friend-encounter breeding and trading always works without a circle.
 - CIR-002 Agreed: Join a circle only in person, via a friend encounter with a member (BLE+Confirm or QR).
@@ -37,4 +37,4 @@ Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023�
 - CIR-026 Agreed: Discourage voting people out, but provide a vote-out mechanism because bad actors exist at every age.
 - CIR-027 MUST: Inviter and circle get rewards when newcomers stay active.
 - CIR-028 MUST: Gifting and helping earn the giver standing and rewards. Respect the TRD-004 gift lifetime cap per recipient.
-- CIR-029 Agreed: Vote-out exists only on a circle's member list, per member, behind a confirm. The friends list has no vote-out. Vote-out requires a majority or quorum of active members and has a cost or cooldown for the circle (example: temporary health dip). A removed member keeps their creatures; they return to the member's collection.
+- CIR-029 MUST: Vote-out exists only on a circle's member list, per member, behind a confirm (Agreed). The friends list has no vote-out. Vote-out requires a majority or quorum of active members and has a cost or cooldown for the circle (example: temporary health dip). A removed member keeps their creatures; they return to the member's collection.
