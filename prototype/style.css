@@ -11,6 +11,7 @@ button:disabled{opacity:.5;cursor:default}
 .go{background:var(--pink);color:var(--pinkink);font-family:var(--f);font-size:19px;padding:12px 24px;box-shadow:0 4px 0 #c9526a}
 .go:active{transform:translateY(3px);box-shadow:0 1px 0 #c9526a}
 .soft{color:var(--soft)}
+canvas.creature,canvas.egg{display:block;width:100%;height:auto;aspect-ratio:1}
 svg.creature,svg.egg{display:block;width:100%;height:auto;overflow:visible}
 
 .scene{position:relative;overflow:hidden;isolation:isolate}
@@ -20,7 +21,7 @@ svg.creature,svg.egg{display:block;width:100%;height:auto;overflow:visible}
 .scene[data-t=morning]{--a:#8fc7f0;--b:#ffdcc7;--orb:#fff0a8;--h1:#a8cfc0;--h2:#74bd98;--h3:#4fac72;--h4:#36955c}
 .scene[data-t=dusk]{--a:#6a5bb8;--b:#ff9f8a;--orb:#ffd98a;--h1:#a9709f;--h2:#6d6a99;--h3:#3f7a78;--h4:#2a6660;--t:#2b5a62;--tl:#4b7f77;--st:.35}
 .scene[data-t=night]{--a:#141f4f;--b:#3c5ba0;--orb:#f1f4ff;--h1:#33508c;--h2:#27497a;--h3:#1f5061;--h4:#174650;--t:#143c4c;--tl:#235766;--st:1}
-.s1{stop-color:var(--a)}.s2{stop-color:var(--b)}.orb{fill:var(--orb)}.orb-glow{fill:var(--orb);opacity:.3}.h1{fill:var(--h1)}.h2{fill:var(--h2)}.h3{fill:var(--h3)}.h4{fill:var(--h4)}.tree circle{fill:var(--t)}.tree .lit{fill:var(--tl)}.stars{opacity:var(--st)}
+.s1{stop-color:var(--a)}.s2{stop-color:var(--b)}.orb{fill:var(--orb)}.orb-glow{fill:var(--orb);opacity:.3}.h1{fill:var(--h1)}.h2{fill:var(--h2)}.h3{fill:var(--h3)}.h4{fill:var(--h4)}.tree circle{fill:var(--t)}.tree .sh{fill:url(#ball)}.stars{opacity:var(--st)}
 header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:start;gap:8px;padding:12px 16px}
 h1{font-size:clamp(24px,7vw,34px);color:#fff;text-shadow:0 2px 0 #0d3b4688}
 .tools{display:flex;gap:6px}
@@ -39,7 +40,7 @@ body.intro nav,body.intro .tools,body.intro .time{display:none}
 body.intro{grid-template-rows:minmax(220px,40%) 1fr}
 .eggs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .eggs button{background:var(--card);padding:12px 8px;font-family:var(--f);font-size:17px}
-.eggs button:hover svg{animation:wob .5s}
+.eggs button:hover :is(svg,canvas){animation:wob .5s}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .c{background:var(--card);padding:6px 6px 10px;text-align:center;font-size:14px;position:relative;width:100%}
 .c small{display:block;font-size:13px;font-weight:700}
@@ -47,7 +48,7 @@ body.intro{grid-template-rows:minmax(220px,40%) 1fr}
 .t0{color:#cfe6da}.t1{color:#94e8a6}.t2{color:#83d2ff}.t3{color:#e0b3ff}.t4{color:#ffe07a}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .slot{background:var(--card);border-radius:18px;padding:10px;text-align:center;min-height:150px;width:100%;display:grid;align-content:center;justify-items:center}
-.slot svg{max-width:150px}
+.slot svg,.slot canvas{max-width:170px}
 .maybe{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .person{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:10px}
@@ -57,24 +58,24 @@ body.intro{grid-template-rows:minmax(220px,40%) 1fr}
 .quest.done{background:#2c7a55}
 .book{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .gene{background:var(--card);border-radius:14px;padding:6px 4px 8px;text-align:center;font-size:13px;line-height:1.3}
-.gene.no svg{filter:brightness(0);opacity:.3}
-.gene.sp svg{filter:grayscale(1);opacity:.6}
+.gene.no :is(svg,canvas){filter:brightness(0);opacity:.3}
+.gene.sp :is(svg,canvas){filter:grayscale(1);opacity:.6}
 
 dialog{border:0;padding:0;color:var(--ink);background:var(--panel);width:min(560px,100%);max-width:none;max-height:94dvh;margin:auto auto 0;border-radius:26px 26px 0 0;overflow-y:auto}
 dialog::backdrop{background:#04191ccc}
 .in{padding:20px 18px 26px;display:grid;gap:14px}
-.in>.hero{width:min(250px,64%);margin:0 auto}
+.in>.hero{width:min(320px,82%);margin:0 auto}
 .genes{display:grid;gap:4px}
 .genes div{display:grid;grid-template-columns:7.2em 1fr auto;gap:8px;align-items:center;background:var(--card);border-radius:10px;padding:8px 12px;font-size:15px}
-.genes .who{display:flex;gap:2px}.genes .who svg{width:34px}
+.genes .who{display:flex;gap:2px}.genes .who svg,.genes .who canvas{width:40px}
 .tag{font-size:13px;font-weight:800;border-radius:8px;padding:1px 8px;background:#ffe07a;color:#3b2a00;white-space:nowrap}
 .tag.h{background:#e0b3ff;color:#2f0f4d}
 .hatch{text-align:center;justify-items:center;min-height:min(560px,80dvh);align-content:center;background:radial-gradient(circle at 50% 42%,#3f8f80,var(--panel) 62%)}
 .hatch .eggb{background:none;width:min(250px,64vw);padding:0}
 .hatch .eggb.k{animation:wob .4s}
-.shim svg{animation:shim 1.5s infinite}
+.shim :is(svg,canvas){animation:shim 1.5s infinite}
 .pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
-.burst{position:relative;width:min(290px,72vw)}
+.burst{position:relative;width:min(340px,84vw)}
 .burst i{position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:4px;background:var(--c);animation:fly 1s ease-out both}
 #toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,30px);background:#fff;color:#173f3d;font-weight:800;padding:10px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center;z-index:5}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -93,3 +94,8 @@ dialog::backdrop{background:#04191ccc}
 .herd .float,.hero .float,.burst .float{animation:hv 3.6s ease-in-out infinite}.f1{animation-delay:-1.2s!important}.f2{animation-delay:-2.3s!important}
 @media(min-width:900px){body{grid-template:1fr auto/1fr minmax(440px,40%)}.scene{grid-row:1/3}body.intro{grid-template:1fr/1fr minmax(440px,40%)}body.intro .scene{grid-row:1}main{padding:26px}dialog{margin:auto;border-radius:26px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero canvas,.burst canvas{touch-action:pan-y;cursor:grab}
+.herd canvas{animation:br 2.6s ease-in-out infinite;transform-origin:50% 90%}
+.herd button:nth-child(3n) canvas{animation-delay:-.9s}.herd button:nth-child(3n+1) canvas{animation-delay:-1.7s}
+@keyframes br{50%{transform:scale(1.02,.978)}}

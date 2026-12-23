@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Breedable playable</title>
-<meta name="claude:search" content="A playable creature-breeding game called Breedable. The player hatches an egg, pairs creatures, discovers hidden genes, meets pretend nearby players, trades, and completes a circle quest. Colorful cartoon creatures live in a meadow whose sky changes with the time of day. Also known as a virtual pet, monster breeding or genetics game prototype.">
+<meta name="claude:search" content="A playable creature-breeding game called Breedable. The player hatches an egg, pairs creatures, discovers hidden genes, meets pretend nearby players, trades, and completes a circle quest. Colorful, softly lit 3D creatures live in a meadow whose sky changes with the time of day. Also known as a virtual pet, monster breeding or genetics game prototype.">
 <link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <link href="style.css" rel="stylesheet">
 </head>
@@ -12,17 +12,19 @@
 <section class="scene" id="scene" aria-label="Your meadow">
   <svg class="land" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop class="s1" offset="0"/><stop class="s2" offset="1"/></linearGradient>
-    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop class="s2" offset="0"/><stop class="s1" offset="1"/></linearGradient></defs>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop class="s2" offset="0"/><stop class="s1" offset="1"/></linearGradient>
+    <linearGradient id="dep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".17"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#03231f" stop-opacity=".38"/></linearGradient>
+    <radialGradient id="ball" cx=".32" cy=".26" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#03231f" stop-opacity=".5"/></radialGradient></defs>
     <rect width="800" height="600" fill="url(#sky)"/>
     <g class="stars" id="stars"></g>
     <circle class="orb-glow" cx="590" cy="150" r="92"/><circle class="orb" cx="590" cy="150" r="52"/>
-    <path class="h1" d="M0 330C90 250 170 240 250 300C330 210 430 200 520 290C610 230 720 240 800 310V600H0Z"/>
-    <path class="h2" d="M0 370C120 310 230 330 330 366C470 300 640 310 800 370V600H0Z"/>
+    <path class="h1" d="M0 330C90 250 170 240 250 300C330 210 430 200 520 290C610 230 720 240 800 310V600H0Z"/><path d="M0 330C90 250 170 240 250 300C330 210 430 200 520 290C610 230 720 240 800 310V600H0Z" fill="url(#dep)"/>
+    <path class="h2" d="M0 370C120 310 230 330 330 366C470 300 640 310 800 370V600H0Z"/><path d="M0 370C120 310 230 330 330 366C470 300 640 310 800 370V600H0Z" fill="url(#dep)"/>
     <path d="M250 386C360 366 560 366 690 388C600 412 420 420 250 386Z" fill="url(#lake)" opacity=".9"/>
-    <path class="h3" d="M0 400C160 372 260 416 420 412C580 408 680 380 800 404V600H0Z"/>
-    <path class="h4" d="M0 480C200 436 520 452 800 486V600H0Z"/>
-    <g class="tree"><path d="M66 420C70 360 64 330 72 290L92 290C94 336 92 376 100 420Z" fill="#5a3b3f"/><circle cx="82" cy="250" r="70"/><circle cx="30" cy="290" r="48"/><circle cx="136" cy="286" r="46"/><circle class="lit" cx="66" cy="232" r="44"/></g>
-    <g class="tree"><path d="M744 420C746 380 742 350 748 326L762 326C764 356 762 390 768 420Z" fill="#5a3b3f"/><circle cx="756" cy="300" r="50"/><circle cx="796" cy="322" r="38"/><circle class="lit" cx="742" cy="288" r="30"/></g>
+    <path class="h3" d="M0 400C160 372 260 416 420 412C580 408 680 380 800 404V600H0Z"/><path d="M0 400C160 372 260 416 420 412C580 408 680 380 800 404V600H0Z" fill="url(#dep)"/>
+    <path class="h4" d="M0 480C200 436 520 452 800 486V600H0Z"/><path d="M0 480C200 436 520 452 800 486V600H0Z" fill="url(#dep)"/>
+    <g class="tree"><path d="M66 420C70 360 64 330 72 290L92 290C94 336 92 376 100 420Z" fill="#5a3b3f"/><circle cx="82" cy="250" r="70"/><circle class="sh" cx="82" cy="250" r="70"/><circle cx="30" cy="290" r="48"/><circle class="sh" cx="30" cy="290" r="48"/><circle cx="136" cy="286" r="46"/><circle class="sh" cx="136" cy="286" r="46"/></g>
+    <g class="tree"><path d="M744 420C746 380 742 350 748 326L762 326C764 356 762 390 768 420Z" fill="#5a3b3f"/><circle cx="756" cy="300" r="50"/><circle class="sh" cx="756" cy="300" r="50"/><circle cx="796" cy="322" r="38"/><circle class="sh" cx="796" cy="322" r="38"/></g>
   </svg>
   <div class="herd" id="herd"></div>
   <header><h1>Breedable</h1><div class="tools"><button id="rest" type="button">Rest 4 hours</button><button id="sound" type="button" aria-pressed="false">Sound off</button></div></header>
@@ -36,6 +38,7 @@
 <div id="toast" role="status"></div>
 <script src="genetics.js"></script>
 <script src="art.js"></script>
+<script src="render3d.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

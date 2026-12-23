@@ -77,3 +77,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-23: Per-pair request wait starts at 30 minutes and eases one step a day after a quiet day. The new-partner shimmer shows only when the bonus applied. Who: Claude. Why: settles suggested values; near-miss effects are gambling tricks and the audience is children.
 - 2026-12-23: Encounters list lasts 24 hours. Descendant count covers all generations. Releasing needs a press and hold. Who: Claude. Why: settles small open questions with the simplest safe answer.
 - 2026-12-23: Build the fun first: a playable core loop comes before servers and Bluetooth. Who: Claude. Why: if hatching and breeding aren't fun with pretend players, real ones won't fix it.
+- 2026-12-23: Creatures look closer to classic creature-collecting games but rendered more realistically, with better shading and 3D effects. Who: Ryan. Why: liked the first playable and wants more depth and realism. Every design stays original (CRE-008).

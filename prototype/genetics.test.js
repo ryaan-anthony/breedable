@@ -97,3 +97,9 @@ test('BRD-004 close family blocked, cousins allowed', () => {
 });
 
 test('BRD-002 cooldown is 4, 7, 10, 13', () => assert.deepStrictEqual([1, 2, 3, 4].map(G.cooldown), [4, 7, 10, 13]));
+
+test('The gene list matches specs/genetics.md', () => {
+  const spec = require('node:fs').readFileSync(require('node:path').join(__dirname, '../specs/genetics.md'), 'utf8').split('## Gene list')[1];
+  const name = { color: 'Color (codominant)', pattern: 'Pattern', ink: 'Pattern color', eyes: 'Eyes', crest: 'Crest', tail: 'Tail', size: 'Size', aura: 'Aura' };
+  for (const k of G.KEYS) assert.ok(spec.includes(`- ${name[k]}: ${G.SLOTS[k].alleles.map(([n, t]) => n + ' ' + 'CUREL'[t]).join(', ')}\n`), k);
+});

@@ -17,7 +17,7 @@
     v.gain.setValueAtTime(.14, t); v.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + d);
   }
   const chime = () => [523, 659, 784, 1047].forEach((f, i) => note(f, .35, i * .09));
-  let tt; const toast = m => { const e = $('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2600); };
+  let tt; const toast = m => { const e = $('toast'); ($('sheet').open ? $('sheet') : document.body).append(e); e.textContent = m; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2600); };
 
   function add(genome, owner, parents = [], origin = 'Wild egg') {
     const id = 'k' + (++S.n);
@@ -61,7 +61,7 @@
     $('time').textContent = `Day ${Math.floor(S.clock / 24) + 1}, ${((h + 11) % 12) + 1} ${h < 12 ? 'am' : 'pm'}`;
     const list = mine().slice(0, 7), spots = [[50, 7, 150], [22, 14, 122], [74, 15, 118], [36, 27, 92], [64, 26, 94], [10, 30, 78], [90, 29, 78]];
     $('herd').innerHTML = (S.nest.length ? `<button type="button" class="n" data-nest style="--x:${list.length ? 86 : 50}%;--y:${list.length ? 3 : 14}%;z-index:45" data-l="${S.nest.length > 1 ? S.nest.length + ' eggs' : 'An egg'}" aria-label="Open egg">${Art.egg(S.nest[0].g)}</button>` : '')
-      + list.map((c, i) => { const [x, y, w] = spots[i]; return `<button type="button" data-c="${c.id}" aria-label="${c.g.species}" style="--x:${x}%;--y:${y}%;--w:clamp(${w * .6}px,${w / 5.2}vw,${w}px);z-index:${40 - y}">${Art.creature(c.g)}</button>`; }).join('');
+      + list.map((c, i) => { const [x, y, w] = spots[i]; return `<button type="button" data-c="${c.id}" aria-label="${c.g.species}" style="--x:${x}%;--y:${y}%;--w:clamp(${w * .86}px,${w / 4.2}vw,${w * 1.35}px);z-index:${40 - y}">${Art.creature(c.g)}</button>`; }).join('');
   }
 
   /* Tabs */
@@ -142,7 +142,7 @@
     document.querySelectorAll('nav button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   }
   const go = t => { tab = t; draw(); $('panel').scrollTop = 0; };
-  const sheet = (h, c = '') => { const d = $('sheet'); d.innerHTML = `<div class="in ${c}">${h}</div>`; if (!d.open) d.showModal(); d.scrollTop = 0; };
+  const sheet = (h, c = '') => { const d = $('sheet'); document.body.append($('toast')); d.innerHTML = `<div class="in ${c}">${h}</div>`; if (!d.open) d.showModal(); d.scrollTop = 0; };
   const close = () => $('sheet').close();
 
   /* Hatching */
@@ -167,10 +167,11 @@
       const rows = st ? `<div class="genes" style="width:100%;text-align:left">${st.filter(s => s.see[0] !== 'None' && (s.slot !== 'size' || s.mutation)).map(s => `<div><span class="soft">${G.SLOTS[s.slot].label}</span><b>${s.see.join(' + ')} ${s.mutation ? '<span class="tag">Mutation</span>' : s.reveals.length ? '<span class="tag h">Was hidden</span>' : ''}</b><span class="who">${s.from.map(k => Art.creature(C(e.parents[k]).g, { still: 1, noShadow: 1 })).join('')}</span></div>`).join('')}</div>` : '';
       sheet(`<div class="burst"><div class="pop">${Art.creature(c.g)}</div>${bits}</div><h2>${c.g.species}</h2><b class="t${r}">${G.TIERS[r]}</b>
         ${won ? '<p><span class="tag">Circle quest complete</span></p>' : ''}
+        ${e.helped ? `<p><span class="tag">Circle quest complete</span> ${e.helped}'s hatchling did it.</p>` : ''}
         ${e.first ? `<p>Your heirloom is <b class="t${G.tierOf(e.heirloom.slot, e.heirloom.name)}">${e.heirloom.name} ${G.SLOTS[e.heirloom.slot].label.toLowerCase()}</b>. All its offspring will carry it, but it may hide.</p>` : ''}
         ${rows}${fresh.length && !e.first ? `<p class="soft">New in your gene book: ${fresh.map(k => k.split(':')[1]).join(', ')}</p>` : ''}
         <button type="button" class="go" id="ok">${S.nest[0]?.second ? 'Hatch its companion' : 'Welcome home'}</button>`, 'hatch');
-      $('ok').onclick = () => { if (S.nest[0]?.second) return hatch(0); close(); pick = [null, null]; go(won ? 'people' : 'home'); }; $('ok').focus();
+      $('ok').onclick = () => { if (S.nest[0]?.second) return hatch(0); close(); pick = [null, null]; go(won || e.helped ? 'people' : 'home'); }; $('ok').focus();
       draw();
     };
     show();
@@ -205,10 +206,11 @@
     const [a, b] = pick.map(C), novel = !a.partners.includes(b.id);
     if (blocked(a, b)) return draw();
     for (const [x, y] of [[a, b], [b, a]]) { x.breeds++; x.ready = S.clock + G.cooldown(x.breeds); if (novel) x.partners.push(y.id); }
+    let helped = '';
     const mk = () => G.breed(a.g, b.g, seed(), { novel }), org = b.owner === 'me' ? 'Bred by you' : `Bred with ${S.people[b.owner].name}`;
     // Both players get an egg, rolled separately (BRD-008).
-    if (b.owner !== 'me') { const c = add(mk(), b.owner, [a.id, b.id], 'Bred with you'); if (finishes(c)) toast(`${S.people[b.owner].name}'s hatchling finished the circle quest.`); }
-    S.nest.push({ g: mk(), parents: [a.id, b.id], novel, origin: org });
+    if (b.owner !== 'me') { const c = add(mk(), b.owner, [a.id, b.id], 'Bred with you'); if (finishes(c)) helped = S.people[b.owner].name; }
+    S.nest.push({ g: mk(), parents: [a.id, b.id], novel, origin: org, helped });
     hatch(S.nest.length - 1);
   }
 
