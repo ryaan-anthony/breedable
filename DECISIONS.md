@@ -11,3 +11,4 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: No aging or growth. Why: Ryan; keeps one render per creature and keeps genomes immutable.
 - 2026-12-23: v1 is a controlled beta with a limited invited group, not a public store launch. Why: Ryan.
 - 2026-12-23: Defer Apple Declared Age Range and Google Play Age Signals out of v1, possibly never. Why: Ryan.
+- 2026-12-23: Beta ships the full 50-genus, 3,000-species library; username space must be millions of combinations. Why: Ryan.
