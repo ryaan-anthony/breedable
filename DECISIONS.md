@@ -11,7 +11,7 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: No aging or growth. Why: Ryan; keeps one render per creature and keeps genomes immutable.
 - 2026-12-23: v1 is a controlled beta with a limited invited group, not a public store launch. Why: Ryan.
 - 2026-12-23: Defer Apple Declared Age Range and Google Play Age Signals out of v1, possibly never. Why: Ryan.
-- 2026-12-23: BLE and QR are both first-class encounter methods; no NFC tap. Why: Ryan; iOS does not allow third-party peer-to-peer NFC.
 - 2026-12-23: No parent gate in v1. Why: Ryan; parental gate only if we add purchases or outside links, or list in a Kids category.
 - 2026-12-23: No Confirm All that broadcasts nearby requests; bulk is Accept all pending only. Why: Ryan; avoid spam and noise in crowds; mutual intent stays deliberate.
-- 2026-12-23: After a nearby detection, either player may send a remote friend request during a short window; accepted means friends. Why: Ryan; lets real-world meetings turn into friendships after parting; limits keep strangers from reaching kids later.
+- 2026-12-23: Design friends before circles. BLE adds a time-limited encounters list; friendship comes from a request and accept, or from an in-person QR scan. Why: Ryan; a real-world meeting can become a friendship without a lasting stranger channel; QR is the direct in-person path; no NFC because iOS does not allow third-party peer-to-peer NFC.
+- 2026-12-23: Circles are built after friends and layered on friends. Why: Ryan; friends are the base social model.

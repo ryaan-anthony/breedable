@@ -10,7 +10,8 @@ A social mobile game (iOS, Android) where players collect, breed and trade creat
 - Trait: an inheritable characteristic with a rarity tier.
 - Genome: a creature's full set of traits.
 - Hybrid: offspring of two different species in the same genus.
-- Encounter: an in-person meeting of two players. Friend encounters unlock breeding and trading; passing encounters do not.
+- Encounter: BLE proximity that adds a player to a time-limited encounters list.
+- Friend: a mutual accepted connection. QR can create friendship directly in person.
 
 ## Pillars
 TBD
@@ -30,7 +31,7 @@ Order: see ROADMAP.md.
 - specs/creatures.md: genera, species, content scale, what the game needs from a model
 - specs/collection.md: collection grid and creature detail
 - specs/breeding.md: pairing rules and offspring
-- specs/encounters.md: friend and passing encounters, BLE, QR, showcases, crowds
+- specs/encounters.md: encounters list, friend requests, QR friendship, friends list
 - specs/trading.md: trades and economy
 - specs/onboarding.md: first-run journey to the social loop
 - specs/hybrids.md: cross-species model and skin generation
@@ -43,13 +44,10 @@ Order: see ROADMAP.md.
 - Breeding: does each player get an offspring?
 - Trading: creature-for-creature only in v1?
 - Reward design for passing encounters.
-- Friend-encounter BLE signal-strength threshold?
 - Daily passing-encounter cap?
 - Nearby list cap at school scale?
-- Friend encounter duration?
-- QR friend encounter: who shows the code and who scans?
 - Crowds: notification limits per hour?
 - Crowds: room mode and room size cap?
-- Friends: what does friendship unlock remotely (breed, trade, circle invite) vs circles?
-- Friends: does accepting a history friend request count as the in-person join for circles?
-- Encounter history friend-request window?
+- Friends: what do friends unlock: breed or trade remotely, or only during an in-person session?
+- Encounters list window length?
+- Friend list cap?
