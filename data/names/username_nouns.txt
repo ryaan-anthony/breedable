@@ -67,7 +67,6 @@ baleen
 balloon
 balsa
 bamboo
-banana
 banquet
 bantam
 banyan
@@ -157,7 +156,6 @@ boxwood
 boysenberry
 bracelet
 bract
-breadfruit
 breakfast
 breeze
 brisket
@@ -188,7 +186,6 @@ bunny
 burrito
 burro
 burrow
-bush
 buttercup
 butterfly
 buttermilk
@@ -271,14 +268,12 @@ chatterer
 cheddar
 cheese
 cheeseburger
-cheesecake
 cheetah
 cherry
 chervil
 chess
 chestnut
 cheviot
-chick
 chickadee
 chicken
 chickpea
@@ -306,7 +301,6 @@ circus
 cirrus
 citrus
 civet
-clam
 clambake
 clapboard
 clarinet
@@ -326,8 +320,6 @@ coat
 cob
 cochin
 cocoa
-cocoanut
-coconut
 cocoon
 cod
 codfish
@@ -375,12 +367,10 @@ cotswold
 cottage
 cottontail
 cotyledon
-cougar
 cove
 cowbird
 cowhide
 cowslip
-coxcomb
 coyote
 crab
 crackling
@@ -405,12 +395,9 @@ crocodile
 crocus
 crop
 croquette
-crossbreed
 crossing
-crow
 crown
 cruller
-crumpet
 crustacean
 crystal
 cub
@@ -422,7 +409,6 @@ cumquat
 cumulus
 cup
 cupcake
-cur
 curlew
 curlicue
 currant
@@ -445,7 +431,6 @@ dandelion
 darjeeling
 dawn
 daylight
-deadwood
 decaf
 deer
 deerskin
@@ -469,8 +454,6 @@ dish
 doberman
 dodger
 dogfish
-doggie
-doggy
 dogie
 dogwood
 doll
@@ -493,8 +476,6 @@ drumstick
 duck
 duckbill
 duckling
-dumpling
-dumplings
 dune
 dusk
 eagle
@@ -503,12 +484,10 @@ earth
 earthworm
 earwig
 easel
-eatable
 echo
 eclipse
 edam
 edelweiss
-edible
 eel
 egg
 eggplant
@@ -555,7 +534,6 @@ field
 fig
 filet
 fillet
-filly
 finch
 finisher
 fiord
@@ -618,8 +596,6 @@ frond
 frosting
 froth
 fructose
-fruit
-fruitcake
 fuchsia
 funnel
 fur
@@ -671,7 +647,6 @@ glowworm
 glue
 gneiss
 goatskin
-gobbler
 goblet
 gold
 goldenrod
@@ -705,7 +680,6 @@ groundhog
 grouper
 grove
 growth
-grubby
 guacamole
 guava
 guitar
@@ -770,7 +744,6 @@ humankind
 hummingbird
 hummock
 hummus
-humpback
 humus
 hurricane
 hut
@@ -883,7 +856,6 @@ linseed
 lion
 lioness
 livelong
-livestock
 lizard
 llama
 loadstone
@@ -964,7 +936,6 @@ milkshake
 mill
 millepede
 millipede
-mincemeat
 minestrone
 mink
 minnow
@@ -973,13 +944,11 @@ mirror
 mistletoe
 mitten
 mockingbird
-moderator
 mole
 molehill
 mollusc
 mollusk
 mongoose
-monitor
 monsoon
 moon
 moonbeam
@@ -1084,7 +1053,6 @@ oval
 owl
 owlet
 oxbow
-oxen
 oyster
 pacesetter
 paddle
@@ -1128,7 +1096,6 @@ pearl
 pebble
 pecan
 peccary
-peewee
 pekinese
 pekingese
 pelican
@@ -1235,7 +1202,6 @@ puddle
 puffball
 puffin
 pug
-pullet
 puma
 pumice
 pumpernickel
@@ -1269,7 +1235,6 @@ raindrop
 rainfall
 rainstorm
 raisin
-ram
 raspberry
 raven
 ravioli
@@ -1403,7 +1368,6 @@ shortening
 shorthorn
 shovel
 shrike
-shrimp
 shrub
 silk
 silkworm
@@ -1470,7 +1434,6 @@ squab
 squid
 squirrel
 stable
-stag
 stainless
 stalactite
 stalagmite
@@ -1541,7 +1504,6 @@ sycamore
 syrup
 table
 tableland
-taco
 tadpole
 tailwind
 tamale
@@ -1588,7 +1550,6 @@ toffee
 toffy
 tofu
 tomato
-tomcat
 topaz
 topknot
 topsoil
@@ -1642,7 +1603,6 @@ ungulate
 unicorn
 valley
 vanilla
-vegetable
 veggie
 veil
 velvet
@@ -1664,7 +1624,6 @@ vole
 voyage
 wagon
 wall
-wallflower
 walnut
 warbler
 wasp
@@ -1674,7 +1633,6 @@ watercolor
 watercress
 waterfall
 waterfowl
-watermelon
 waterside
 waterspout
 waterway

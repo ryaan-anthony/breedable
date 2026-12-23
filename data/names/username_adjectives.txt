@@ -25,7 +25,6 @@ adventurous
 affable
 affectionate
 affluent
-affordable
 agile
 agreeable
 airworthy
@@ -51,7 +50,6 @@ animated
 antique
 apparent
 appealing
-appetizing
 apple
 appreciative
 appropriate
@@ -65,7 +63,6 @@ aromatic
 artful
 articulate
 artistic
-ashy
 aspiring
 aster
 astonishing
@@ -80,7 +77,6 @@ auspicious
 authentic
 autonomous
 autumn
-available
 average
 avid
 awake
@@ -211,7 +207,6 @@ clover
 coastal
 cobalt
 cocoa
-coconut
 coffee
 coherent
 cohesive
@@ -306,9 +301,7 @@ dedicated
 deepening
 definite
 deft
-delectable
 delicate
-delicious
 delighted
 delightful
 deluxe
@@ -335,7 +328,6 @@ distinct
 distinctive
 diverse
 dotted
-doughy
 downy
 dramatic
 dreamy
@@ -352,12 +344,10 @@ early
 earnest
 earthy
 eastern
-easy
 easygoing
 ebullient
 economical
 ecstatic
-edible
 educated
 effective
 effectual
@@ -428,7 +418,6 @@ fabled
 fabulous
 factual
 faint
-fairy
 faithful
 familiar
 famous
@@ -447,7 +436,6 @@ feathery
 feisty
 felicitous
 fern
-fertile
 fervent
 fervid
 festive
@@ -464,7 +452,6 @@ fizzy
 flash
 flashy
 flat
-flavorful
 fleecy
 fleet
 flexible
@@ -499,7 +486,6 @@ frizzy
 frosty
 frugal
 fruitful
-fruity
 fuchsia
 fulfilled
 full
@@ -826,7 +812,6 @@ oval
 overflowing
 pacific
 painless
-palatable
 palatial
 palmy
 panoramic
@@ -944,7 +929,6 @@ ready
 real
 reasonable
 recent
-receptive
 rectangular
 red
 reddish
@@ -972,15 +956,12 @@ revered
 rewarding
 rich
 rightful
-ripe
 rising
 robust
 rocky
 roomy
 rose
 rosy
-round
-rounded
 ruby
 rugged
 rust
@@ -995,13 +976,11 @@ sand
 sandy
 sapphire
 sappy
-savory
 scarce
 scarlet
 scenic
 scented
 scholarly
-scrumptious
 sealed
 seamless
 secure
@@ -1064,7 +1043,6 @@ solar
 solicitous
 solid
 soothing
-sooty
 sought
 soulful
 sound
@@ -1135,7 +1113,6 @@ striped
 strong
 stubbly
 studious
-stumpy
 stunning
 stupendous
 sturdy
@@ -1173,9 +1150,7 @@ talkative
 tall
 tangerine
 tangy
-tart
 tasteful
-tasty
 taupe
 teal
 temperate
@@ -1184,7 +1159,6 @@ terrific
 tested
 textile
 thankful
-thirsty
 thorny
 thorough
 thoughtful
@@ -1200,7 +1174,6 @@ timely
 tireless
 toasty
 together
-toothsome
 toothy
 top
 topaz
@@ -1294,7 +1267,6 @@ waxy
 wealthy
 weather
 weedy
-weighty
 welcome
 welcoming
 well
@@ -1304,7 +1276,6 @@ whole
 wholesome
 widening
 wiggly
-willing
 willow
 willowy
 windy
@@ -1336,8 +1307,6 @@ worthwhile
 worthy
 woven
 wriggly
-yellow
-yummy
 zealous
 zestful
 zippy
