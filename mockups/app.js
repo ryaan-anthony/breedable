@@ -854,7 +854,7 @@
     return (
       '<div class="stack">' +
         "<h3>New-player invite</h3>" +
-        '<p class="lead">' + (state.username || "BravePebble") + ' invited you. Accepting grants a bonus egg. ONB-004.</p>' +
+        '<p class="lead">Mock of the new player\'s screen. BravePebble invited you. Accepting grants a bonus egg. ONB-004.</p>' +
         '<div class="banner warn">TBD: auto-friend?</div>' +
         (decided === "accept"
           ? '<div class="banner">Accepted. Bonus egg placeholder. Friendship was not auto-decided.</div>' + silhouette("mossback", "egg")
@@ -870,7 +870,10 @@
   function viewCircleInviteAccept() {
     var decided = state.circleInviteDecision;
     var friend = findFriend(state.inviteFriend);
-    var circle = findCircle(state.inviteCircle || "park");
+    var circle = state.inviteCircle ? findCircle(state.inviteCircle) : null;
+    if (!circle) {
+      return '<div class="stack"><p class="lead">Pick a circle on the invite screen first.</p><button type="button" class="btn btn-block" data-go="#/friends">Friends</button></div>';
+    }
     var invitee = friend ? friend.username : "your friend";
     var sender = state.username || "You";
     return (
@@ -1042,7 +1045,7 @@
         (state.circleInviteSent && circle
           ? '<div class="banner">Invite shown to ' + friend.username + " for " + circle.name + ". They accept or decline on their device.</div>"
           : '<button type="button" class="btn btn-block" id="invite-mock"' + (circle ? "" : " disabled") + ">Show invite in person</button>") +
-        '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-invite-accept">Open accept / decline mock</button>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-invite-accept"' + (state.circleInviteSent && circle ? "" : " disabled") + ">Open accept / decline mock</button>" +
         '<button type="button" class="btn btn-ghost btn-block" data-go="#/friends">Back to friends</button>' +
       "</div>"
     );
