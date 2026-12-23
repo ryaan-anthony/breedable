@@ -1,7 +1,7 @@
 # Names
 Counts: Agreed. Style rules: Proposed. Usernames also follow PRV-006.
 
-- NAM-001 Agreed: The beta library has exactly 50 genera.
+- NAM-001 Agreed: The library has exactly 50 genera.
 - NAM-002 Agreed: Each genus has exactly 60 species (3,000 total). Species names are unique game-wide.
 - NAM-003 Agreed: Username word lists yield millions of Adjective+Noun combinations.
 - NAM-004 Proposed: Genus names are invented, pronounceable by children, 4–10 letters, unique, and neither real animal genus names nor franchise creature names.
