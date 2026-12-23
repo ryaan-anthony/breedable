@@ -50,7 +50,7 @@ Order: see ROADMAP.md.
 - Circles: does an invite still require an in-person join?
 - Circles: group-size sweet spot and perk numbers?
 - Circles: gift lifetime cap per recipient?
-- Circles: can members be removed at all, and by whom?
 - Circles: health formulas and weights?
 - Circles: is health visible to members?
 - Circles: health decay for inactivity?
+- Circles: vote-out quorum, cost, rejoin rules, and abuse safeguards?

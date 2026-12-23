@@ -19,3 +19,5 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: Circle group size curve: each added member adds value until a sweet spot, then benefits plateau or taper. Why: Ryan; like social species. Big circles still keep reach.
 - 2026-12-23: Trade within trusted circles, not a global marketplace. Why: Ryan; a global market turns into gambling and flipping.
 - 2026-12-23: Incentivize players to place their best creatures in circles and keep regular activity. Why: Ryan.
+- 2026-12-23: Incentivize inviting new people and selfless play; value a strong community. Why: Ryan.
+- 2026-12-23: Discourage vote-outs, but provide a vote-out mechanism. Why: Ryan; bad actors exist at every age.

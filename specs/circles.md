@@ -1,5 +1,5 @@
 # Circles
-Status: Proposed, except CIR-002–CIR-007, CIR-013 and CIR-015 Agreed. Names and chat: PRV-006, PRV-007.
+Status: Proposed, except CIR-002–CIR-007, CIR-013, CIR-015 and CIR-023–CIR-026 Agreed. Names and chat: PRV-006, PRV-007.
 
 - CIR-001 MUST: Circles are opt-in and never required. In-room friend-encounter breeding and trading always works without a circle.
 - CIR-002 Agreed: Join a circle only in person, via a friend encounter with a member (BLE+Confirm or QR).
@@ -27,3 +27,12 @@ Status: Proposed, except CIR-002–CIR-007, CIR-013 and CIR-015 Agreed. Names an
 - CIR-020 MUST: Activity = breeds, trades, and hatches over the last 7 days.
 - CIR-021 MUST: Size vs the group-size-curve sweet spot (CIR-013).
 - CIR-022 MUST: Diversity and rarity pool can improve breeding outcomes inside the circle (example: mutation or rare-trait odds). Tuning TBD.
+
+## Community
+- CIR-023 Agreed: Incentivize inviting new people.
+- CIR-024 Agreed: Incentivize selfless play, including gifts and helping others breed.
+- CIR-025 Agreed: Value and reward a strong community.
+- CIR-026 Agreed: Discourage voting people out, but provide a vote-out mechanism because bad actors exist at every age.
+- CIR-027 MUST: Inviter and circle get rewards when newcomers stay active.
+- CIR-028 MUST: Gifting and helping earn the giver standing and rewards. Respect the TRD-004 gift lifetime cap per recipient.
+- CIR-029 MUST: Vote-out requires a majority or quorum of active members and has a cost or cooldown for the circle (example: temporary health dip). A removed member keeps their creatures; they return to the member's collection.
