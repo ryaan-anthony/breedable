@@ -1220,8 +1220,7 @@
       { title: "First friend", task: "Make your first friend", state: "completed", progress: "1/1", detail: "Egg earned · claimed · first-friend egg" },
       { title: "First circle joined", task: "Join your first circle", state: "progress", progress: "0/1", detail: "Awards a new egg" },
       { title: "First trade", task: "Complete your first trade", state: "progress", progress: "0/1", detail: "Awards a new egg" },
-      { title: "First gift", task: "Send your first gift", state: "locked", progress: "0/1", detail: "Awards a new egg" },
-      { title: "First breed with a new partner", task: "Breed with a new partner", state: "progress", progress: "0/1", detail: "Awards a new egg" }
+      { title: "First gift", task: "Send your first gift", state: "locked", progress: "0/1", detail: "Awards a new egg" }
     ];
     var cards = badges.map(function (b) {
       var done = b.state === "completed";
@@ -1229,7 +1228,7 @@
       var pct = done ? "100%" : "0%";
       var label = done ? "Completed" : (locked ? "Locked" : "In progress");
       return (
-        '<div class="card merit' + (done ? " done" : "") + (locked ? " locked" : "") + (b.title.length > 22 ? " merit-wide" : "") + '">' +
+        '<div class="card merit' + (done ? " done" : "") + (locked ? " locked" : "") + '">' +
           '<div class="merit-mark">' + silhouette("mossback", "egg-compact") + "</div>" +
           "<strong>" + b.title + "</strong>" +
           '<div class="tiny">Do: ' + b.task + "</div>" +
