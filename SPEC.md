@@ -10,7 +10,7 @@ A social mobile game (iOS, Android) where players collect, breed and trade creat
 - Trait: an inheritable characteristic with a rarity tier.
 - Genome: a creature's full set of traits.
 - Hybrid: offspring of two different species in the same genus.
-- Encounter: a verified in-person meeting of two players. Friend encounters unlock breeding and trading; passing encounters do not.
+- Encounter: an in-person meeting of two players. Friend encounters are mutually confirmed and unlock breeding and trading; passing encounters do not.
 
 ## Pillars
 TBD
@@ -44,3 +44,7 @@ Order: see ROADMAP.md.
 - Breeding: does each player get an offspring?
 - Trading: creature-for-creature only in v1?
 - Reward design for passing encounters.
+- Friend-encounter BLE signal-strength threshold?
+- Daily passing-encounter cap?
+- Nearby list cap at school scale?
+- Friend encounter duration?

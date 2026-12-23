@@ -1,10 +1,10 @@
 # Encounters
-Status: Proposed, except ENC-003. Records: PRV-008.
+Status: Proposed, except ENC-003 Agreed and ENC-015 Later. Records: PRV-008.
 
 - ENC-001 MUST: Two kinds: friend encounter and passing encounter.
 - ENC-002 MUST: Friend encounter: both apps open; BLE proximity at close range (signal-strength threshold ~arm's length, value TBD); both players tap Confirm in-app. QR code scan is the fallback.
 - ENC-003 Agreed: Encounter transport is Bluetooth (BLE). No physical phone-to-phone NFC tap.
-- ENC-004 MUST: Only friend encounters unlock breeding and trading.
+- ENC-004 MUST: Only friend encounters unlock breeding and trading. A friend encounter is time-limited. Duration TBD.
 - ENC-005 MUST: Each player shows a 3-creature showcase.
 - ENC-006 MUST: Passing encounter: strangers pass with no acceptance. One-way reward only: a glimpse of their showcase creature in a Passed by log, plus a small item that nudges future egg odds.
 - ENC-007 MUST: Never breed, trade or message with strangers. A passing encounter never upgrades to friend without the in-person mutual confirm.
@@ -20,3 +20,4 @@ Status: Proposed, except ENC-003. Records: PRV-008.
 - ENC-017 MUST: Android 12+ asks for Nearby devices: `BLUETOOTH_SCAN` with `neverForLocation`, `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`. Never location.
 - ENC-018 MUST: Show a friendly explainer screen before the system prompt.
 - ENC-019 MUST: If Bluetooth permission is declined, QR fallback still works and Nearby explains how to turn it on.
+- ENC-020 MUST: While the app is open, BLE shows a Nearby player list.
