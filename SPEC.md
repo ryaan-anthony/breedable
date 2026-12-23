@@ -41,7 +41,6 @@ Order: see ROADMAP.md.
 - Lawyer review of specs/privacy.md before launch.
 - Breeding: lifetime limit yes/no?
 - Breeding: how strict is the relative rule?
-- Breeding: does each player get an offspring?
 - Trading: creature-for-creature only in v1?
 - Reward design for passing encounters.
 - Daily passing-encounter cap?
