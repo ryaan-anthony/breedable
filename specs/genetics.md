@@ -1,7 +1,7 @@
 # Genetics
 Status: Proposed. Server authority: TEC-002. Genome fixed after hatch: COL-003. Same genus: BRD-001. Tests: QLT-009.
 
-- GEN-001 MUST: A genus has a fixed set of gene slots shared by its species. v1 slots: base color, pattern, pattern color, eyes, horns/crest, tail, size, special/aura. Per-genus list TBD.
+- GEN-001 MUST: A genus has a fixed set of gene slots shared by its species. Slots: base color, pattern, pattern color, eyes, horns/crest, tail, size, special/aura. Per-genus list TBD.
 - GEN-002 MUST: Each slot holds two alleles (diploid). An allele belongs to one slot and one genus.
 - GEN-003 MUST: Visible variants per species equal the product of distinct expressed outcomes per slot, and MUST be at least 200,000. Example counts TBD: 8×6×6×5×5×5×4×4 = 576,000 if each slot expresses one allele. Codominant slots add more outcomes.
 - GEN-004 MUST: For each slot, each parent passes one of its two alleles at random (50/50).
