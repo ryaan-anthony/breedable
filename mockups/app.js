@@ -1259,11 +1259,6 @@
         render();
         return;
       }
-      if (t.id === "vote-confirm") {
-        state.voteStarted = true;
-        render();
-        return;
-      }
       if (t.hasAttribute("data-go")) {
         var dest = t.getAttribute("data-go");
         if (dest === "#/starter-1") state.launched = true;
