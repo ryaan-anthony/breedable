@@ -30,7 +30,7 @@ Order: see ROADMAP.md.
 - specs/creatures.md: genera, species, content scale, what the game needs from a model
 - specs/collection.md: collection grid and creature detail
 - specs/breeding.md: pairing rules and offspring
-- specs/encounters.md: friend and passing encounters, BLE discovery, showcases
+- specs/encounters.md: friend and passing encounters, BLE, QR, showcases
 - specs/trading.md: trades and economy
 - specs/onboarding.md: first-run journey to the social loop
 - specs/hybrids.md: cross-species model and skin generation
@@ -47,3 +47,4 @@ Order: see ROADMAP.md.
 - Daily passing-encounter cap?
 - Nearby list cap at school scale?
 - Friend encounter duration?
+- QR friend encounter: who shows the code and who scans?
