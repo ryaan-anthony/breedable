@@ -8,8 +8,8 @@ A social mobile game (iOS, Android) where players collect, breed and trade creat
 - Genus: a group of species that can interbreed. No breeding across genera.
 - Species: a distinct creature in a genus, with its own anatomy and model.
 - Trait: an inheritable characteristic with a rarity tier.
-- Genome: a creature's full set of traits.
-- Hybrid: offspring of two different species in the same genus.
+- Genome: a creature's full set of alleles. Expressed alleles are its traits.
+- Hybrid: later, a cross-species creature with an AI-generated model (specs/hybrids.md). v1 cross-species offspring: GEN-011.
 - Encounter: a verified in-person meeting of two players. Unlocks breeding and trading between them.
 
 ## Pillars
@@ -43,3 +43,7 @@ Order: see ROADMAP.md.
 - Breeding: how strict is the relative rule?
 - Breeding: does each player get an offspring?
 - Trading: creature-for-creature only in v1?
+- Genetics: render approach (parts/layers vs full images)?
+- Genetics: rarity odds?
+- Genetics: mutation rate?
+- Genetics: confirm GEN-011 cross-species offspring rule?
