@@ -36,92 +36,97 @@
   };
 
   var DEMO_CREATURES = [
-    creature("c1", "Mossling", "mossback", "mossling", "Uncommon", true, {
+    creature("c1", "mossback", "mossling", "Uncommon", true, {
       cooldown: false, relativeOf: ["c3", "c4", "pc4"], originWho: "Starter egg", originWhen: "First launch",
       traits: [["Coat", "Moss", "Common"], ["Ears", "Round", "Uncommon"], ["Mark", "None", "Common"]],
       parents: [null, null], grandparents: [null, null, null, null]
     }),
-    creature("c2", "Barkin", "mossback", "barkin", "Common", false, {
+    creature("c2", "mossback", "barkin", "Common", false, {
       cooldown: false, relativeOf: [], originWho: "Starter egg", originWhen: "First launch",
       traits: [["Coat", "Bark", "Common"], ["Ears", "Tuft", "Common"], ["Mark", "Spot", "Uncommon"]],
       parents: [null, null], grandparents: [null, null, null, null]
     }),
-    creature("c3", "Mossling", "mossback", "mossling", "Rare", true, {
+    creature("c3", "mossback", "mossling", "Rare", true, {
       cooldown: true, relativeOf: ["c1", "c4"], originWho: "You + BravePebble", originWhen: "12 Dec 2026",
       traits: [["Coat", "Deep moss", "Rare"], ["Ears", "Round", "Uncommon"], ["Mark", "Ring", "Rare"]],
       parents: ["c1", "p-brave-1"], grandparents: [null, null, null, null]
     }),
-    creature("c4", "Mossling", "mossback", "mossling", "Uncommon", false, {
+    creature("c4", "mossback", "mossling", "Uncommon", false, {
       cooldown: false, relativeOf: ["c1", "c3"], originWho: "You + BravePebble", originWhen: "12 Dec 2026",
       traits: [["Coat", "Moss", "Common"], ["Ears", "Round", "Uncommon"], ["Mark", "None", "Common"]],
       parents: ["c1", "p-brave-1"], grandparents: [null, null, null, null]
     }),
-    creature("c5", "Cindcub", "emberling", "cindcub", "Common", false, {
+    creature("c5", "emberling", "cindcub", "Common", false, {
       cooldown: false, relativeOf: [], originWho: "Trade with QuietNimbus", originWhen: "18 Dec 2026",
       traits: [["Coat", "Ash", "Common"], ["Tail", "Short", "Common"], ["Glow", "Dim", "Uncommon"]],
       parents: [null, null], grandparents: [null, null, null, null]
     }),
-    creature("c6", "Flarekit", "emberling", "flarekit", "Legendary", true, {
+    creature("c6", "emberling", "flarekit", "Legendary", true, {
       cooldown: false, relativeOf: [], originWho: "You + SunnyAcorn", originWhen: "20 Dec 2026",
       traits: [["Coat", "Flare", "Legendary"], ["Tail", "Long", "Rare"], ["Glow", "Bright", "Rare"]],
       parents: ["c5", "p-sunny-1"], grandparents: [null, null, "c5", null]
     }),
-    creature("c7", "Driplet", "tidewisp", "driplet", "Uncommon", false, {
+    creature("c7", "tidewisp", "driplet", "Uncommon", false, {
       cooldown: false, relativeOf: [], originWho: "Invite egg (TBD)", originWhen: "21 Dec 2026",
       traits: [["Coat", "Clear", "Common"], ["Fin", "Fan", "Uncommon"], ["Glow", "Soft", "Uncommon"]],
       parents: [null, null], grandparents: [null, null, null, null]
     }),
-    creature("c8", "Fogfin", "tidewisp", "fogfin", "Rare", false, {
+    creature("c8", "tidewisp", "fogfin", "Rare", false, {
       cooldown: false, relativeOf: [], originWho: "You + LuckyComet", originWhen: "22 Dec 2026",
       traits: [["Coat", "Mist", "Rare"], ["Fin", "Split", "Uncommon"], ["Glow", "Soft", "Uncommon"]],
       parents: ["c7", "p-lucky-1"], grandparents: [null, null, null, null]
     })
   ];
 
-  var NEARBY = [
-    {
-      id: "np1", username: "BravePebble",
-      showcase: [
-        mini("Mossling", "mossback"),
-        mini("Fernox", "mossback"),
-        mini("Cindcub", "emberling")
-      ]
-    },
-    {
-      id: "np2", username: "QuietNimbus",
-      showcase: [
-        mini("Driplet", "tidewisp"),
-        mini("Brinemin", "tidewisp"),
-        mini("Kelplet", "tidewisp")
-      ]
-    },
-    {
-      id: "np3", username: "SunnyAcorn",
-      showcase: [
-        mini("Flarekit", "emberling"),
-        mini("Ashmoth", "emberling"),
-        mini("Barkin", "mossback")
-      ]
-    }
-  ];
-
   var PARTNER_CREATURES = [
-    creature("pc1", "Mossling", "mossback", "mossling", "Rare", false, {
+    creature("pc1", "mossback", "mossling", "Rare", false, {
       owner: "BravePebble", cooldown: false, relativeOf: [],
       traits: [["Coat", "Deep moss", "Rare"]], parents: [null, null], grandparents: [null, null, null, null]
     }),
-    creature("pc2", "Fernox", "mossback", "fernox", "Uncommon", false, {
+    creature("pc2", "mossback", "fernox", "Uncommon", false, {
       owner: "BravePebble", cooldown: false, relativeOf: [],
       traits: [["Coat", "Fern", "Uncommon"]], parents: [null, null], grandparents: [null, null, null, null]
     }),
-    creature("pc3", "Cindcub", "emberling", "cindcub", "Common", false, {
+    creature("pc3", "emberling", "cindcub", "Common", false, {
       owner: "BravePebble", cooldown: false, relativeOf: [],
       traits: [["Coat", "Ash", "Common"]], parents: [null, null], grandparents: [null, null, null, null]
     }),
-    creature("pc4", "Barkin", "mossback", "barkin", "Common", false, {
+    creature("pc4", "mossback", "barkin", "Common", false, {
       owner: "BravePebble", cooldown: false, relativeOf: ["c1"],
       traits: [["Coat", "Bark", "Common"]], parents: ["c1", "pc1"], grandparents: [null, null, null, null]
+    }),
+    creature("pc5", "emberling", "ashmoth", "Uncommon", false, {
+      owner: "SunnyAcorn", cooldown: false, relativeOf: [],
+      traits: [["Coat", "Ash", "Uncommon"]], parents: [null, null], grandparents: [null, null, null, null]
+    }),
+    creature("pc6", "tidewisp", "kelplet", "Common", false, {
+      owner: "QuietNimbus", cooldown: false, relativeOf: [],
+      traits: [["Coat", "Kelp", "Common"]], parents: [null, null], grandparents: [null, null, null, null]
     })
+  ];
+
+  var CIRCLE_DEFS = [
+    {
+      id: "park",
+      name: "Park Moss",
+      members: [
+        { username: "You", species: "mossling", genus: "mossback" },
+        { username: "BravePebble", species: "fernox", genus: "mossback" },
+        { username: "QuietNimbus", species: "kelplet", genus: "tidewisp" },
+        { username: "SunnyAcorn", species: "ashmoth", genus: "emberling" }
+      ],
+      health: { diversity: 18, rarity: { Common: 12, Uncommon: 7, Rare: 3, Legendary: 1 }, breeds: 9, trades: 4, size: 4, sweet: "6–12 TBD" }
+    },
+    {
+      id: "ember",
+      name: "Ember Hall",
+      members: [
+        { username: "You", species: "cindcub", genus: "emberling" },
+        { username: "LuckyComet", species: "flarekit", genus: "emberling" },
+        { username: "BoldMaple", species: "coalynx", genus: "emberling" }
+      ],
+      health: { diversity: 11, rarity: { Common: 6, Uncommon: 3, Rare: 2, Legendary: 1 }, breeds: 3, trades: 1, size: 3, sweet: "6–12 TBD" }
+    }
   ];
 
   var SCREENS = [
@@ -134,16 +139,27 @@
     ["#/collection", "4. Collection"],
     ["#/creature/c3", "5. Creature detail"],
     ["#/species", "6. Species list"],
-    ["#/nearby", "7. Nearby"],
-    ["#/encounter-confirm", "7b. Mutual confirm"],
-    ["#/encounter-active", "7c. Active encounter"],
-    ["#/breed", "8. Breed pick"],
-    ["#/breed-wait", "8b. Breed waiting"],
-    ["#/breed-result", "8c. Result egg"],
-    ["#/trade", "9. Trade offer"],
-    ["#/trade-lock", "9b. Trade lock"],
-    ["#/trade-confirm", "9c. Trade confirm"],
-    ["#/trade-success", "9d. Swap success"],
+    ["#/friends", "7. Friends"],
+    ["#/qr", "7b. QR meet"],
+    ["#/encounters", "7c. Encounters"],
+    ["#/requests", "7d. Incoming requests"],
+    ["#/friend/f-remote", "7e. Remote friend"],
+    ["#/friend/f-room", "7f. Same-room friend"],
+    ["#/circles", "8. My circles"],
+    ["#/circle/park", "8b. Circle detail"],
+    ["#/circle-members/park", "8c. Circle members"],
+    ["#/circle-pool/park", "8d. Circle pool"],
+    ["#/circle-move/park", "8e. Move creature"],
+    ["#/circle-invite/park", "8f. Invite in person"],
+    ["#/circle-leave/ember", "8g. Leave circle"],
+    ["#/circle-vote/park", "8h. Vote-out"],
+    ["#/breed", "9. Breed pick"],
+    ["#/breed-wait", "9b. Breed waiting"],
+    ["#/breed-result", "9c. Result eggs"],
+    ["#/trade", "10. Trade offer"],
+    ["#/trade-lock", "10b. Trade lock"],
+    ["#/trade-confirm", "10c. Trade confirm"],
+    ["#/trade-success", "10d. Swap success"],
     ["#/more", "More"]
   ];
 
@@ -153,33 +169,44 @@
     "starter-2": "ONB-002 second starter for solo first breed (Proposed) · same-genus pairing TBD vs BRD-001 Locked",
     username: "PRV-006 pick 1 of 3 generated names, limited reroll, never typed · TEC-006 server names · reroll limit TBD",
     incubate: "BRD-007 eggs incubate before hatching (Proposed) · duration TBD",
-    hatch: "BRD-007 hatch · COL-003 Agreed: hatched creatures never age or grow",
-    collection: "COL-001 filters genus/species/rarity (Proposed) · favorites TBD (not in COL) · COL-003 no aging",
+    hatch: "BRD-007 hatch · COL-003 Agreed: hatched creatures never age or grow · species name only",
+    collection: "COL-001 filters genus/species/rarity (Proposed) · favorites TBD (not in COL) · COL-003 no aging · species name only",
     creature: "COL-002 model, traits+tiers, 2-gen lineage, origin who/when never where · COL-003 · shown by species name only · favorite TBD",
     species: "ONB-003 species list shows silhouettes (Proposed) · species counts TBD",
-    nearby: "ENC-001 BLE nearby list · ENC-002 3-creature showcase · PRV-006 generated names only · PRV-003/PRV-008 no location or raw BLE",
-    "encounter-confirm": "ENC-003 mutual confirm (Proposed) · no parent approval to meet a new player",
-    "encounter-active": "ENC-003 time-limited encounter · duration TBD · BRD-006 breeding needs encounter · trade encounter rule TBD",
-    breed: "BRD-001 Locked same genus only · BRD-002 cooldown (duration TBD) · BRD-004 close relatives · BRD-003 fertility TBD · BRD-005 daily cap TBD · BRD-006 encounter",
-    "breed-wait": "Both players approve (TEC-004 Proposed) · BRD-006 active encounter · offspring ownership TBD",
-    "breed-result": "BRD-007 result egg · who receives offspring TBD · ONB-005 first hybrid credit TBD on this path",
-    trade: "TRD-001 two-sided offer · TRD-002 creature-for-creature · encounter required TBD vs breeding rule",
+    friends: "Friends first · ENC-004 QR meet · ENC-006 friends list",
+    qr: "ENC-004 in-person QR scan makes friends directly · PRV-003 no personal info · QR payload TBD",
+    encounters: "ENC-001 BLE same-room detections · ENC-002 ~24h Proposed · ENC-003 friend request or one-tap block · PRV-006 names only",
+    requests: "ENC-005 accept one or accept all pending · no broadcast confirm-all",
+    friend: "ENC-006 remote: no creatures, no breed/trade · same room: all creatures, breed/trade",
+    circles: "CIR-001 opt-in · CIR-003 many circles · CIR-004 each creature in one circle",
+    circle: "CIR-006 health counts never averages · CIR-002 remote breed/trade · CIR-005 keep one creature to stay",
+    "circle-members": "CIR-007 username + one showcase creature · no ranking",
+    "circle-pool": "CIR-002 members breed and trade remotely · species name only",
+    "circle-move": "CIR-004 each creature lives in one circle and can move · CIR-005 keep at least one to stay",
+    "circle-invite": "CIR-001 join only in person · QR/meet method TBD",
+    "circle-leave": "CIR-005 leave warns if this removes your last creature in the circle",
+    "circle-vote": "CIR-008 Proposed: vote-out discouraged · majority of active members · active definition TBD",
+    breed: "BRD-001 Locked same genus only · BRD-002 cooldown (duration TBD) · BRD-004 relatives within two generations · BRD-006 same-room friend or shared circle · BRD-008 both get an egg",
+    "breed-wait": "Both players approve (TEC-004 Proposed) · BRD-006 same-room friend or circle · BRD-008 both get an egg",
+    "breed-result": "BRD-007 result eggs · BRD-008 both players get an egg · ONB-005 first hybrid credit TBD on this path",
+    trade: "TRD-001 two-sided offer · TRD-002 creature-for-creature · TRD-003 same-room friend or shared circle",
     "trade-lock": "TRD-001 lock both sides before confirm",
     "trade-confirm": "TRD-001 confirm after lock · TEC-004 two-player flow",
     "trade-success": "TRD-001 atomic swap · history TBD (ROADMAP M4)",
     more: "PRV-007 no free-text chat · PRV-010/TEC-008 parental gate Deferred out of v1"
   };
 
-  var MAIN = { collection: 1, species: 1, nearby: 1, creature: 1, more: 1 };
+  var MAIN = {
+    collection: 1, species: 1, friends: 1, circles: 1, creature: 1, more: 1
+  };
 
   var state = loadState();
   var filters = { genus: "all", species: "all", rarity: "all", fav: false };
 
-  function creature(id, name, genus, species, rarity, favorite, extra) {
+  function creature(id, genus, species, rarity, favorite, extra) {
     extra = extra || {};
     return {
       id: id,
-      name: name,
       genus: genus,
       species: species,
       rarity: rarity,
@@ -193,10 +220,6 @@
       grandparents: extra.grandparents || [null, null, null, null],
       owner: extra.owner || "You"
     };
-  }
-
-  function mini(name, genus) {
-    return { name: name, genus: genus };
   }
 
   function genusName(id) {
@@ -228,14 +251,37 @@
       starter2: null,
       hatched: false,
       favorites: { c1: true, c3: true, c6: true },
-      encounterPlayer: "BravePebble",
-      encounterActive: false,
+      friends: [
+        { id: "f-room", username: "BravePebble", sameRoom: true },
+        { id: "f-remote", username: "SunnyAcorn", sameRoom: false },
+        { id: "f-lucky", username: "LuckyComet", sameRoom: false }
+      ],
+      encounters: [
+        { id: "e1", username: "QuietNimbus", hoursLeft: 18, requested: false },
+        { id: "e2", username: "GentleWillow", hoursLeft: 6, requested: false },
+        { id: "e3", username: "BoldMaple", hoursLeft: 22, requested: true }
+      ],
+      incoming: [
+        { id: "r1", username: "NimbleHarbor" },
+        { id: "r2", username: "CleverLantern" }
+      ],
+      blocked: [],
+      creatureCircle: { c1: "park", c2: "park", c3: "park", c4: "park", c5: "ember", c6: "park", c7: "park", c8: "park" },
+      circleJoined: { park: true, ember: true },
       breedOwn: "c1",
       breedPartner: "pc1",
+      breedMode: "friend",
       tradeGive: "c5",
       tradeGet: "pc2",
       tradeLocked: false,
-      tradeConfirmed: false
+      tradeConfirmed: false,
+      tradePartner: "BravePebble",
+      qrMet: null,
+      inviteJoined: false,
+      voteTarget: null,
+      voteStarted: false,
+      moveCreature: "c2",
+      moveTo: "ember"
     };
   }
 
@@ -277,6 +323,7 @@
     return DEMO_CREATURES.map(function (c) {
       var copy = Object.assign({}, c);
       copy.favorite = !!state.favorites[c.id];
+      copy.circle = state.creatureCircle[c.id] || null;
       return copy;
     });
   }
@@ -287,7 +334,23 @@
     return collectionCreatures()[0] || DEMO_CREATURES[0];
   }
 
-  function renderSilhouettes() {}
+  function findFriend(id) {
+    for (var i = 0; i < state.friends.length; i++) if (state.friends[i].id === id) return state.friends[i];
+    return state.friends[0];
+  }
+
+  function findCircle(id) {
+    for (var i = 0; i < CIRCLE_DEFS.length; i++) if (CIRCLE_DEFS[i].id === id) return CIRCLE_DEFS[i];
+    return CIRCLE_DEFS[0];
+  }
+
+  function creaturesInCircle(circleId) {
+    return collectionCreatures().filter(function (c) { return c.circle === circleId; });
+  }
+
+  function partnerCreaturesFor(username) {
+    return PARTNER_CREATURES.filter(function (c) { return c.owner === username; });
+  }
 
   function headerFor(name) {
     var titles = {
@@ -300,12 +363,22 @@
       collection: "Collection",
       creature: "Creature",
       species: "Species",
-      nearby: "Nearby",
-      "encounter-confirm": "Confirm meet",
-      "encounter-active": "Encounter",
+      friends: "Friends",
+      qr: "QR meet",
+      encounters: "Encounters",
+      requests: "Requests",
+      friend: "Friend",
+      circles: "Circles",
+      circle: "Circle",
+      "circle-members": "Members",
+      "circle-pool": "Circle pool",
+      "circle-move": "Move creature",
+      "circle-invite": "Invite",
+      "circle-leave": "Leave circle",
+      "circle-vote": "Vote-out",
       breed: "Breed",
       "breed-wait": "Waiting",
-      "breed-result": "New egg",
+      "breed-result": "New eggs",
       trade: "Trade",
       "trade-lock": "Trade",
       "trade-confirm": "Trade",
@@ -318,30 +391,28 @@
   function showChrome(name) {
     var header = document.getElementById("app-header");
     var tabs = document.getElementById("tab-bar");
-    var onboarding = { welcome: 1, "starter-1": 1, "starter-2": 1, username: 1, incubate: 1, hatch: 1 };
     header.hidden = name === "welcome";
     tabs.hidden = !MAIN[name];
     document.getElementById("app-title").textContent = headerFor(name);
     document.getElementById("back-btn").hidden = name === "welcome";
-    document.getElementById("back-btn").style.visibility = MAIN[name] ? "hidden" : "visible";
+    document.getElementById("back-btn").style.visibility = MAIN[name] && name !== "creature" ? "hidden" : "visible";
+    if (name === "welcome") document.getElementById("back-btn").style.visibility = "hidden";
     document.getElementById("more-btn").style.visibility = MAIN[name] ? "visible" : "hidden";
     document.getElementById("more-btn").hidden = false;
     Array.prototype.forEach.call(tabs.querySelectorAll("a"), function (a) {
-      if (a.getAttribute("data-tab") === name || (name === "creature" && a.getAttribute("data-tab") === "collection")) {
-        a.setAttribute("aria-current", "page");
-      } else {
-        a.removeAttribute("aria-current");
-      }
+      var tab = a.getAttribute("data-tab");
+      var on = tab === name ||
+        (name === "creature" && tab === "collection") ||
+        ((name === "encounters" || name === "requests" || name === "qr" || name === "friend") && tab === "friends") ||
+        (name.indexOf("circle") === 0 && tab === "circles");
+      if (on) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
     });
     document.getElementById("spec-note").textContent = SPEC[name] || "TBD";
-    void onboarding;
   }
 
   function render() {
     var r = route();
-    if (!state.launched && ["collection", "species", "nearby", "creature"].indexOf(r.name) !== -1 && location.hash && location.hash !== "#/welcome") {
-      /* allow deep links for review */
-    }
     showChrome(r.name);
     var html = "";
     switch (r.name) {
@@ -354,9 +425,20 @@
       case "collection": html = viewCollection(); break;
       case "creature": html = viewCreature(r.id); break;
       case "species": html = viewSpecies(); break;
-      case "nearby": html = viewNearby(); break;
-      case "encounter-confirm": html = viewEncounterConfirm(); break;
-      case "encounter-active": html = viewEncounterActive(); break;
+      case "friends": html = viewFriends(); break;
+      case "qr": html = viewQr(); break;
+      case "encounters": html = viewEncounters(); break;
+      case "requests": html = viewRequests(); break;
+      case "friend": html = viewFriend(r.id); break;
+      case "circles": html = viewCircles(); break;
+      case "circle": html = viewCircle(r.id); break;
+      case "circle-members": html = viewCircleMembers(r.id); break;
+      case "circle-pool": html = viewCirclePool(r.id); break;
+      case "circle-move": html = viewCircleMove(r.id); break;
+      case "circle-invite": html = viewCircleInvite(r.id); break;
+      case "circle-leave": html = viewCircleLeave(r.id); break;
+      case "circle-vote": html = viewCircleVote(r.id); break;
+      case "nearby": html = viewEncounters(); break;
       case "breed": html = viewBreed(); break;
       case "breed-wait": html = viewBreedWait(); break;
       case "breed-result": html = viewBreedResult(); break;
@@ -499,7 +581,7 @@
     }).join("") || '<p class="muted">No creatures match these filters.</p>';
     return (
       '<div class="stack">' +
-        '<p class="tiny">Fake demo collection so filters can be tried. Rarity tier names TBD (genetics spec missing).</p>' +
+        '<p class="tiny">Fake demo collection so filters can be tried. Rarity tier names TBD (genetics spec missing). Shown by species name only.</p>' +
         '<div class="chip-scroll" role="group" aria-label="Genus filter">' + genusChips + "</div>" +
         '<div class="chip-scroll" role="group" aria-label="Species filter">' + speciesChips + "</div>" +
         '<div class="chip-scroll" role="group" aria-label="Rarity filter">' + rarityChips +
@@ -523,11 +605,12 @@
       var name = pid ? (String(pid).indexOf("p-") === 0 ? "Partner creature" : speciesName((findCreature(pid) || {}).species) || pid) : "Unknown / starter";
       return '<div class="card"><div class="tiny">' + label + "</div><strong>" + name + "</strong></div>";
     }
+    var circle = c.circle ? findCircle(c.circle).name : "None";
     return (
       '<div class="stack">' +
         '<div class="hero-sil">' + silhouette(c.genus) + "</div>" +
         '<div class="row spread"><h3 style="margin:0">' + speciesName(c.species) + '</h3><span class="badge">' + c.rarity + "</span></div>" +
-        '<p class="muted">' + genusName(c.genus) + " · owner " + c.owner + "</p>" +
+        '<p class="muted">' + genusName(c.genus) + " · owner " + c.owner + " · circle " + circle + "</p>" +
         '<div class="banner">COL-003: this creature never ages or grows. Render stays as hatched.</div>' +
         "<h4>Traits</h4>" + traits +
         "<h4>Lineage · 2 generations</h4>" +
@@ -541,7 +624,7 @@
           '<button type="button" class="btn" data-go="#/trade">Trade</button>' +
           '<button type="button" class="btn btn-ghost" data-fav="' + c.id + '">' + (c.favorite ? "Unfavorite" : "Favorite") + "</button>" +
         "</div>" +
-        '<p class="tiny">Shown by species name only. Favorite is TBD.</p>' +
+        '<p class="tiny">Shown by species name only. Favorite is TBD. Cross-player breed/trade needs a same-room friend or a shared circle.</p>' +
       "</div>"
     );
   }
@@ -563,53 +646,293 @@
     }).join("") + '<p class="tiny">Per-genus species counts TBD. Mock shows 4 per genus.</p>';
   }
 
-  function viewNearby() {
-    var cards = NEARBY.map(function (p) {
-      var show = p.showcase.map(function (c) {
-        return '<div>' + silhouette(c.genus) + '<div class="tiny">' + c.name + "</div></div>";
-      }).join("");
+  function viewFriends() {
+    var cards = state.friends.map(function (f) {
       return (
-        '<button type="button" class="card player-card" data-meet="' + p.username + '" style="width:100%;text-align:left">' +
-          '<div class="row spread"><strong>' + p.username + '</strong><span class="tiny">Nearby</span></div>' +
-          '<div class="tiny">Generated username only · no distance or place</div>' +
-          '<div class="grid-3 showcase">' + show + "</div>" +
+        '<button type="button" class="card choice hub-link" data-go="#/friend/' + f.id + '">' +
+          '<div class="row spread"><strong>' + f.username + '</strong><span class="tiny">' + (f.sameRoom ? "Same room" : "Remote") + "</span></div>" +
+          '<div class="tiny">' + (f.sameRoom ? "All creatures visible · breed and trade" : "No creatures · cannot breed or trade") + "</div>" +
         "</button>"
       );
-    }).join("");
+    }).join("") || '<p class="muted">No friends yet. Meet someone in person with QR.</p>';
     return (
       '<div class="stack">' +
-        '<div class="banner">BLE list while the app is open. Mock data; no Bluetooth in this page.</div>' +
+        '<div class="banner">Friends first. Meet in person with QR to become friends directly. ENC-004.</div>' +
+        '<button type="button" class="btn btn-block" data-go="#/qr">QR meet in person</button>' +
+        '<button type="button" class="btn btn-ghost btn-block hub-link" data-go="#/encounters">Encounters · ' + state.encounters.length + " nearby detections</button>" +
+        '<button type="button" class="btn btn-ghost btn-block hub-link" data-go="#/requests">Incoming requests · ' + state.incoming.length + "</button>" +
+        "<h4>Friends</h4>" +
         cards +
       "</div>"
     );
   }
 
-  function viewEncounterConfirm() {
-    var who = state.encounterPlayer || "BravePebble";
+  function viewQr() {
+    var met = state.qrMet;
     return (
       '<div class="stack">' +
-        "<h3>Meet " + who + "?</h3>" +
-        '<p class="lead">Both players must confirm. This mock waits, then treats the other player as confirmed.</p>' +
-        '<div class="card"><strong>You</strong><div class="tiny">' + (state.username || "LuckyPebble") + " · ready to confirm</div></div>" +
-        '<div class="card"><strong>' + who + '</strong><div class="tiny">Waiting for their confirm</div></div>' +
-        '<div class="banner">Encounter record: two player IDs + timestamp. Never location or raw BLE. PRV-008.</div>' +
-        '<button type="button" class="btn btn-block" data-go="#/encounter-active">Confirm encounter</button>' +
-        '<button type="button" class="btn btn-ghost btn-block" data-go="#/nearby">Cancel</button>' +
+        "<h3>Meet in person</h3>" +
+        '<p class="lead">QR scan is first-class. Stand together, scan, and you are friends. No typed names, photos, or location.</p>' +
+        '<div class="qr-box">QR placeholder<br>payload TBD</div>' +
+        '<p class="tiny">Your generated name: ' + (state.username || "LuckyPebble") + ". Player ID stays hidden.</p>" +
+        (met
+          ? '<div class="banner">Now friends with ' + met + ". ENC-004.</div>"
+          : '<button type="button" class="btn btn-block" id="qr-scan">Mock: scan CleverWillow</button>') +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/friends">Back to friends</button>' +
       "</div>"
     );
   }
 
-  function viewEncounterActive() {
-    var who = state.encounterPlayer || "BravePebble";
+  function viewEncounters() {
+    var cards = state.encounters.map(function (e) {
+      return (
+        '<div class="card">' +
+          '<div class="row spread"><strong>' + e.username + '</strong><span class="tiny">' + e.hoursLeft + "h left</span></div>" +
+          '<div class="tiny">Generated username only · same-room BLE · drops off after ~24h (Proposed)</div>' +
+          '<div class="btn-row" style="margin-top:8px">' +
+            '<button type="button" class="btn" data-request="' + e.id + '"' + (e.requested ? " disabled" : "") + ">" + (e.requested ? "Request sent" : "Send friend request") + "</button>" +
+            '<button type="button" class="btn btn-ghost" data-block="' + e.id + '">Block</button>' +
+          "</div>" +
+        "</div>"
+      );
+    }).join("") || '<p class="muted">No detections right now. Entries drop off when they expire.</p>';
     return (
       '<div class="stack">' +
-        "<h3>Encounter with " + who + "</h3>" +
-        '<p class="lead">Time-limited. Countdown length TBD.</p>' +
-        '<div class="timer" aria-label="Encounter countdown placeholder">14:59</div>' +
-        '<div class="banner">Cross-player breeding needs this active encounter (BRD-006). Whether trading also needs an encounter, and whether it shares this timer, is TBD.</div>' +
-        '<button type="button" class="btn btn-block" data-go="#/breed">Breed</button>' +
-        '<button type="button" class="btn btn-block" data-go="#/trade">Trade</button>' +
-        '<button type="button" class="btn btn-ghost btn-block" data-go="#/nearby">Back to Nearby</button>' +
+        '<div class="banner">BLE detections of people in the same room. Mock data; no Bluetooth, location, or raw BLE in this page. PRV-003 / PRV-008.</div>' +
+        cards +
+        '<p class="tiny">Only actions: send friend request, or one-tap block. No creature showcase on this list.</p>' +
+      "</div>"
+    );
+  }
+
+  function viewRequests() {
+    var cards = state.incoming.map(function (r) {
+      return (
+        '<div class="card">' +
+          '<div class="row spread"><strong>' + r.username + '</strong><span class="tiny">Wants to be friends</span></div>' +
+          '<button type="button" class="btn btn-block" data-accept="' + r.id + '" style="margin-top:8px">Accept</button>' +
+        "</div>"
+      );
+    }).join("") || '<p class="muted">No pending requests.</p>';
+    return (
+      '<div class="stack">' +
+        '<p class="lead">Accept one request at a time, or accept all pending. This does not broadcast a confirm-all to nearby players.</p>' +
+        cards +
+        '<button type="button" class="btn btn-block" id="accept-all"' + (state.incoming.length ? "" : " disabled") + ">Accept all pending</button>" +
+      "</div>"
+    );
+  }
+
+  function viewFriend(id) {
+    var f = findFriend(id || "f-remote");
+    if (!f) return '<p class="muted">Friend not found.</p>';
+    if (!f.sameRoom) {
+      return (
+        '<div class="stack">' +
+          "<h3>" + f.username + "</h3>" +
+          '<p class="lead">Remote friend. You see no creatures. Breed and trade are unavailable until you are in the same room, or share a circle.</p>' +
+          '<div class="banner">Remote friends see no creatures and cannot breed or trade. ENC-006.</div>' +
+          '<button type="button" class="btn btn-ghost btn-block" data-remove-friend="' + f.id + '">Remove friend</button>' +
+        "</div>"
+      );
+    }
+    var theirs = partnerCreaturesFor(f.username);
+    var tiles = theirs.map(function (c) {
+      return (
+        '<div class="card">' + silhouette(c.genus) +
+          "<strong>" + speciesName(c.species) + "</strong>" +
+          '<div class="tiny">' + genusName(c.genus) + " · " + c.rarity + "</div></div>"
+      );
+    }).join("");
+    return (
+      '<div class="stack">' +
+        "<h3>" + f.username + "</h3>" +
+        '<p class="lead">Same room. You can see all of their creatures and breed or trade.</p>' +
+        '<div class="grid-2">' + tiles + "</div>" +
+        '<button type="button" class="btn btn-block" data-breed-friend="' + f.username + '">Breed</button>' +
+        '<button type="button" class="btn btn-block" data-trade-friend="' + f.username + '">Trade</button>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-remove-friend="' + f.id + '">Remove friend</button>' +
+      "</div>"
+    );
+  }
+
+  function viewCircles() {
+    var cards = CIRCLE_DEFS.filter(function (c) { return state.circleJoined[c.id]; }).map(function (c) {
+      var mine = creaturesInCircle(c.id).length;
+      return (
+        '<button type="button" class="card choice hub-link" data-go="#/circle/' + c.id + '">' +
+          "<strong>" + c.name + "</strong>" +
+          '<div class="tiny">' + c.health.size + " members · your creatures in circle: " + mine + "</div>" +
+        "</button>"
+      );
+    }).join("");
+    return (
+      '<div class="stack">' +
+        '<div class="banner">Circles are opt-in. Join only in person. Members breed and trade remotely. CIR-001 / CIR-002.</div>' +
+        cards +
+        '<p class="tiny">Circle names here are mock placeholders. Naming rules TBD; players never type a free-text name (PRV-006).</p>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-invite/park">Invite someone in person</button>' +
+      "</div>"
+    );
+  }
+
+  function viewCircle(id) {
+    var c = findCircle(id || "park");
+    if (!state.circleJoined[c.id]) {
+      return '<div class="stack"><p class="lead">You are not in this circle.</p><button type="button" class="btn btn-block" data-go="#/circles">My circles</button></div>';
+    }
+    var h = c.health;
+    var mine = creaturesInCircle(c.id);
+    return (
+      '<div class="stack">' +
+        "<h3>" + c.name + "</h3>" +
+        '<p class="lead">Health uses counts, never averages. Sweet-spot size TBD.</p>' +
+        '<div class="card">' +
+          '<div class="metric"><span>Gene diversity</span><strong>' + h.diversity + " trait values</strong></div>" +
+          '<div class="metric"><span>Rarity pool</span><strong>C ' + h.rarity.Common + " · U " + h.rarity.Uncommon + " · R " + h.rarity.Rare + " · L " + h.rarity.Legendary + "</strong></div>" +
+          '<div class="metric"><span>7-day activity</span><strong>' + h.breeds + " breeds · " + h.trades + " trades</strong></div>" +
+          '<div class="metric"><span>Size vs sweet spot</span><strong>' + h.size + " members · sweet spot " + h.sweet + "</strong></div>" +
+        "</div>" +
+        '<p class="tiny">Your creatures in this circle: ' + mine.length + ". Keep at least one to stay. CIR-005.</p>" +
+        '<button type="button" class="btn btn-block" data-go="#/circle-members/' + c.id + '">Members</button>' +
+        '<button type="button" class="btn btn-block" data-go="#/circle-pool/' + c.id + '">Creature pool · breed / trade</button>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-move/' + c.id + '">Move creature in / out</button>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-invite/' + c.id + '">Invite in person</button>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-vote/' + c.id + '">Vote-out</button>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-leave/' + c.id + '">Leave circle</button>' +
+      "</div>"
+    );
+  }
+
+  function viewCircleMembers(id) {
+    var c = findCircle(id || "park");
+    var rows = c.members.map(function (m) {
+      return (
+        '<div class="card">' +
+          '<div class="row">' +
+            '<div style="width:56px">' + silhouette(m.genus, "compact") + "</div>" +
+            "<div><strong>" + m.username + "</strong>" +
+            '<div class="tiny">Showcase · ' + speciesName(m.species) + "</div></div>" +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+    return (
+      '<div class="stack">' +
+        "<h3>" + c.name + " members</h3>" +
+        '<p class="lead">Username and one showcase creature. No ranking.</p>' +
+        rows +
+      "</div>"
+    );
+  }
+
+  function viewCirclePool(id) {
+    var c = findCircle(id || "park");
+    var mine = creaturesInCircle(c.id).map(function (cr) {
+      return '<div class="card">' + silhouette(cr.genus) + "<strong>" + speciesName(cr.species) + '</strong><div class="tiny">You · ' + cr.rarity + "</div></div>";
+    }).join("");
+    var others = PARTNER_CREATURES.filter(function (cr) {
+      return c.members.some(function (m) { return m.username === cr.owner; });
+    }).map(function (cr) {
+      return '<div class="card">' + silhouette(cr.genus) + "<strong>" + speciesName(cr.species) + '</strong><div class="tiny">' + cr.owner + " · " + cr.rarity + "</div></div>";
+    }).join("");
+    return (
+      '<div class="stack">' +
+        "<h3>" + c.name + " pool</h3>" +
+        '<p class="lead">Members trade and breed remotely. Creatures shown by species name only.</p>' +
+        "<h4>Your creatures in this circle</h4>" +
+        '<div class="grid-2">' + (mine || '<p class="muted">None</p>') + "</div>" +
+        "<h4>Other members</h4>" +
+        '<div class="grid-2">' + others + "</div>" +
+        '<button type="button" class="btn btn-block" data-breed-circle="' + c.id + '">Breed</button>' +
+        '<button type="button" class="btn btn-block" data-trade-circle="' + c.id + '">Trade</button>' +
+      "</div>"
+    );
+  }
+
+  function viewCircleMove(id) {
+    var c = findCircle(id || "park");
+    var options = collectionCreatures().map(function (cr) {
+      var here = cr.circle === c.id;
+      return (
+        '<button type="button" class="card choice' + (state.moveCreature === cr.id ? " selected" : "") + '" data-move-pick="' + cr.id + '">' +
+          "<strong>" + speciesName(cr.species) + "</strong>" +
+          '<div class="tiny">Now in ' + (cr.circle ? findCircle(cr.circle).name : "no circle") + (here ? " · this circle" : "") + "</div>" +
+        "</button>"
+      );
+    }).join("");
+    var dest = CIRCLE_DEFS.filter(function (x) { return state.circleJoined[x.id]; }).map(function (x) {
+      return '<button type="button" class="chip" data-move-to="' + x.id + '" aria-pressed="' + (state.moveTo === x.id) + '">' + x.name + "</button>";
+    }).join("");
+    var picked = findCreature(state.moveCreature);
+    var lastWarn = picked && picked.circle && creaturesInCircle(picked.circle).length === 1 && state.moveTo !== picked.circle;
+    return (
+      '<div class="stack">' +
+        "<h3>Move a creature</h3>" +
+        '<p class="lead">Each creature lives in one circle and can move. You must keep at least one creature in a circle to stay.</p>' +
+        options +
+        "<h4>Move to</h4>" +
+        '<div class="chip-row">' + dest + "</div>" +
+        (lastWarn ? '<div class="banner warn">This is your last creature in ' + findCircle(picked.circle).name + ". Moving it out means you leave that circle.</div>" : "") +
+        '<button type="button" class="btn btn-block" id="move-confirm">Move creature</button>' +
+      "</div>"
+    );
+  }
+
+  function viewCircleInvite(id) {
+    var c = findCircle(id || "park");
+    return (
+      '<div class="stack">' +
+        "<h3>Invite to " + c.name + "</h3>" +
+        '<p class="lead">Join only in person. Meet, scan, and they can join. Remote invites are not allowed.</p>' +
+        '<div class="qr-box">In-person invite<br>placeholder · method TBD</div>' +
+        (state.inviteJoined
+          ? '<div class="banner">Mock: GentleWillow joined ' + c.name + " in person.</div>"
+          : '<button type="button" class="btn btn-block" id="invite-mock">Mock: they joined in person</button>') +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle/' + c.id + '">Back to circle</button>' +
+      "</div>"
+    );
+  }
+
+  function viewCircleLeave(id) {
+    var c = findCircle(id || "ember");
+    if (!state.circleJoined[c.id]) {
+      return '<div class="stack"><p class="lead">You are not in this circle.</p><button type="button" class="btn btn-block" data-go="#/circles">My circles</button></div>';
+    }
+    var mine = creaturesInCircle(c.id);
+    var last = mine.length <= 1;
+    return (
+      '<div class="stack">' +
+        "<h3>Leave " + c.name + "?</h3>" +
+        '<p class="lead">You have ' + mine.length + " creature" + (mine.length === 1 ? "" : "s") + " in this circle.</p>" +
+        (last
+          ? '<div class="banner warn">Leaving removes your last creature from this circle. You must keep at least one creature in a circle to stay. CIR-005.</div>'
+          : '<div class="banner">Your other creatures can stay in this circle only if you remain a member. TBD whether leftover creatures must move first.</div>') +
+        '<button type="button" class="btn btn-block" data-leave="' + c.id + '">Leave circle</button>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle/' + c.id + '">Stay</button>' +
+      "</div>"
+    );
+  }
+
+  function viewCircleVote(id) {
+    var c = findCircle(id || "park");
+    var rows = c.members.filter(function (m) { return m.username !== "You"; }).map(function (m) {
+      return (
+        '<button type="button" class="card choice' + (state.voteTarget === m.username ? " selected" : "") + '" data-vote="' + m.username + '">' +
+          "<strong>" + m.username + "</strong>" +
+          '<div class="tiny">Showcase · ' + speciesName(m.species) + "</div>" +
+        "</button>"
+      );
+    }).join("");
+    return (
+      '<div class="stack">' +
+        "<h3>Vote-out</h3>" +
+        '<div class="banner warn">Discouraged. Proposed: a majority of active members. What counts as active is TBD. CIR-008.</div>' +
+        rows +
+        (state.voteStarted
+          ? '<div class="banner">Mock vote started against ' + state.voteTarget + ". Needs a majority of active members (Proposed).</div>"
+          : '<button type="button" class="btn btn-block" id="vote-confirm"' + (state.voteTarget ? "" : " disabled") + ">Start vote</button>") +
+        '<p class="tiny">This mock does not remove anyone. Vote rules stay Proposed.</p>' +
       "</div>"
     );
   }
@@ -621,28 +944,39 @@
     var partnerId = state.breedPartner || "pc1";
     var ownC = findCreature(ownId);
     var partnerC = findCreature(partnerId);
+    var partnerName = state.tradePartner || "BravePebble";
+    var pool = state.breedMode === "circle"
+      ? PARTNER_CREATURES.filter(function (c) {
+          var circle = findCircle(state.breedCircle || "park");
+          return circle.members.some(function (m) { return m.username === c.owner; });
+        })
+      : partnerCreaturesFor(partnerName);
+    if (!pool.length) pool = PARTNER_CREATURES;
     var ownCards = own.slice(0, 4).map(function (c) {
       var blocked = c.cooldown ? "On cooldown (grows each breed; duration TBD)" :
-        (c.relativeOf.indexOf(partnerId) !== -1 ? "Close relative of selected partner" : "");
+        (c.relativeOf.indexOf(partnerId) !== -1 ? "Relative within two generations" : "");
       if (c.relativeOf.indexOf("c1") !== -1 && c.id !== "c1") {
-        blocked = blocked || "Close relative of starter Mossling (parent/child)";
+        blocked = blocked || "Relative within two generations of starter Mossling";
       }
       return pickCard(c, ownId === c.id, "own", blocked, !!blocked);
     }).join("");
-    var partnerCards = PARTNER_CREATURES.map(function (c) {
+    var partnerCards = pool.map(function (c) {
       var otherGenus = ownC && c.genus !== ownC.genus;
       var relative = ownC && (ownC.relativeOf.indexOf(c.id) !== -1 || (c.relativeOf && c.relativeOf.indexOf(ownC.id) !== -1));
-      var blocked = otherGenus ? "Other genus · disabled (BRD-001)" : (relative ? "Close relative (parent/child or sibling)" : "");
+      var blocked = otherGenus ? "Other genus · disabled (BRD-001)" : (relative ? "Relative within two generations" : "");
       return pickCard(c, partnerId === c.id, "partner", blocked, otherGenus || relative);
     }).join("");
     var relativeBlock = ownC && partnerC && (ownC.relativeOf.indexOf(partnerC.id) !== -1 || partnerC.relativeOf.indexOf(ownC.id) !== -1);
     var can = ownC && partnerC && ownC.genus === partnerC.genus && !ownC.cooldown && !relativeBlock;
+    var gate = state.breedMode === "circle"
+      ? "Shared circle · remote breed allowed. CIR-002 / BRD-006."
+      : "Same-room friend " + partnerName + " · remote friends cannot breed. ENC-006 / BRD-006.";
     return (
       '<div class="stack">' +
-        '<div class="banner">Active encounter with ' + (state.encounterPlayer || "BravePebble") + " required for cross-player breed. BRD-006. Mock deep links do not enforce the encounter.</div>" +
+        '<div class="banner">' + gate + " Mock deep links do not enforce same-room or circle access.</div>" +
         "<h4>Your creature</h4>" + ownCards +
         "<h4>Partner creature · same genus only</h4>" + partnerCards +
-        '<div class="banner warn">Shown blocks: cooldown on Mossling c3; full siblings c3+c4; Emberling partner disabled if you picked Mossback. Fertility drop BRD-003 TBD. Daily pair cap BRD-005 TBD. Lifetime limit question still open in SPEC.</div>' +
+        '<div class="banner warn">Shown blocks: cooldown on Mossling; relatives within two generations; other genus disabled. Fertility drop BRD-003 TBD. Daily pair cap BRD-005 TBD. Lifetime limit question still open in SPEC. Both players get an egg. BRD-008.</div>' +
         '<button type="button" class="btn btn-block" data-go="#/breed-wait"' + (can ? "" : " disabled") + ">Propose breed</button>" +
       "</div>"
     );
@@ -670,9 +1004,9 @@
       '<div class="stack">' +
         "<h3>Waiting for both players</h3>" +
         '<div class="card"><strong>You</strong><div class="tiny">Approved</div></div>' +
-        '<div class="card"><strong>' + (state.encounterPlayer || "BravePebble") + '</strong><div class="tiny">Waiting for approve</div></div>' +
+        '<div class="card"><strong>' + (state.tradePartner || "BravePebble") + '</strong><div class="tiny">Waiting for approve</div></div>' +
         '<p class="tiny">Two-player approve uses a live connection in the real app (TEC-004). This mock skips the wait.</p>' +
-        '<p class="tiny">Does each player get an offspring? TBD.</p>' +
+        '<p class="tiny">Both players get an egg. BRD-008.</p>' +
         '<button type="button" class="btn btn-block" data-go="#/breed-result">Mock: partner approved</button>' +
       "</div>"
     );
@@ -683,9 +1017,12 @@
     return (
       '<div class="stack">' +
         "<h3>Breed succeeded</h3>" +
-        '<p class="lead">Result is an egg. It must incubate before hatching.</p>' +
-        silhouette(g, "egg") +
-        '<div class="banner">Offspring ownership TBD. Hybrid first-breeder credit ONB-005 TBD.</div>' +
+        '<p class="lead">Both players get an egg. Each egg must incubate before hatching.</p>' +
+        '<div class="grid-2">' +
+          '<div class="card">' + silhouette(g, "egg") + "<strong>Your egg</strong></div>" +
+          '<div class="card">' + silhouette(g, "egg") + "<strong>Their egg</strong><div class=\"tiny\">" + (state.tradePartner || "BravePebble") + "</div></div>" +
+        "</div>" +
+        '<div class="banner">BRD-008: both players get an egg. Hybrid first-breeder credit ONB-005 TBD.</div>' +
         '<button type="button" class="btn btn-block" data-go="#/incubate">Incubate egg</button>' +
         '<button type="button" class="btn btn-ghost btn-block" data-go="#/collection">Collection</button>' +
       "</div>"
@@ -695,6 +1032,7 @@
   function viewTrade(phase) {
     var give = findCreature(state.tradeGive || "c5");
     var get = findCreature(state.tradeGet || "pc2");
+    var partner = state.tradePartner || "BravePebble";
     if (phase === "success") {
       return (
         '<div class="stack">' +
@@ -711,10 +1049,10 @@
     var locked = phase === "lock" || phase === "confirm";
     return (
       '<div class="stack">' +
-        '<p class="lead">Creature-for-creature only. No items or currency in v1 mock. TRD-002. Whether a trade needs an active encounter is TBD.</p>' +
+        '<p class="lead">Creature-for-creature only. TRD-002. Trade with a same-room friend or a shared-circle member. TRD-003. Partner: ' + partner + ".</p>" +
         '<div class="grid-2">' +
           '<div class="card' + (locked ? " selected" : "") + '"><div class="tiny">Your offer</div>' + silhouette(give.genus) + "<strong>" + speciesName(give.species) + "</strong></div>" +
-          '<div class="card' + (locked ? " selected" : "") + '"><div class="tiny">Their offer</div>' + silhouette(get.genus) + "<strong>" + speciesName(get.species) + "</strong><div class=\"tiny\">" + (state.encounterPlayer || "BravePebble") + "</div></div>" +
+          '<div class="card' + (locked ? " selected" : "") + '"><div class="tiny">Their offer</div>' + silhouette(get.genus) + "<strong>" + speciesName(get.species) + "</strong><div class=\"tiny\">" + partner + "</div></div>" +
         "</div>" +
         (phase === "offer"
           ? '<button type="button" class="btn btn-block" data-go="#/trade-lock">Lock offers</button>'
@@ -723,9 +1061,9 @@
           ? '<div class="banner">Both sides locked. Offers cannot change. TRD-001.</div><button type="button" class="btn btn-block" data-go="#/trade-confirm">Continue to confirm</button>'
           : "") +
         (phase === "confirm"
-          ? '<div class="card"><strong>You</strong><div class="tiny">Confirmed</div></div><div class="card"><strong>' + (state.encounterPlayer || "BravePebble") + '</strong><div class="tiny">Waiting to confirm</div></div><button type="button" class="btn btn-block" data-go="#/trade-success">Mock: both confirmed</button>'
+          ? '<div class="card"><strong>You</strong><div class="tiny">Confirmed</div></div><div class="card"><strong>' + partner + '</strong><div class="tiny">Waiting to confirm</div></div><button type="button" class="btn btn-block" data-go="#/trade-success">Mock: both confirmed</button>'
           : "") +
-        '<button type="button" class="btn btn-ghost btn-block" data-go="#/encounter-active">Cancel</button>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/friends">Cancel</button>' +
       "</div>"
     );
   }
@@ -740,10 +1078,15 @@
     );
   }
 
+  function addFriend(username) {
+    var exists = state.friends.some(function (f) { return f.username === username; });
+    if (!exists) state.friends.push({ id: "f-" + username, username: username, sameRoom: true });
+  }
+
   function bindApp() {
     var root = document.getElementById("app");
     root.onclick = function (ev) {
-      var t = ev.target.closest("[data-go],[data-pick-genus],[data-pick-name],[data-filter],[data-meet],[data-fav],[data-breed-own],[data-breed-partner],#reroll-btn,#finish-hatch");
+      var t = ev.target.closest("[data-go],[data-pick-genus],[data-pick-name],[data-filter],[data-fav],[data-breed-own],[data-breed-partner],[data-request],[data-block],[data-accept],[data-remove-friend],[data-breed-friend],[data-trade-friend],[data-breed-circle],[data-trade-circle],[data-move-pick],[data-move-to],[data-leave],[data-vote],#reroll-btn,#finish-hatch,#qr-scan,#accept-all,#move-confirm,#invite-mock,#vote-confirm");
       if (!t || t.disabled) return;
       if (t.id === "reroll-btn") {
         if (state.rerollsLeft > 0) {
@@ -760,9 +1103,40 @@
         go("#/collection");
         return;
       }
+      if (t.id === "qr-scan") {
+        state.qrMet = "CleverWillow";
+        addFriend("CleverWillow");
+        render();
+        return;
+      }
+      if (t.id === "accept-all") {
+        state.incoming.forEach(function (r) { addFriend(r.username); });
+        state.incoming = [];
+        render();
+        return;
+      }
+      if (t.id === "move-confirm") {
+        var picked = findCreature(state.moveCreature);
+        if (picked && state.moveTo) {
+          var from = state.creatureCircle[picked.id];
+          state.creatureCircle[picked.id] = state.moveTo;
+          if (from && creaturesInCircle(from).length === 0) state.circleJoined[from] = false;
+        }
+        go("#/circle/" + (state.moveTo || "park"));
+        return;
+      }
+      if (t.id === "invite-mock") {
+        state.inviteJoined = true;
+        render();
+        return;
+      }
+      if (t.id === "vote-confirm") {
+        state.voteStarted = true;
+        render();
+        return;
+      }
       if (t.hasAttribute("data-go")) {
         var dest = t.getAttribute("data-go");
-        if (dest === "#/encounter-active") state.encounterActive = true;
         if (dest === "#/starter-1") state.launched = true;
         go(dest);
         return;
@@ -796,11 +1170,6 @@
         render();
         return;
       }
-      if (t.hasAttribute("data-meet")) {
-        state.encounterPlayer = t.getAttribute("data-meet");
-        go("#/encounter-confirm");
-        return;
-      }
       if (t.hasAttribute("data-fav")) {
         var id = t.getAttribute("data-fav");
         state.favorites[id] = !state.favorites[id];
@@ -815,6 +1184,92 @@
       if (t.hasAttribute("data-breed-partner")) {
         state.breedPartner = t.getAttribute("data-breed-partner");
         render();
+        return;
+      }
+      if (t.hasAttribute("data-request")) {
+        var rid = t.getAttribute("data-request");
+        state.encounters.forEach(function (e) { if (e.id === rid) e.requested = true; });
+        render();
+        return;
+      }
+      if (t.hasAttribute("data-block")) {
+        var bid = t.getAttribute("data-block");
+        state.encounters = state.encounters.filter(function (e) {
+          if (e.id === bid) { state.blocked.push(e.username); return false; }
+          return true;
+        });
+        render();
+        return;
+      }
+      if (t.hasAttribute("data-accept")) {
+        var aid = t.getAttribute("data-accept");
+        state.incoming = state.incoming.filter(function (r) {
+          if (r.id === aid) { addFriend(r.username); return false; }
+          return true;
+        });
+        render();
+        return;
+      }
+      if (t.hasAttribute("data-remove-friend")) {
+        var fid = t.getAttribute("data-remove-friend");
+        state.friends = state.friends.filter(function (f) { return f.id !== fid; });
+        go("#/friends");
+        return;
+      }
+      if (t.hasAttribute("data-breed-friend")) {
+        state.breedMode = "friend";
+        state.tradePartner = t.getAttribute("data-breed-friend");
+        state.breedPartner = (partnerCreaturesFor(state.tradePartner)[0] || {}).id || "pc1";
+        go("#/breed");
+        return;
+      }
+      if (t.hasAttribute("data-trade-friend")) {
+        state.tradePartner = t.getAttribute("data-trade-friend");
+        state.tradeGet = (partnerCreaturesFor(state.tradePartner)[0] || {}).id || "pc2";
+        go("#/trade");
+        return;
+      }
+      if (t.hasAttribute("data-breed-circle")) {
+        state.breedMode = "circle";
+        state.breedCircle = t.getAttribute("data-breed-circle");
+        var circle = findCircle(state.breedCircle);
+        var other = circle.members.filter(function (m) { return m.username !== "You"; })[0];
+        state.tradePartner = other ? other.username : "BravePebble";
+        state.breedPartner = (partnerCreaturesFor(state.tradePartner)[0] || PARTNER_CREATURES[0]).id;
+        go("#/breed");
+        return;
+      }
+      if (t.hasAttribute("data-trade-circle")) {
+        var cid = t.getAttribute("data-trade-circle");
+        var circ = findCircle(cid);
+        var mate = circ.members.filter(function (m) { return m.username !== "You"; })[0];
+        state.tradePartner = mate ? mate.username : "BravePebble";
+        state.tradeGet = (partnerCreaturesFor(state.tradePartner)[0] || PARTNER_CREATURES[1]).id;
+        go("#/trade");
+        return;
+      }
+      if (t.hasAttribute("data-move-pick")) {
+        state.moveCreature = t.getAttribute("data-move-pick");
+        render();
+        return;
+      }
+      if (t.hasAttribute("data-move-to")) {
+        state.moveTo = t.getAttribute("data-move-to");
+        render();
+        return;
+      }
+      if (t.hasAttribute("data-leave")) {
+        var lid = t.getAttribute("data-leave");
+        state.circleJoined[lid] = false;
+        Object.keys(state.creatureCircle).forEach(function (cid) {
+          if (state.creatureCircle[cid] === lid) state.creatureCircle[cid] = null;
+        });
+        go("#/circles");
+        return;
+      }
+      if (t.hasAttribute("data-vote")) {
+        state.voteTarget = t.getAttribute("data-vote");
+        render();
       }
     };
   }
@@ -822,9 +1277,10 @@
   function markNav(r) {
     var links = document.querySelectorAll("#screen-list a");
     Array.prototype.forEach.call(links, function (a) {
-      if (a.getAttribute("href") === "#/" + r.name || a.getAttribute("href") === "#/creature/" + r.id) {
+      var href = a.getAttribute("href");
+      if (href === "#/" + r.name || href === "#/" + r.name + "/" + r.id) {
         a.setAttribute("aria-current", "page");
-      } else if (r.name === "creature" && a.getAttribute("href") === "#/creature/c3") {
+      } else if (r.name === "creature" && href === "#/creature/c3") {
         a.setAttribute("aria-current", "page");
       } else {
         a.removeAttribute("aria-current");

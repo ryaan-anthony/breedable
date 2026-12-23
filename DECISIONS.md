@@ -13,3 +13,7 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: Defer Apple Declared Age Range and Google Play Age Signals out of v1, possibly never. Why: Ryan.
 - 2026-12-23: No parental gate in v1 (PRV-010, TEC-008 Deferred). No parent approval to meet a new player. Why: Ryan.
 - 2026-12-23: Creatures have no names or nicknames and cannot be renamed. Shown by species name only. Why: Ryan.
+- 2026-12-23: Friends first. In-person QR scan makes friends directly. BLE detections are anonymized, ~24h Proposed, and allow only a friend request or one-tap block. Incoming requests: accept one or accept all pending; no broadcast confirm-all. Why: Ryan.
+- 2026-12-23: Remote friends see no creatures and cannot breed or trade. Same-room friends see all creatures and can breed and trade. Why: Ryan.
+- 2026-12-23: Circles are opt-in, join only in person, and allow remote breed and trade. A player may join many circles. Each creature lives in one circle and can move. Stay only while at least one of your creatures is in the circle. Why: Ryan.
+- 2026-12-23: Both players get a breed egg. Relatives within two generations are blocked. Why: Ryan.

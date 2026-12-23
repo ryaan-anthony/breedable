@@ -149,7 +149,7 @@ button, a { font: inherit; color: inherit; }
 
 .tab-bar {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   border-top: 1px solid var(--line);
   background: #efefef;
 }
@@ -157,8 +157,8 @@ button, a { font: inherit; color: inherit; }
 .tab-bar a {
   text-align: center;
   text-decoration: none;
-  padding: 12px 4px 10px;
-  font-size: 12px;
+  padding: 12px 2px 10px;
+  font-size: 11px;
   border-top: 3px solid transparent;
 }
 
@@ -424,6 +424,37 @@ h4 { margin-bottom: 6px; }
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+.qr-box {
+  width: 180px;
+  height: 180px;
+  margin: 0 auto;
+  border: 2px dashed var(--line);
+  background:
+    repeating-linear-gradient(90deg, #ddd, #ddd 10px, #f7f7f7 10px, #f7f7f7 20px),
+    repeating-linear-gradient(#ddd, #ddd 10px, #f7f7f7 10px, #f7f7f7 20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.metric {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 13px;
+}
+
+.hub-link {
+  display: block;
+  width: 100%;
+  text-align: left;
 }
 
 .more-sheet {
