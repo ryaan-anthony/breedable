@@ -43,6 +43,7 @@ Order: see ROADMAP.md.
 - Breeding: lifetime limit yes/no?
 - Trading: creature-for-creature only in v1?
 - Gifting: lifetime cap, and in-room only or also remote?
+- Does accepting a circle invite (CIR-010) or a new-player invite (ONB-004) automatically make the two players friends?
 - Reward design for passing encounters.
 - Daily passing-encounter cap?
 - Nearby list cap at school scale?
