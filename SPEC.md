@@ -48,3 +48,5 @@ Order: see ROADMAP.md.
 - Nearby list cap at school scale?
 - Friend encounter duration?
 - QR friend encounter: who shows the code and who scans?
+- Crowds: notification limits per hour?
+- Crowds: room mode and room size cap?

@@ -1,5 +1,5 @@
 # Encounters
-Status: Proposed, except ENC-002 Agreed, ENC-003 Agreed, ENC-019 Agreed and ENC-015 Later. Records: PRV-008.
+Status: Proposed, except ENC-002 Agreed, ENC-003 Agreed, ENC-019 Agreed, ENC-021 Agreed, ENC-022 Agreed and ENC-015 Later. Records: PRV-008.
 
 - ENC-001 MUST: Two kinds: friend encounter and passing encounter.
 - ENC-002 Agreed: A friend encounter is made by either BLE proximity at close range (signal-strength threshold ~arm's length, value TBD) plus both players tap Confirm in-app, or a QR code scan. Both apps open. The two methods are equal. QR scan is on-device; frames are not stored.
@@ -20,3 +20,10 @@ Status: Proposed, except ENC-002 Agreed, ENC-003 Agreed, ENC-019 Agreed and ENC-
 - ENC-018 MUST: Show a friendly explainer screen before the system prompt.
 - ENC-019 Agreed: If Bluetooth permission is declined, QR friend encounters still work and Nearby explains how to turn Bluetooth on.
 - ENC-020 MUST: While the app is open, BLE shows a Nearby player list.
+
+## Crowds (e.g. school)
+- ENC-021 Agreed: No Confirm All that broadcasts requests to everyone nearby. Sending an encounter request is always one person at a time.
+- ENC-022 Agreed: Bulk applies only to incoming requests. If several people have already sent encounter requests, the player can Accept all pending.
+- ENC-023 MUST: No push notification per nearby player. One quiet in-app Nearby list, collapsed into a count (example: 12 nearby). Passes arrive as a batched digest.
+- ENC-024 MUST: Nearby filters and sort: circle members first, players with a genus you need, friends seen before.
+- ENC-025 MUST: Busy places must not spam players, and must still allow selective confirming and Accept all pending.

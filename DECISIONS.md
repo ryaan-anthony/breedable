@@ -13,3 +13,4 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: Defer Apple Declared Age Range and Google Play Age Signals out of v1, possibly never. Why: Ryan.
 - 2026-12-23: BLE and QR are both first-class encounter methods; no NFC tap. Why: Ryan; iOS does not allow third-party peer-to-peer NFC.
 - 2026-12-23: No parent gate in v1. Why: Ryan; parental gate only if we add purchases or outside links, or list in a Kids category.
+- 2026-12-23: No Confirm All that broadcasts nearby requests; bulk is Accept all pending only. Why: Ryan; avoid spam and noise in crowds; mutual intent stays deliberate.
