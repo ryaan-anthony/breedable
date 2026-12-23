@@ -57,4 +57,4 @@ Order: see ROADMAP.md.
 - Circles: health decay for inactivity?
 - Circles: vote-out quorum, cost, rejoin rules, and abuse safeguards?
 - Circles: does releasing the last creature in a circle remove the player?
-- Does accepting a circle invite (CIR-010) or a new-player invite (ONB-004) automatically make the two players friends?
+- Does accepting a circle invite from the friends list (CIR-010) or a new-player invite (ONB-004) automatically make the two players friends?
