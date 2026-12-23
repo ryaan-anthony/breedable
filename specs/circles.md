@@ -17,12 +17,12 @@ Status: Proposed, except CIR-002–CIR-007, CIR-013, CIR-015 and CIR-023–CIR-0
 - CIR-008 MUST: Smaller circles naturally make it easier to control quality and level up via circle health (CIR-017).
 - CIR-009 MUST: Big circles give reach: more trade and breed partners, and a bigger showcase audience.
 - CIR-030 MUST: Players active in many circles are eligible for a multi-circle activity bonus. Thresholds TBD.
-- CIR-014 MUST: Circle perks, standing, and health never use averages of member collections, rarity, or experience. Perks depend on the size curve and activity only.
+- CIR-014 MUST: Circle perks, standing, and health never use averages of member collections, rarity, or experience.
 - CIR-016 MUST: No public circle ranking by member strength.
 
 ## Circle health
 - CIR-015 Agreed: Incentivize players to place their best creatures in circles and to keep regular activity.
-- CIR-017 MUST: Circle health is scored on the circle's creature pool, using counts never averages, so adding any member's creatures is neutral or positive and removing rares lowers health.
+- CIR-017 MUST: Circle health is scored on the circle's creature pool, using counts never averages. Adding a member's creatures cannot lower gene diversity or the rarity pool. Removing rares lowers those counts. Size vs the sweet spot is CIR-021.
 - CIR-018 MUST: Gene diversity = distinct alleles across circle creatures.
 - CIR-019 MUST: Rarity pool = count of Rare, Epic, and Legendary traits present.
 - CIR-020 MUST: Activity = breeds, trades, and hatches over the last 7 days.

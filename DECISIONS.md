@@ -16,9 +16,9 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-23: Circles have no hard size cap. Who: Ryan. Why: TBD (Ryan).
 - 2026-12-23: Players may join multiple circles; each creature is a citizen of one circle. Who: Ryan. Why: TBD (Ryan).
 - 2026-12-23: A player with no creature in a circle leaves that circle. Who: Ryan. Why: TBD (Ryan).
-- 2026-12-23: Circle group size curve: each added member adds value until a sweet spot, then benefits level off. Who: Ryan. Why: like social species. No explicit small-vs-large incentive. Smaller circles naturally make quality control and health leveling easier. Big circles still keep reach.
+- 2026-12-23: Circle group size curve: each added member adds value until a sweet spot, then benefits level off. Who: Ryan. Why: like social species.
 - 2026-12-23: Trade within trusted circles, not a global marketplace. Who: Ryan. Why: a global market turns into gambling and flipping.
 - 2026-12-23: Incentivize players to place their best creatures in circles and keep regular activity. Who: Ryan. Why: TBD (Ryan).
 - 2026-12-23: Incentivize inviting new people and selfless play; value a strong community. Who: Ryan. Why: TBD (Ryan).
 - 2026-12-23: Discourage vote-outs, but provide a vote-out mechanism. Who: Ryan. Why: bad actors exist at every age.
-- 2026-12-23: Every DECISIONS entry carries date, decision, who, and why. Who: Ryan. Why: later requirements can be sanity-checked against principles and mission.
+- 2026-12-23: Every DECISIONS entry carries date, decision, who, and why. Who: Ryan. Why: later requirements can be checked against DECISIONS rationale and SPEC pillars.
