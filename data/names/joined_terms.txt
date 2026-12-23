@@ -1,0 +1,33 @@
+# Four-letter terms that can appear where two words join. The server must reject any
+# joined name containing one (NAM-008). Too many safe words contain them to ban the words.
+anal
+anus
+arse
+clit
+cock
+coon
+crap
+cunt
+dago
+damn
+dick
+dyke
+fuck
+gook
+homo
+jizz
+kike
+nazi
+paki
+piss
+poop
+porn
+rape
+sexy
+shit
+slut
+spic
+tits
+turd
+twat
+wank

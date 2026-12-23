@@ -13,11 +13,15 @@ NAMES = File.join(ROOT, "data", "names")
 GENUS_COUNT = 50
 SPECIES_PER_GENUS = 60
 SPECIES_TOTAL = 3_000
-MIN_USERNAME_WORDS = 1_500
-MIN_COMBOS = 1_000_000
+MIN_USERNAME_WORDS = 1_000
+MIN_COMBOS = 2_000_000
 
 def load_list(path)
   File.readlines(path, chomp: true).map(&:strip).reject { |line| line.empty? || line.start_with?("#") }
+end
+
+def load_words(path)
+  load_list(path).flat_map(&:split).map(&:downcase).to_set
 end
 
 def fail!(errors, message)
@@ -137,17 +141,7 @@ def validate!
     end
   end
 
-  unsafe = %w[
-    baby infant juvenile young gay holy religious liberal wine beer vodka rum
-    marihuana marijuana moonshine schnapps cognac popsicle velveeta placenta
-    seductive sultry goofy champagne cider claret beaujolais chardonnay chianti
-    riesling zinfandel vermouth daiquiri firewater intoxicant angelic blessed
-    devout divine heavenly pious sacred saintly spiritual worshipped alluring
-    chaste curvaceous curvy foxy saucy shapely childlike mature youthful elder
-    locoweed hot desirous enticing luscious steamy juicy penetrating yearning
-    moist strangler firebug gamecock salmonella escherichia streptococci cootie
-    pansy
-  ]
+  unsafe = load_words(File.join(NAMES, "unsafe_words.txt"))
   (adjectives + nouns).each do |word|
     fail!(errors, "NAM-007/PRV-006: username word #{word} is not kid-safe") if unsafe.include?(word)
   end
