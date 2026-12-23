@@ -1,5 +1,5 @@
 # Circles
-Status: Proposed, except CIR-002–CIR-007 and CIR-013 Agreed. Names and chat: PRV-006, PRV-007.
+Status: Proposed, except CIR-002–CIR-007, CIR-013 and CIR-015 Agreed. Names and chat: PRV-006, PRV-007.
 
 - CIR-001 MUST: Circles are opt-in and never required. In-room friend-encounter breeding and trading always works without a circle.
 - CIR-002 Agreed: Join a circle only in person, via a friend encounter with a member (BLE+Confirm or QR).
@@ -16,5 +16,14 @@ Status: Proposed, except CIR-002–CIR-007 and CIR-013 Agreed. Names and chat: P
 - CIR-007 Agreed: Perks rise with size to an optimum, then flatten or decline gently. Big circles still keep reach.
 - CIR-008 MUST: Proposed perks along the curve: shorter breeding cooldowns, better encounter egg rates, exclusive tier-2 genera. Numbers TBD.
 - CIR-009 MUST: Big circles give reach: more trade and breed partners, and a bigger showcase audience.
-- CIR-014 MUST: Circle perks and standing never use averages of member collections, rarity, or experience. Perks depend on the size curve and activity only.
+- CIR-014 MUST: Circle perks, standing, and health never use averages of member collections, rarity, or experience. Perks depend on the size curve and activity only.
 - CIR-016 MUST: No public circle ranking by member strength.
+
+## Circle health
+- CIR-015 Agreed: Incentivize players to place their best creatures in circles and to keep regular activity.
+- CIR-017 MUST: Circle health is scored on the circle's creature pool, using counts never averages, so adding any member's creatures is neutral or positive and removing rares lowers health.
+- CIR-018 MUST: Gene diversity = distinct alleles across circle creatures.
+- CIR-019 MUST: Rarity pool = count of Rare, Epic, and Legendary traits present.
+- CIR-020 MUST: Activity = breeds, trades, and hatches over the last 7 days.
+- CIR-021 MUST: Size vs the group-size-curve sweet spot (CIR-013).
+- CIR-022 MUST: Diversity and rarity pool can improve breeding outcomes inside the circle (example: mutation or rare-trait odds). Tuning TBD.
