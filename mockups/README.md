@@ -17,3 +17,5 @@ On a desktop the app sits in a ~390×844 phone frame. On a narrow phone viewport
 Use **Reset first launch** in the desktop sidebar to replay onboarding. Hash links such as `#/collection` jump to a screen.
 
 These are design mockups for Ryan’s review. They are not the game client.
+
+Not wireframed here: ONB-004 invite-a-friend bonus egg, ONB-005 first-breeder credit (mentioned as TBD on the breed result).

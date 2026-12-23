@@ -156,11 +156,11 @@
     incubate: "BRD-007 eggs incubate before hatching (Proposed) · duration TBD",
     hatch: "BRD-007 hatch · COL-003 Agreed: hatched creatures never age or grow",
     collection: "COL-001 filters genus/species/rarity (Proposed) · favorites TBD (not in COL) · COL-003 no aging",
-    creature: "COL-002 model, traits+tiers, 2-gen lineage, origin who/when never where · COL-003 · PRV-006 rename earned/locked · favorite TBD",
+    creature: "COL-002 model, traits+tiers, 2-gen lineage, origin who/when never where · COL-003 · creature rename TBD · PRV-006 is player names · favorite TBD",
     species: "ONB-003 species list shows silhouettes (Proposed) · species counts TBD",
     nearby: "ENC-001 BLE nearby list · ENC-002 3-creature showcase · PRV-006 generated names only · PRV-003/PRV-008 no location or raw BLE",
     "encounter-confirm": "ENC-003 mutual confirm (Proposed) · parent approval for new players TBD (SPEC open question)",
-    "encounter-active": "ENC-003 time-limited encounter · duration TBD · BRD-006 encounter needed to breed with another player",
+    "encounter-active": "ENC-003 time-limited encounter · duration TBD · BRD-006 breeding needs encounter · trade encounter rule TBD",
     breed: "BRD-001 Locked same genus only · BRD-002 cooldown (duration TBD) · BRD-004 close relatives · BRD-003 fertility TBD · BRD-005 daily cap TBD · BRD-006 encounter",
     "breed-wait": "Both players approve (TEC-004 Proposed) · BRD-006 active encounter · offspring ownership TBD",
     "breed-result": "BRD-007 result egg · who receives offspring TBD · ONB-005 first hybrid credit TBD on this path",
@@ -372,6 +372,9 @@
       default: html = viewWelcome();
     }
     document.getElementById("app").innerHTML = html;
+    if ((location.search || "").indexOf("scroll=end") !== -1) {
+      document.getElementById("app").scrollTop = 9999;
+    }
     bindApp();
     markNav(r);
     saveState();
@@ -426,7 +429,7 @@
     return (
       '<div class="stack">' +
         "<h3>Pick a generated name</h3>" +
-        '<p class="lead">Names are generated. You cannot type a name. Collision suffix rules TBD in this mock.</p>' +
+        '<p class="lead">Names are generated. You cannot type a name. The real app gets options from the server (TEC-006); this mock fakes them locally. Collision suffix rules TBD.</p>' +
         '<div class="stack">' + opts + "</div>" +
         '<div class="row spread">' +
           '<button type="button" class="btn btn-ghost" id="reroll-btn"' + (state.rerollsLeft ? "" : " disabled") + ">Reroll</button>" +
@@ -542,7 +545,7 @@
           '<button type="button" class="btn btn-ghost" disabled>Rename · locked</button>' +
           '<button type="button" class="btn btn-ghost" data-fav="' + c.id + '">' + (c.favorite ? "Unfavorite" : "Favorite") + "</button>" +
         "</div>" +
-        '<p class="tiny">Rename is an earned reward, never a free setting (PRV-006). Creature rename rules TBD. Favorite is TBD.</p>' +
+        '<p class="tiny">Player rename is an earned reward (PRV-006). Creature rename is TBD and shown locked here. Favorite is TBD.</p>' +
       "</div>"
     );
   }
@@ -608,7 +611,7 @@
         "<h3>Encounter with " + who + "</h3>" +
         '<p class="lead">Time-limited. Countdown length TBD.</p>' +
         '<div class="timer" aria-label="Encounter countdown placeholder">14:59</div>' +
-        '<div class="banner">Breeding and trading with this player stay open until the timer ends. ENC-003 / BRD-006.</div>' +
+        '<div class="banner">Cross-player breeding needs this active encounter (BRD-006). Whether trading also needs an encounter, and whether it shares this timer, is TBD.</div>' +
         '<button type="button" class="btn btn-block" data-go="#/breed">Breed</button>' +
         '<button type="button" class="btn btn-block" data-go="#/trade">Trade</button>' +
         '<button type="button" class="btn btn-ghost btn-block" data-go="#/nearby">Back to Nearby</button>' +
@@ -641,7 +644,7 @@
     var can = ownC && partnerC && ownC.genus === partnerC.genus && !ownC.cooldown && !relativeBlock;
     return (
       '<div class="stack">' +
-        '<div class="banner">Active encounter with ' + (state.encounterPlayer || "BravePebble") + " required for cross-player breed. BRD-006.</div>" +
+        '<div class="banner">Active encounter with ' + (state.encounterPlayer || "BravePebble") + " required for cross-player breed. BRD-006. Mock deep links do not enforce the encounter.</div>" +
         "<h4>Your creature</h4>" + ownCards +
         "<h4>Partner creature · same genus only</h4>" + partnerCards +
         '<div class="banner warn">Shown blocks: cooldown on Mossling c3; full siblings c3+c4; Emberling partner disabled if you picked Mossback. Fertility drop BRD-003 TBD. Daily pair cap BRD-005 TBD. Lifetime limit question still open in SPEC.</div>' +
@@ -713,7 +716,7 @@
     var locked = phase === "lock" || phase === "confirm";
     return (
       '<div class="stack">' +
-        '<p class="lead">Creature-for-creature only. No items or currency in v1 mock. TRD-002.</p>' +
+        '<p class="lead">Creature-for-creature only. No items or currency in v1 mock. TRD-002. Whether a trade needs an active encounter is TBD.</p>' +
         '<div class="grid-2">' +
           '<div class="card' + (locked ? " selected" : "") + '"><div class="tiny">Your offer</div>' + silhouette(give.genus) + "<strong>" + speciesName(give.species) + "</strong></div>" +
           '<div class="card' + (locked ? " selected" : "") + '"><div class="tiny">Their offer</div>' + silhouette(get.genus) + "<strong>" + speciesName(get.species) + "</strong><div class=\"tiny\">" + (state.encounterPlayer || "BravePebble") + "</div></div>" +
