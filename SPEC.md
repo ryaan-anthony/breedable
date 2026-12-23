@@ -57,4 +57,4 @@ Order: see ROADMAP.md.
 - Friend list cap?
 - Releasing: confirm step before release?
 - Descendant count: all descendants, or direct children only?
-- Novelty bonus size for mutation odds (BRD-011)?
+- Novelty bonus size (BRD-011), tied to rarity and mutation odds? Proposed, confirm: shimmer only when the bonus truly applied, never a fake near-miss (BRD-013).
