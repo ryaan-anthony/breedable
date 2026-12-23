@@ -1,5 +1,5 @@
 # Circles
-Status: Proposed, except CIR-002–CIR-007, CIR-013, CIR-015 and CIR-023–CIR-026 Agreed. Names and chat: PRV-006, PRV-007.
+Status: Proposed, except CIR-002–CIR-007, CIR-013, CIR-015, CIR-023–CIR-026 and CIR-031 Agreed. Names and chat: PRV-006, PRV-007.
 
 - CIR-001 MUST: Circles are opt-in and never required. In-room friend-encounter breeding and trading always works without a circle.
 - CIR-002 Agreed: Join a circle only in person, via a friend encounter with a member (BLE+Confirm or QR).
@@ -25,6 +25,7 @@ Status: Proposed, except CIR-002–CIR-007, CIR-013, CIR-015 and CIR-023–CIR-0
 - CIR-017 MUST: Circle health is scored on the circle's creature pool, using counts never averages. Adding a member's creatures cannot lower gene diversity or the rarity pool. Removing rares lowers those counts. Size vs the sweet spot is CIR-021.
 - CIR-018 MUST: Gene diversity = distinct alleles across circle creatures.
 - CIR-019 MUST: Rarity pool = count of Rare, Epic, and Legendary traits present.
+- CIR-031 Agreed: A creature's descendant count feeds the rarity pool (CIR-019) and does not count toward gene diversity (CIR-018).
 - CIR-020 MUST: Activity = breeds, trades, and hatches over the last 7 days.
 - CIR-021 MUST: Size vs the group-size-curve sweet spot (CIR-013).
 - CIR-022 MUST: Diversity and rarity pool can improve breeding outcomes inside the circle (example: mutation or rare-trait odds). Tuning TBD.

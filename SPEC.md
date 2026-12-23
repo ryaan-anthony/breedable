@@ -56,3 +56,4 @@ Order: see ROADMAP.md.
 - Circles: is health visible to members?
 - Circles: health decay for inactivity?
 - Circles: vote-out quorum, cost, rejoin rules, and abuse safeguards?
+- Circles: does releasing the last creature in a circle remove the player?
