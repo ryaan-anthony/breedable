@@ -12,6 +12,7 @@ A social mobile game (iOS, Android) where players collect, breed and trade creat
 - Hybrid: not in the product yet. Cross-species offspring follow GEN-011.
 - Encounter: BLE proximity that adds a player to a time-limited encounters list.
 - Friend: a mutual accepted connection. QR can create friendship directly in person.
+- Circle: an opt-in group. Details: specs/circles.md.
 
 ## Pillars
 TBD
@@ -33,6 +34,7 @@ Order: see ROADMAP.md.
 - specs/breeding.md: pairing rules and offspring
 - specs/encounters.md: encounters list, friend requests, QR friendship, friends list
 - specs/trading.md: trades, gifts, and economy
+- specs/circles.md: opt-in circles, remote circle trade and breed, gifts
 - specs/releasing.md: releasing a creature into the wild
 - specs/onboarding.md: first-run journey to the social loop
 - specs/hybrids.md: cross-species model and skin generation
@@ -40,21 +42,16 @@ Order: see ROADMAP.md.
 ## Open questions
 - How do new players get their first creatures? First-friend eggs (ONB-004) give a generation-0 egg from a starter genome pool. Still open: starter choice (ONB-001, ONB-002), and whether players can find creatures solo (wild spawns or daily eggs) or only via other players.
 - Lawyer review of specs/privacy.md before launch.
-- Trading: creature-for-creature only?
-- Gifting: lifetime cap, and in-room only or also remote?
+- Trading: creature-for-creature only? Gifting: lifetime cap, in-room only or also remote, and circle gift cap per recipient?
 - Pending bonuses badge list (ONB-008): which bonuses exist and how often each repeats? A per-friend bonus is one candidate, not an automatic payout. Suggestions only, not decided: first circle joined, first trade, first gift.
-- Per-pair breeding-request cooldown base duration (BRD-005)? Suggestion only, not decided: 30 min.
-- Per-pair breeding-request cooldown decay gap and rate (BRD-005)? Suggestion only, not decided: after 24h with no requests between the pair, drop one doubling step per day until back at base.
+- Per-pair breeding-request cooldown base duration, decay gap, and decay rate (BRD-005)? Suggestions only, not decided: 30 min base; after 24h with no requests between the pair, drop one doubling step per day until back at base.
 - First-friend payout: how does the optional gift creature fit now?
-- Reward design for passing encounters.
-- Daily passing-encounter cap?
-- Nearby list cap at school scale?
-- Crowds: notification limits per hour?
-- Crowds: room mode and room size cap?
-- Encounters list window length?
-- Friend list cap?
-- Releasing: confirm step before release?
-- Descendant count: all descendants, or direct children only?
+- Reward design for passing encounters. Daily passing-encounter cap? Nearby list cap at school scale?
+- Crowds: notification limits per hour? Room mode and room size cap?
+- Encounters list window length? Friend list cap?
+- Releasing: confirm step before release? Descendant count: all descendants, or direct children only?
 - Novelty bonus size (BRD-011), tied to rarity and mutation odds? Proposed, confirm: shimmer only when the bonus truly applied, never a fake near-miss (BRD-013).
-- Genetics: render approach and gene-slot-to-art mapping (GEN-013)?
-- Genetics: rarity odds, mutation rate, and confirm GEN-011 cross-species offspring rule?
+- Genetics: render approach and gene-slot-to-art mapping (GEN-013)? Rarity odds, mutation rate, and confirm GEN-011?
+- Circles: group-size sweet spot, multi-circle activity bonus thresholds, and how spreading creatures across circles should work?
+- Circles: last-creature leave grace period or confirm, including whether releasing the last creature removes the player? Does an invite still require an in-person join (CIR-002)?
+- Circles: health formulas, weights, visibility, and inactivity decay? Vote-out quorum, cost, rejoin, and abuse safeguards?

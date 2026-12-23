@@ -30,10 +30,11 @@ Rules for every agent on Breedable. Brevity is a requirement: say each thing onc
 - Each fact lives in exactly one file. Elsewhere, reference its ID (e.g. GEN-004).
 - SPEC.md is an index, max 60 lines. Each specs/*.md max 40 lines. Over the cap means split.
 - Specs say what. Why goes in DECISIONS.md. Delete stale text; don't deprecate it.
+- Decision log format: date, decision, who, why. Every entry needs a short why.
 - Never edit a Locked requirement. Propose the change as a DECISIONS.md entry.
 
 ## Review (every PR)
 - A separate agent with fresh context reviews the diff against AGENTS.md, SPEC.md, touched specs and DECISIONS.md.
-- Checks: scope (Agreed IDs only, nothing extra), drift (no contradiction with specs or decisions), security (server authority, authz on every endpoint, input validation, no secrets or raw location/BLE data in code or logs, dependency vulns), tests.
+- Checks: scope (Agreed IDs only, nothing extra), drift (no contradiction with specs or decisions; check new requirements against DECISIONS rationale and SPEC pillars), security (server authority, authz on every endpoint, input validation, no secrets or raw location/BLE data in code or logs, dependency vulns), tests.
 - Findings are blocking or non-blocking. The author answers each with a fix or a reason. Re-review until no blockers.
 - Ryan reviews the first few PRs himself before merge. Until he says otherwise, PRs wait for his approval even after independent review passes. Ryan renders the creature characters. Agents design the UI and everything else, including effects. UI design decisions need Ryan's review and approval via screenshots.
