@@ -40,7 +40,6 @@ Order: see ROADMAP.md.
 ## Open questions
 - How do new players get their first creatures? First-friend eggs (ONB-004) give a generation-0 egg from a starter genome pool. Still open: starter choice (ONB-001, ONB-002), and whether players can find creatures solo (wild spawns or daily eggs) or only via other players.
 - Lawyer review of specs/privacy.md before launch.
-- Breeding: lifetime limit yes/no?
 - Trading: creature-for-creature only in v1?
 - Gifting: lifetime cap, and in-room only or also remote?
 - Does accepting a circle invite from the friends list (ENC-032) automatically make the two players friends?
