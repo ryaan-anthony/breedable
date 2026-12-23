@@ -19,3 +19,4 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: Both players get a breed egg. Relatives within two generations are blocked. Why: Ryan.
 - 2026-12-23: Friends list rows show username, remove friend, and Gift. Together now unlocks all creatures, breed, and trade. Gifting is friends or circle members only. Why: Ryan.
 - 2026-12-23: Whether accepting a circle invite or a new-player invite auto-adds friends is open. Why: Ryan.
+- 2026-12-23: Invite-to-circle lives only on the friends list, per friend row. Vote-out lives only on a circle member list, per member, behind a confirm, visually low-key. Why: Ryan.

@@ -462,6 +462,18 @@ h4 { margin-bottom: 6px; }
   margin-top: 8px;
 }
 
+.vote-link {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .friend-actions .btn { min-height: 36px; font-size: 13px; }
 
 .more-sheet {

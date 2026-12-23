@@ -146,7 +146,7 @@
     ["#/friend/f-remote", "7e. Remote friend"],
     ["#/friend/f-room", "7f. Together now"],
     ["#/gift/f-remote", "7g. Gift"],
-    ["#/circle-invite/park", "7h. Circle invite"],
+    ["#/circle-invite/f-remote", "7h. Invite friend to circle"],
     ["#/circle-invite-accept", "7i. Circle invite accept"],
     ["#/invite-new", "7j. New-player invite"],
     ["#/invite-new-accept", "7k. New-player accept"],
@@ -156,7 +156,6 @@
     ["#/circle-pool/park", "8d. Circle pool"],
     ["#/circle-move/park", "8e. Move creature"],
     ["#/circle-leave/ember", "8g. Leave circle"],
-    ["#/circle-vote/park", "8h. Vote-out"],
     ["#/breed", "9. Breed pick"],
     ["#/breed-wait", "9b. Breed waiting"],
     ["#/breed-result", "9c. Result eggs"],
@@ -177,7 +176,7 @@
     collection: "COL-001 filters genus/species/rarity (Proposed) · favorites TBD (not in COL) · COL-003 no aging · species name only",
     creature: "COL-002 model, traits+tiers, 2-gen lineage, origin who/when never where · COL-003 · shown by species name only · favorite TBD",
     species: "ONB-003 species list shows silhouettes (Proposed) · species counts TBD",
-    friends: "Friends first · ENC-006 username + remove · Gift ENC-007 · together now unlocks creatures",
+    friends: "Friends first · ENC-006 username + remove · Gift ENC-007 · invite-to-circle on friend rows only",
     qr: "ENC-004 show my code / scan theirs · instantly friends · PRV-003 no personal info · QR payload TBD",
     encounters: "ENC-001 BLE same-room detections · ENC-002 ~24h Proposed · ENC-003 friend request or one-tap block · no Gift",
     requests: "ENC-005 accept one or accept all pending · no broadcast confirm-all",
@@ -188,10 +187,10 @@
     "invite-new-accept": "ONB-004 bonus egg · accept or decline · TBD: auto-friend?",
     circles: "CIR-001 opt-in · CIR-003 many circles · CIR-004 each creature in one circle",
     circle: "CIR-006 health counts never averages · CIR-002 remote breed/trade · CIR-005 keep one creature to stay",
-    "circle-members": "CIR-007 username + one showcase creature · no ranking",
+    "circle-members": "CIR-007 username + one showcase creature · no ranking · CIR-008 vote-out only here, low-key, confirm first",
     "circle-pool": "CIR-002 members breed and trade remotely · species name only",
     "circle-move": "CIR-004 each creature lives in one circle and can move · CIR-005 keep at least one to stay",
-    "circle-invite": "CIR-001 join only in person · QR/meet method TBD",
+    "circle-invite": "CIR-001 invite from friends list only · join in person · TBD: auto-friend?",
     "circle-leave": "CIR-005 leave warns if this removes your last creature in the circle",
     "circle-vote": "CIR-008 Proposed: vote-out discouraged · majority of active members · active definition TBD",
     breed: "BRD-001 Locked same genus only · BRD-002 cooldown (duration TBD) · BRD-004 relatives within two generations · BRD-006 same-room friend or shared circle · BRD-008 both get an egg",
@@ -289,7 +288,9 @@
       giftCreature: "c2",
       giftDone: false,
       inviteFriend: "f-remote",
+      inviteCircle: "park",
       circleInviteSent: false,
+      voteConfirm: null,
       circleInviteDecision: null,
       newInviteDecision: null,
       inviteJoined: false,
@@ -460,7 +461,7 @@
       case "circle-move": html = viewCircleMove(r.id); break;
       case "circle-invite": html = viewCircleInvite(r.id); break;
       case "circle-leave": html = viewCircleLeave(r.id); break;
-      case "circle-vote": html = viewCircleVote(r.id); break;
+      case "circle-vote": html = viewCircleMembers(r.id || "park"); break;
       case "nearby": html = viewEncounters(); break;
       case "breed": html = viewBreed(); break;
       case "breed-wait": html = viewBreedWait(); break;
@@ -679,6 +680,7 @@
           '<div class="friend-actions">' +
             (together ? '<button type="button" class="btn" data-go="#/friend/' + f.id + '">View creatures</button>' : "") +
             '<button type="button" class="btn btn-ghost" data-go="#/gift/' + f.id + '">Gift</button>' +
+            '<button type="button" class="btn btn-ghost" data-go="#/circle-invite/' + f.id + '">Invite to circle</button>' +
             '<button type="button" class="btn btn-ghost" data-remove-friend="' + f.id + '">Remove friend</button>' +
           "</div>" +
         "</div>"
@@ -894,7 +896,6 @@
         '<div class="banner">Circles are opt-in. Join only in person. Members breed and trade remotely. CIR-001 / CIR-002.</div>' +
         cards +
         '<p class="tiny">Circle names here are mock placeholders. Naming rules TBD; players never type a free-text name (PRV-006).</p>' +
-        '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-invite/park">Invite someone in person</button>' +
       "</div>"
     );
   }
@@ -920,8 +921,6 @@
         '<button type="button" class="btn btn-block" data-go="#/circle-members/' + c.id + '">Members</button>' +
         '<button type="button" class="btn btn-block" data-go="#/circle-pool/' + c.id + '">Creature pool · breed / trade</button>' +
         '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-move/' + c.id + '">Move creature in / out</button>' +
-        '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-invite/' + c.id + '">Invite in person</button>' +
-        '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-vote/' + c.id + '">Vote-out</button>' +
         '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-leave/' + c.id + '">Leave circle</button>' +
       "</div>"
     );
@@ -930,12 +929,23 @@
   function viewCircleMembers(id) {
     var c = findCircle(id || "park");
     var rows = c.members.map(function (m) {
+      var confirming = state.voteConfirm === m.username;
+      var vote = "";
+      if (m.username !== "You") {
+        vote = confirming
+          ? '<div class="banner warn" style="margin-top:8px">Confirm vote-out for ' + m.username + "? Discouraged. Proposed majority of active members. CIR-008.</div>" +
+            '<button type="button" class="vote-link" data-vote-confirm="' + m.username + '">Confirm vote-out</button> · ' +
+            '<button type="button" class="vote-link" data-vote-cancel="1">Cancel</button>'
+          : '<button type="button" class="vote-link" data-vote="' + m.username + '">Vote-out</button>';
+      }
       return (
         '<div class="card">' +
           '<div class="row">' +
             '<div style="width:56px">' + silhouette(m.genus, "compact") + "</div>" +
             "<div><strong>" + m.username + "</strong>" +
-            '<div class="tiny">Showcase · ' + speciesName(m.species) + "</div></div>" +
+            '<div class="tiny">Showcase · ' + speciesName(m.species) + "</div>" +
+            vote +
+            "</div>" +
           "</div>" +
         "</div>"
       );
@@ -943,7 +953,8 @@
     return (
       '<div class="stack">' +
         "<h3>" + c.name + " members</h3>" +
-        '<p class="lead">Username and one showcase creature. No ranking.</p>' +
+        '<p class="lead">Username and one showcase creature. No ranking. Vote-out is discouraged and lives only here.</p>' +
+        (state.voteStarted ? '<div class="banner">Mock vote started against ' + state.voteTarget + ". This mock does not remove anyone.</div>" : "") +
         rows +
       "</div>"
     );
@@ -1003,28 +1014,28 @@
   }
 
   function viewCircleInvite(id) {
-    var c = findCircle(id || "park");
-    var friends = state.friends.map(function (f) {
-      return (
-        '<button type="button" class="card choice' + (state.inviteFriend === f.id ? " selected" : "") + '" data-invite-friend="' + f.id + '">' +
-          "<strong>" + f.username + "</strong>" +
-          '<div class="tiny">' + (f.sameRoom ? "Together now" : "Remote") + " · invite in person</div>" +
-        "</button>"
-      );
+    var friend = findFriend(id || state.inviteFriend || "f-remote");
+    if (!friend) {
+      return '<div class="stack"><p class="lead">Invite-to-circle starts from a friend row.</p><button type="button" class="btn btn-block" data-go="#/friends">Friends</button></div>';
+    }
+    state.inviteFriend = friend.id;
+    var circles = CIRCLE_DEFS.filter(function (c) { return state.circleJoined[c.id]; }).map(function (c) {
+      return '<button type="button" class="chip" data-invite-circle="' + c.id + '" aria-pressed="' + (state.inviteCircle === c.id) + '">' + c.name + "</button>";
     }).join("");
-    var picked = findFriend(state.inviteFriend);
+    var circle = findCircle(state.inviteCircle || "park");
     return (
       '<div class="stack">' +
-        "<h3>Invite a friend to " + c.name + "</h3>" +
-        '<p class="lead">Invite a friend into a circle in person. Remote invites are not allowed. CIR-001.</p>' +
-        friends +
-        '<div class="qr-box">In-person invite<br>for ' + (picked ? picked.username : "a friend") + "<br>method TBD</div>" +
+        "<h3>Invite " + friend.username + " to a circle</h3>" +
+        '<p class="lead">Invite-to-circle starts from the friends list. Join only in person. CIR-001.</p>' +
+        "<h4>Circle</h4>" +
+        '<div class="chip-row">' + circles + "</div>" +
+        '<div class="qr-box">In-person invite<br>for ' + friend.username + "<br>method TBD</div>" +
         '<div class="banner warn">TBD: auto-friend?</div>' +
         (state.circleInviteSent
-          ? '<div class="banner">Invite shown to ' + (picked ? picked.username : "friend") + ". They accept or decline on their device.</div>"
+          ? '<div class="banner">Invite shown to ' + friend.username + " for " + circle.name + ". They accept or decline on their device.</div>"
           : '<button type="button" class="btn btn-block" id="invite-mock">Show invite in person</button>') +
         '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-invite-accept">Open accept / decline mock</button>' +
-        '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle/' + c.id + '">Back to circle</button>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/friends">Back to friends</button>' +
       "</div>"
     );
   }
@@ -1045,29 +1056,6 @@
           : '<div class="banner">Your other creatures can stay in this circle only if you remain a member. TBD whether leftover creatures must move first.</div>') +
         '<button type="button" class="btn btn-block" data-leave="' + c.id + '">Leave circle</button>' +
         '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle/' + c.id + '">Stay</button>' +
-      "</div>"
-    );
-  }
-
-  function viewCircleVote(id) {
-    var c = findCircle(id || "park");
-    var rows = c.members.filter(function (m) { return m.username !== "You"; }).map(function (m) {
-      return (
-        '<button type="button" class="card choice' + (state.voteTarget === m.username ? " selected" : "") + '" data-vote="' + m.username + '">' +
-          "<strong>" + m.username + "</strong>" +
-          '<div class="tiny">Showcase · ' + speciesName(m.species) + "</div>" +
-        "</button>"
-      );
-    }).join("");
-    return (
-      '<div class="stack">' +
-        "<h3>Vote-out</h3>" +
-        '<div class="banner warn">Discouraged. Proposed: a majority of active members. What counts as active is TBD. CIR-008.</div>' +
-        rows +
-        (state.voteStarted
-          ? '<div class="banner">Mock vote started against ' + state.voteTarget + ". Needs a majority of active members (Proposed).</div>"
-          : '<button type="button" class="btn btn-block" id="vote-confirm"' + (state.voteTarget ? "" : " disabled") + ">Start vote</button>") +
-        '<p class="tiny">This mock does not remove anyone. Vote rules stay Proposed.</p>' +
       "</div>"
     );
   }
@@ -1221,7 +1209,7 @@
   function bindApp() {
     var root = document.getElementById("app");
     root.onclick = function (ev) {
-      var t = ev.target.closest("[data-go],[data-pick-genus],[data-pick-name],[data-filter],[data-fav],[data-breed-own],[data-breed-partner],[data-request],[data-block],[data-accept],[data-remove-friend],[data-breed-friend],[data-trade-friend],[data-breed-circle],[data-trade-circle],[data-move-pick],[data-move-to],[data-leave],[data-vote],[data-qr-mode],[data-gift-pick],[data-invite-friend],[data-new-invite],[data-circle-invite],#reroll-btn,#finish-hatch,#qr-scan,#accept-all,#move-confirm,#invite-mock,#vote-confirm,#gift-confirm");
+      var t = ev.target.closest("[data-go],[data-pick-genus],[data-pick-name],[data-filter],[data-fav],[data-breed-own],[data-breed-partner],[data-request],[data-block],[data-accept],[data-remove-friend],[data-breed-friend],[data-trade-friend],[data-breed-circle],[data-trade-circle],[data-move-pick],[data-move-to],[data-leave],[data-vote],[data-vote-confirm],[data-vote-cancel],[data-qr-mode],[data-gift-pick],[data-invite-circle],[data-new-invite],[data-circle-invite],#reroll-btn,#finish-hatch,#qr-scan,#accept-all,#move-confirm,#invite-mock,#gift-confirm");
       if (!t || t.disabled) return;
       if (t.id === "reroll-btn") {
         if (state.rerollsLeft > 0) {
@@ -1280,6 +1268,10 @@
         var dest = t.getAttribute("data-go");
         if (dest === "#/starter-1") state.launched = true;
         if (dest.indexOf("#/gift/") === 0) state.giftDone = false;
+        if (dest.indexOf("#/circle-invite/") === 0) {
+          state.circleInviteSent = false;
+          state.inviteFriend = dest.split("/")[2] || state.inviteFriend;
+        }
         go(dest);
         return;
       }
@@ -1293,8 +1285,8 @@
         render();
         return;
       }
-      if (t.hasAttribute("data-invite-friend")) {
-        state.inviteFriend = t.getAttribute("data-invite-friend");
+      if (t.hasAttribute("data-invite-circle")) {
+        state.inviteCircle = t.getAttribute("data-invite-circle");
         state.circleInviteSent = false;
         render();
         return;
@@ -1437,7 +1429,19 @@
         return;
       }
       if (t.hasAttribute("data-vote")) {
-        state.voteTarget = t.getAttribute("data-vote");
+        state.voteConfirm = t.getAttribute("data-vote");
+        render();
+        return;
+      }
+      if (t.hasAttribute("data-vote-cancel")) {
+        state.voteConfirm = null;
+        render();
+        return;
+      }
+      if (t.hasAttribute("data-vote-confirm")) {
+        state.voteTarget = t.getAttribute("data-vote-confirm");
+        state.voteStarted = true;
+        state.voteConfirm = null;
         render();
       }
     };
