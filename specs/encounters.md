@@ -1,5 +1,5 @@
 # Encounters
-Status: Proposed, except ENC-002 Agreed, ENC-003 Agreed, ENC-019 Agreed, ENC-021 Agreed, ENC-022 Agreed and ENC-015 Later. Records: PRV-008.
+Status: Proposed, except ENC-002 Agreed, ENC-003 Agreed, ENC-019 Agreed, ENC-021 Agreed, ENC-022 Agreed, ENC-026 Agreed and ENC-015 Later. Records: PRV-008.
 
 - ENC-001 MUST: Two kinds: friend encounter and passing encounter.
 - ENC-002 Agreed: A friend encounter is made by either BLE proximity at close range (signal-strength threshold ~arm's length, value TBD) plus both players tap Confirm in-app, or a QR code scan. Both apps open. The two methods are equal. QR scan is on-device; frames are not stored.
@@ -7,7 +7,7 @@ Status: Proposed, except ENC-002 Agreed, ENC-003 Agreed, ENC-019 Agreed, ENC-021
 - ENC-004 MUST: Only friend encounters unlock breeding and trading. A friend encounter is time-limited. Duration TBD.
 - ENC-005 MUST: Each player shows a 3-creature showcase.
 - ENC-006 MUST: Passing encounter: strangers pass with no acceptance. One-way reward only: a glimpse of their showcase creature in a Passed by log, plus a small item that nudges future egg odds.
-- ENC-007 MUST: Never breed, trade or message with strangers. A passing encounter never upgrades to friend without a friend encounter (ENC-002).
+- ENC-007 MUST: Never breed, trade or message with strangers. Friendship after a pass uses Encounter history (ENC-026).
 - ENC-008 MUST: Passes are revealed later in batches with coarse time. Never distance, direction or location.
 - ENC-009 MUST: BLE broadcasts and QR payloads use short-lived rotating server-signed tokens, never the player ID. The server resolves tokens.
 - ENC-011 MUST: The same stranger counts once per day. Daily pass cap TBD.
@@ -26,3 +26,9 @@ Status: Proposed, except ENC-002 Agreed, ENC-003 Agreed, ENC-019 Agreed, ENC-021
 - ENC-022 Agreed: Bulk applies only to incoming requests. If several people have already sent encounter requests, the player can Accept all pending.
 - ENC-023 MUST: No push notification per nearby player. One quiet in-app Nearby list, collapsed into a count (example: 12 nearby). Passes arrive as a batched digest.
 - ENC-024 MUST: Nearby filters and sort: circle members first, players with a genus you need, friends seen before.
+
+## Encounter history
+- ENC-026 Agreed: Encounter history lists everyone detected near the player over a recent period. During that window either player can send a friend request remotely and the other can accept. Accepted means friends.
+- ENC-027 MUST: The friend-request window is about 24h after the pass. Duration TBD.
+- ENC-028 MUST: History shows only generated name, showcase creature, and coarse time. No location or distance.
+- ENC-029 MUST: Declines are silent to the sender. One-tap block. Requests count toward daily caps. One pending request per pair.

@@ -50,3 +50,6 @@ Order: see ROADMAP.md.
 - QR friend encounter: who shows the code and who scans?
 - Crowds: notification limits per hour?
 - Crowds: room mode and room size cap?
+- Friends: what does friendship unlock remotely (breed, trade, circle invite) vs circles?
+- Friends: does accepting a history friend request count as the in-person join for circles?
+- Encounter history friend-request window?
