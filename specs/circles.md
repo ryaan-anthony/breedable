@@ -12,7 +12,7 @@ Status: Proposed, except CIR-002–CIR-007, CIR-013, CIR-015 and CIR-023–CIR-0
 - CIR-012 MUST: Gifts follow TRD-004.
 
 ## Group size curve
-- CIR-013 Agreed: Like social species, a circle benefits from each added member up to a point, then benefits plateau or taper. Every new member, new or experienced, adds value until the circle passes its sweet spot. Size TBD.
+- CIR-013 Agreed: A circle benefits from each added member up to a point, then benefits level off. Every new member, new or experienced, adds value until the circle passes its sweet spot. Size TBD.
 - CIR-007 Agreed: Benefits rise with each added member up to the sweet spot, then level off. Big circles still keep reach.
 - CIR-008 MUST: Smaller circles naturally make it easier to control quality and level up via circle health (CIR-017).
 - CIR-009 MUST: Big circles give reach: more trade and breed partners, and a bigger showcase audience.
