@@ -23,3 +23,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-23: Discourage vote-outs, but provide a vote-out mechanism. Who: Ryan. Why: bad actors exist at every age.
 - 2026-12-23: Every DECISIONS entry carries date, decision, who, and why. Who: Ryan. Why: later requirements can be checked against DECISIONS rationale and SPEC pillars.
 - 2026-12-23: A creature's descendant count feeds the circle rarity pool and does not count toward gene diversity. Who: Ryan. Why: prolific founders add value, but descendants aren't new genetic variety.
+- 2026-12-23: Gifting is allowed only to friends or fellow circle members, never to anyone else. No gifts to strangers or encounter-list entries. Who: Ryan. Why: gifts follow real relationships, limits pressure and spam toward kids, and supports the community and circle incentives.

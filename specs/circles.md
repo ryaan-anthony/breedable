@@ -9,7 +9,7 @@ Status: Proposed, except CIR-002–CIR-007, CIR-013, CIR-015, CIR-023–CIR-026 
 - CIR-006 Agreed: A player cannot remain in a circle with no creature in it. Moving, trading, or gifting away the last creature in a circle removes the player from it.
 - CIR-010 MUST: Circle UI shows a member list, which circles a member is in, and invite of a member into another circle you are in.
 - CIR-011 MUST: Member list shows generated names and showcase creatures. No member stats. No chat. No PII.
-- CIR-012 MUST: Gifts follow TRD-004.
+- CIR-012 MUST: Gifts follow TRD-004 and TRD-005.
 
 ## Group size curve
 - CIR-013 Agreed: A circle benefits from each added member up to a point, then benefits level off. Every new member, new or experienced, adds value until the circle passes its sweet spot. Size TBD.
