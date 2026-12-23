@@ -3,7 +3,7 @@
     ['fur', 'Thrumble', 'Volumetric fur', 'A shaggy mountain beast that is mostly hair. Every strand is traced.', .3],
     ['origami', 'Foldwyn', 'Origami', 'Half fox, half crane, folded from one patterned sheet.', 0],
     ['comic', 'Skarn', 'Comic cel shading', 'An armored grump with lava in its cracks and a fire on its tail.', .62],
-    ['glass', 'Vellume', 'Living glass', 'A deep-water drifter. You can see its heart beating.', .35],
+    ['glass', 'Vellume', 'Living glass', 'A deep-water drifter with a soft pink glow inside.', .35],
     ['voxel', 'Islekin', 'Voxel blocks', 'A hermit crab that moved into an island, house included.', 0],
     ['stars', 'Nebuloom', 'Points of light', 'A whale with no skin, only about seven thousand stars.', 0],
     ['paper', 'Terrapine', 'Cut paper', 'A slow walker with a forest and a mountain on its back.'],
