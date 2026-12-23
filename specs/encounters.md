@@ -1,20 +1,21 @@
 # Encounters and friends
-Status: Proposed, except ENC-001–ENC-005, ENC-019, ENC-021, ENC-022, ENC-030–ENC-033 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
+Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030–ENC-034 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
 
-- ENC-001 Agreed: BLE proximity in the same room adds people to a time-limited encounters list. Entries drop off after the window. Window TBD.
+- ENC-001 Agreed: BLE proximity in the same room adds people to a time-limited encounters list. Entries drop off after 24 hours.
 - ENC-002 Agreed: The encounters list shows only generated name, showcase creature, and coarse time. No location or distance.
 - ENC-003 Agreed: The only way forward from an encounter is a friend request from that list. The other player accepts, and they become friends. BLE plus mutual Confirm means request and accept from the encounters list.
+- ENC-034 Agreed: One tap blocks a player from the encounters list, a request, or the friends list. It is silent and mutual: neither sees the other again, in circles too.
 - ENC-004 Agreed: A QR scan skips the encounters list and makes the two players friends directly. Mutual and in person. Scan is on-device; frames are not stored.
 - ENC-033 Agreed: No invite codes or links. First-friend payout uses the in-person QR flow (ENC-004, ONB-004).
 - ENC-005 Agreed: No physical phone-to-phone NFC tap.
-- ENC-006 MUST: Each player shows a 3-creature showcase.
-- ENC-007 MUST: Passing can still grant the one-way pass reward. Friendship uses ENC-003 or ENC-004 only.
+- ENC-006 Agreed: Each player shows a 3-creature showcase. The heirloom starter is first by default.
+- ENC-007 Agreed: Passing someone marks the genes on their showcase as spotted in your gene book (COL-011). That is the whole reward. Friendship uses ENC-003 or ENC-004 only.
 - ENC-008 MUST: BLE broadcasts and QR payloads use short-lived rotating server-signed tokens, never the player ID. The server resolves tokens.
 - ENC-009 MUST: Nearby list is capped at school scale. Cap TBD.
 - ENC-014 MUST: Encounters run only while the app is in the foreground.
 - ENC-015 Deferred: Background passive passes are an experiment. Not in the product yet.
 - ENC-016 MUST: iOS asks once for Bluetooth with a kid-friendly purpose string. Android 12+ asks for Nearby devices, never location.
-- ENC-011 MUST: The same stranger counts once per day. Daily pass cap TBD. Expiring signed tokens prevent replay farming.
+- ENC-011 MUST: Expiring signed tokens prevent replay farming. Spotting a gene twice gives nothing, so no daily cap is needed.
 - ENC-019 Agreed: If Bluetooth permission is declined, QR friendship still works and Nearby explains how to turn Bluetooth on.
 
 ## Friends
