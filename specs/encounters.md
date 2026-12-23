@@ -1,5 +1,5 @@
 # Encounters and friends
-Status: Proposed, except ENC-001–ENC-005, ENC-019, ENC-021, ENC-022, ENC-030 and ENC-031 Agreed; ENC-015 Later. Records: PRV-008. Design friends first. Circles are a later layer on friends.
+Status: Proposed, except ENC-001–ENC-005, ENC-019, ENC-021, ENC-022, ENC-030–ENC-032 Agreed; ENC-015 Later. Records: PRV-008. Design friends first. Circles are a later layer on friends.
 
 - ENC-001 Agreed: BLE proximity in the same room adds people to a time-limited encounters list. Entries drop off after the window. Window TBD.
 - ENC-002 Agreed: The encounters list shows only generated name, showcase creature, and coarse time. No location or distance.
@@ -19,6 +19,7 @@ Status: Proposed, except ENC-001–ENC-005, ENC-019, ENC-021, ENC-022, ENC-030 a
 ## Friends
 - ENC-030 Agreed: A player can unfriend anytime, silently.
 - ENC-031 Agreed: The friends list does not show creatures remotely. Friends in the same room can see each other's creatures as if in a circle, including creatures not placed in any circle. Breeding: BRD-006. Trading: TRD-003.
+- ENC-032 Agreed: Invite to a circle exists only on the friends list, per friend. The friends list has no vote-out.
 
 ## Crowds (e.g. school)
 - ENC-021 Agreed: No Confirm All that broadcasts requests to everyone nearby. Sending a friend request is one person at a time.
