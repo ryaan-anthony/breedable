@@ -8,8 +8,8 @@ A social mobile game (iOS, Android) where players collect, breed and trade creat
 - Genus: a group of species that can interbreed. No breeding across genera.
 - Species: a distinct creature in a genus, with its own anatomy and model.
 - Trait: an inheritable characteristic with a rarity tier.
-- Genome: a creature's full set of traits.
-- Hybrid: offspring of two different species in the same genus.
+- Genome: a creature's full set of alleles. Expressed alleles are its traits.
+- Hybrid: not in the product yet. Cross-species offspring follow GEN-011.
 - Encounter: BLE proximity that adds a player to a time-limited encounters list.
 - Friend: a mutual accepted connection. QR can create friendship directly in person.
 
@@ -56,4 +56,5 @@ Order: see ROADMAP.md.
 - Releasing: confirm step before release?
 - Descendant count: all descendants, or direct children only?
 - Novelty bonus size (BRD-011), tied to rarity and mutation odds? Proposed, confirm: shimmer only when the bonus truly applied, never a fake near-miss (BRD-013).
-- Gene-slot-to-art mapping?
+- Genetics: render approach and gene-slot-to-art mapping (GEN-013)?
+- Genetics: rarity odds, mutation rate, and confirm GEN-011 cross-species offspring rule?
