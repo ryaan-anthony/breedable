@@ -19,8 +19,8 @@ TBD
 ## Non-goals
 TBD
 
-## v1 scope
-Controlled beta with a limited invited group. Not a public store launch. No parent gate. Meeting a new player does not need parent approval. Care and maintenance are not in v1 (COL-006).
+## Scope
+Initial release goes to a limited invited group, not a public store launch. No parent gate. Meeting a new player does not need parent approval. Care and maintenance are not in the product yet (COL-006).
 
 ## Specs (planned)
 Order: see ROADMAP.md.
@@ -40,12 +40,11 @@ Order: see ROADMAP.md.
 ## Open questions
 - How do new players get their first creatures? First-friend eggs (ONB-004) give a generation-0 egg from a starter genome pool. Still open: starter choice (ONB-001, ONB-002), and whether players can find creatures solo (wild spawns or daily eggs) or only via other players.
 - Lawyer review of specs/privacy.md before launch.
-- Trading: creature-for-creature only in v1?
+- Trading: creature-for-creature only?
 - Gifting: lifetime cap, and in-room only or also remote?
-- Pending bonuses badge list (ONB-008): which bonuses exist and how often each repeats? A per-friend bonus is one candidate, not an automatic payout. Suggestions only, not decided: first circle joined, first trade, first gift, first breed with a new partner.
+- Pending bonuses badge list (ONB-008): which bonuses exist and how often each repeats? A per-friend bonus is one candidate, not an automatic payout. Suggestions only, not decided: first circle joined, first trade, first gift.
 - Per-pair breeding-request cooldown base duration (BRD-005)? Suggestion only, not decided: 30 min.
 - Per-pair breeding-request cooldown decay gap and rate (BRD-005)? Suggestion only, not decided: after 24h with no requests between the pair, drop one doubling step per day until back at base.
-- Push in v1: TEC-011 lists push as Later / maybe, but BRD-010 and TRD-007 imply push if permitted. Which wins?
 - First-friend payout: how does the optional gift creature fit now?
 - Reward design for passing encounters.
 - Daily passing-encounter cap?

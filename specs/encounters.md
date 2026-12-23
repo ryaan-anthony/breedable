@@ -1,5 +1,5 @@
 # Encounters and friends
-Status: Proposed, except ENC-001–ENC-005, ENC-019, ENC-021, ENC-022, ENC-030–ENC-033 Agreed; ENC-015 Later. Records: PRV-008. Design friends first. Circles are a later layer on friends.
+Status: Proposed, except ENC-001–ENC-005, ENC-019, ENC-021, ENC-022, ENC-030–ENC-033 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
 
 - ENC-001 Agreed: BLE proximity in the same room adds people to a time-limited encounters list. Entries drop off after the window. Window TBD.
 - ENC-002 Agreed: The encounters list shows only generated name, showcase creature, and coarse time. No location or distance.
@@ -11,8 +11,8 @@ Status: Proposed, except ENC-001–ENC-005, ENC-019, ENC-021, ENC-022, ENC-030�
 - ENC-007 MUST: Passing can still grant the one-way pass reward. Friendship uses ENC-003 or ENC-004 only.
 - ENC-008 MUST: BLE broadcasts and QR payloads use short-lived rotating server-signed tokens, never the player ID. The server resolves tokens.
 - ENC-009 MUST: Nearby list is capped at school scale. Cap TBD.
-- ENC-014 MUST: Beta encounters run only while the app is in the foreground.
-- ENC-015 Later: Background passive passes are an experiment.
+- ENC-014 MUST: Encounters run only while the app is in the foreground.
+- ENC-015 Deferred: Background passive passes are an experiment. Not in the product yet.
 - ENC-016 MUST: iOS asks once for Bluetooth with a kid-friendly purpose string. Android 12+ asks for Nearby devices, never location.
 - ENC-011 MUST: The same stranger counts once per day. Daily pass cap TBD. Expiring signed tokens prevent replay farming.
 - ENC-019 Agreed: If Bluetooth permission is declined, QR friendship still works and Nearby explains how to turn Bluetooth on.

@@ -11,7 +11,7 @@ Rules for every agent on Breedable. Brevity is a requirement: say each thing onc
 1. Ryan's decisions in DECISIONS.md
 2. SPEC.md pillars and non-goals
 3. Other DECISIONS.md entries
-4. SPEC.md v1 scope
+4. SPEC.md product scope
 5. specs/*.md
 6. This file's conventions
 7. Existing code

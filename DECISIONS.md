@@ -6,12 +6,12 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: Design and mockup decisions need Ryan's approval from screenshots. Why: Ryan owns the look and feel.
 - 2026-12-23: Ryan renders the characters; agents spec only what the game needs from a model. Why: Ryan owns the art.
 - 2026-12-23: Design for players under 13 (COPPA). Why: Ryan expects children to play.
-- 2026-12-23: v1 has no login; identity is an anonymous app-generated ID; optional parent account later. Why: no personal info means no parental consent needed (COPPA 312.5(c)(7)); Toca Boca World shipped this way.
+- 2026-12-23: The product has no login; identity is an anonymous app-generated ID; optional parent account is not in the product yet. Why: no personal info means no parental consent needed (COPPA 312.5(c)(7)); Toca Boca World shipped this way.
 - 2026-12-23: Generated usernames (pick of 3 with rerolls) instead of typed names. Why: child safety.
 - 2026-12-23: No aging or growth. Why: Ryan; keeps one render per creature and keeps genomes immutable.
-- 2026-12-23: v1 is a controlled beta with a limited invited group, not a public store launch. Why: Ryan.
-- 2026-12-23: Defer Apple Declared Age Range and Google Play Age Signals out of v1, possibly never. Why: Ryan.
-- 2026-12-23: No parent gate in v1. Why: Ryan; parental gate only if we add purchases or outside links, or list in a Kids category.
+- 2026-12-23: Initial release goes to a limited invited group, not a public store launch. Why: Ryan.
+- 2026-12-23: Defer Apple Declared Age Range and Google Play Age Signals; not in the product yet, possibly never. Why: Ryan.
+- 2026-12-23: No parent gate. Why: Ryan; parental gate only if we add purchases or outside links, or list in a Kids category.
 - 2026-12-23: No Confirm All that broadcasts nearby requests; bulk is Accept all pending only. Why: Ryan; avoid spam and noise in crowds; mutual intent stays deliberate.
 - 2026-12-23: Design friends before circles. BLE adds a time-limited encounters list; friendship comes from a request and accept, or from an in-person QR scan. Why: Ryan; a real-world meeting can become a friendship without a lasting stranger channel; QR is the direct in-person path; no NFC because iOS does not allow third-party peer-to-peer NFC.
 - 2026-12-23: Circles are built after friends and layered on friends. Why: Ryan; friends are the base social model.
@@ -21,7 +21,7 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: Block breeding pairs within two generations: parent-child, grandparent-grandchild, full siblings, and half siblings. Cousins and more distant relatives may breed with no special penalty. Why: Ryan; close kin stay blocked; shared ancestry already raises the chance hidden recessives express, including rare or dull traits.
 - 2026-12-23: Ryan reviews the first few PRs himself before merge. Until he says otherwise, PRs wait for his approval even after independent review passes. Why: Ryan; confirm we're on the right track early.
 - 2026-12-23: Creature age is tracked silently as a number and shown as hatched N days ago. No visual change and no effect on genes or stats. Why: Ryan; free bragging rights for old creatures; consistent with no aging or growth (COL-003).
-- 2026-12-23: Care and maintenance are on hold and not in v1. No stat boosts. Why: Ryan; kids feel guilt over neglect mechanics; avoid daily-compulsion decay.
+- 2026-12-23: Care and maintenance are on hold and not in the product yet. No stat boosts. Why: Ryan; kids feel guilt over neglect mechanics; avoid daily-compulsion decay.
 - 2026-12-23: Every creature has a generation number and a descendant count. History belongs to the creature and travels with it on trade or gift. Lineage shows counts and species, never who owns descendants. Why: Ryan; rewards founders of big family trees, breeding, and gifting without pressure; privacy for kids.
 - 2026-12-23: Releasing sets a creature free into the wild. Nobody can rediscover, capture, or re-own it. Identity stays in lineage as released. No wild pool cap and no respawn. Why: Ryan; family trees never break; no farming or recapture loop.
 - 2026-12-23: Gifting is allowed only to friends or fellow circle members, never to anyone else. No gifts to strangers or encounter-list entries. Why: Ryan; gifts follow real relationships, limits pressure and spam toward kids, and supports the community and circle incentives.
@@ -41,3 +41,6 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: Ryan renders the creature characters; the bot designs the UI and everything else, including effects like the novelty shimmer. UI design decisions still need Ryan's review and approval via screenshots. Why: Ryan; art is Ryan's craft, the rest is delegated.
 - 2026-12-23: Circle invites can only be sent to an existing friend. Joining a circle requires an existing friendship with the inviter. Why: Ryan; invites come from the friends list, so the invitee is a friend by definition, and friendships start in person, which keeps circles to people kids actually know.
 - 2026-12-23: A Pending Bonuses screen lists bonuses a player can unlock. Bonuses are merit-badge style: do X, complete these things, earn an egg. Each completed bonus awards a new egg. The first-friend egg is the first such bonus. Why: Ryan; gives players visible goals that reward social play, and turns egg rewards into one consistent system instead of one-off payouts; it gives players a visible roadmap of how to earn eggs beyond breeding, encouraging them to explore the game's systems.
+- 2026-12-23: Push notifications ship in the product. Why: Ryan; push is how players learn about requests, which expire in 24h.
+- 2026-12-23: No phase labels such as beta, v1, or MVP. Specs describe the product as it is. Why: Ryan; phase labels add noise and ambiguity, there's just the product.
+- 2026-12-23: Bonuses never reward breeding, since a breed already produces an egg. Why: Ryan; breeding already renders an egg, so a breeding badge is redundant.
