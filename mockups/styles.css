@@ -455,6 +455,15 @@ h4 { margin-bottom: 6px; }
   text-align: left;
 }
 
+.friend-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.friend-actions .btn { min-height: 36px; font-size: 13px; }
+
 .more-sheet {
   position: absolute;
   inset: 0;

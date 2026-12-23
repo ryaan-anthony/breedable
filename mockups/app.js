@@ -144,13 +144,17 @@
     ["#/encounters", "7c. Encounters"],
     ["#/requests", "7d. Incoming requests"],
     ["#/friend/f-remote", "7e. Remote friend"],
-    ["#/friend/f-room", "7f. Same-room friend"],
+    ["#/friend/f-room", "7f. Together now"],
+    ["#/gift/f-remote", "7g. Gift"],
+    ["#/circle-invite/park", "7h. Circle invite"],
+    ["#/circle-invite-accept", "7i. Circle invite accept"],
+    ["#/invite-new", "7j. New-player invite"],
+    ["#/invite-new-accept", "7k. New-player accept"],
     ["#/circles", "8. My circles"],
     ["#/circle/park", "8b. Circle detail"],
     ["#/circle-members/park", "8c. Circle members"],
     ["#/circle-pool/park", "8d. Circle pool"],
     ["#/circle-move/park", "8e. Move creature"],
-    ["#/circle-invite/park", "8f. Invite in person"],
     ["#/circle-leave/ember", "8g. Leave circle"],
     ["#/circle-vote/park", "8h. Vote-out"],
     ["#/breed", "9. Breed pick"],
@@ -173,11 +177,15 @@
     collection: "COL-001 filters genus/species/rarity (Proposed) · favorites TBD (not in COL) · COL-003 no aging · species name only",
     creature: "COL-002 model, traits+tiers, 2-gen lineage, origin who/when never where · COL-003 · shown by species name only · favorite TBD",
     species: "ONB-003 species list shows silhouettes (Proposed) · species counts TBD",
-    friends: "Friends first · ENC-004 QR meet · ENC-006 friends list",
-    qr: "ENC-004 in-person QR scan makes friends directly · PRV-003 no personal info · QR payload TBD",
-    encounters: "ENC-001 BLE same-room detections · ENC-002 ~24h Proposed · ENC-003 friend request or one-tap block · PRV-006 names only",
+    friends: "Friends first · ENC-006 username + remove · Gift ENC-007 · together now unlocks creatures",
+    qr: "ENC-004 show my code / scan theirs · instantly friends · PRV-003 no personal info · QR payload TBD",
+    encounters: "ENC-001 BLE same-room detections · ENC-002 ~24h Proposed · ENC-003 friend request or one-tap block · no Gift",
     requests: "ENC-005 accept one or accept all pending · no broadcast confirm-all",
-    friend: "ENC-006 remote: no creatures, no breed/trade · same room: all creatures, breed/trade",
+    friend: "ENC-006 remote: no creatures · together now: all creatures, breed/trade · Gift ENC-007",
+    gift: "ENC-007 Gift friends or circle members only · never strangers or encounter entries · transfer rules TBD",
+    "circle-invite-accept": "CIR-001 join only in person · accept or decline · TBD: auto-friend?",
+    "invite-new": "ONB-004 invite-a-friend grants a bonus egg · TBD: auto-friend?",
+    "invite-new-accept": "ONB-004 bonus egg · accept or decline · TBD: auto-friend?",
     circles: "CIR-001 opt-in · CIR-003 many circles · CIR-004 each creature in one circle",
     circle: "CIR-006 health counts never averages · CIR-002 remote breed/trade · CIR-005 keep one creature to stay",
     "circle-members": "CIR-007 username + one showcase creature · no ranking",
@@ -277,6 +285,13 @@
       tradeConfirmed: false,
       tradePartner: "BravePebble",
       qrMet: null,
+      qrMode: "show",
+      giftCreature: "c2",
+      giftDone: false,
+      inviteFriend: "f-remote",
+      circleInviteSent: false,
+      circleInviteDecision: null,
+      newInviteDecision: null,
       inviteJoined: false,
       voteTarget: null,
       voteStarted: false,
@@ -336,7 +351,7 @@
 
   function findFriend(id) {
     for (var i = 0; i < state.friends.length; i++) if (state.friends[i].id === id) return state.friends[i];
-    return state.friends[0];
+    return null;
   }
 
   function findCircle(id) {
@@ -368,6 +383,10 @@
       encounters: "Encounters",
       requests: "Requests",
       friend: "Friend",
+      gift: "Gift",
+      "circle-invite-accept": "Circle invite",
+      "invite-new": "Invite player",
+      "invite-new-accept": "New player invite",
       circles: "Circles",
       circle: "Circle",
       "circle-members": "Members",
@@ -403,7 +422,7 @@
       var tab = a.getAttribute("data-tab");
       var on = tab === name ||
         (name === "creature" && tab === "collection") ||
-        ((name === "encounters" || name === "requests" || name === "qr" || name === "friend") && tab === "friends") ||
+        ((name === "encounters" || name === "requests" || name === "qr" || name === "friend" || name === "gift" || name === "invite-new" || name === "invite-new-accept" || name === "circle-invite-accept") && tab === "friends") ||
         (name.indexOf("circle") === 0 && tab === "circles");
       if (on) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
@@ -430,6 +449,10 @@
       case "encounters": html = viewEncounters(); break;
       case "requests": html = viewRequests(); break;
       case "friend": html = viewFriend(r.id); break;
+      case "gift": html = viewGift(r.id); break;
+      case "circle-invite-accept": html = viewCircleInviteAccept(); break;
+      case "invite-new": html = viewInviteNew(); break;
+      case "invite-new-accept": html = viewInviteNewAccept(); break;
       case "circles": html = viewCircles(); break;
       case "circle": html = viewCircle(r.id); break;
       case "circle-members": html = viewCircleMembers(r.id); break;
@@ -648,19 +671,26 @@
 
   function viewFriends() {
     var cards = state.friends.map(function (f) {
+      var together = !!f.sameRoom;
       return (
-        '<button type="button" class="card choice hub-link" data-go="#/friend/' + f.id + '">' +
-          '<div class="row spread"><strong>' + f.username + '</strong><span class="tiny">' + (f.sameRoom ? "Same room" : "Remote") + "</span></div>" +
-          '<div class="tiny">' + (f.sameRoom ? "All creatures visible · breed and trade" : "No creatures · cannot breed or trade") + "</div>" +
-        "</button>"
+        '<div class="card">' +
+          '<div class="row spread"><strong>' + f.username + '</strong><span class="badge">' + (together ? "Together now" : "Remote") + "</span></div>" +
+          '<div class="tiny">' + (together ? "Together now · all creatures · breed and trade" : "Remote · no creatures") + "</div>" +
+          '<div class="friend-actions">' +
+            (together ? '<button type="button" class="btn" data-go="#/friend/' + f.id + '">View creatures</button>' : "") +
+            '<button type="button" class="btn btn-ghost" data-go="#/gift/' + f.id + '">Gift</button>' +
+            '<button type="button" class="btn btn-ghost" data-remove-friend="' + f.id + '">Remove friend</button>' +
+          "</div>" +
+        "</div>"
       );
-    }).join("") || '<p class="muted">No friends yet. Meet someone in person with QR.</p>';
+    }).join("") || '<p class="muted">No friends yet. Meet someone in person with QR, or send a friend request from Encounters.</p>';
     return (
       '<div class="stack">' +
-        '<div class="banner">Friends first. Meet in person with QR to become friends directly. ENC-004.</div>' +
+        '<div class="banner">Friends first. QR meet or an encounter friend request. ENC-004 / ENC-003.</div>' +
         '<button type="button" class="btn btn-block" data-go="#/qr">QR meet in person</button>' +
         '<button type="button" class="btn btn-ghost btn-block hub-link" data-go="#/encounters">Encounters · ' + state.encounters.length + " nearby detections</button>" +
         '<button type="button" class="btn btn-ghost btn-block hub-link" data-go="#/requests">Incoming requests · ' + state.incoming.length + "</button>" +
+        '<button type="button" class="btn btn-ghost btn-block hub-link" data-go="#/invite-new">Invite a new player</button>' +
         "<h4>Friends</h4>" +
         cards +
       "</div>"
@@ -669,15 +699,20 @@
 
   function viewQr() {
     var met = state.qrMet;
+    var show = state.qrMode !== "scan";
     return (
       '<div class="stack">' +
         "<h3>Meet in person</h3>" +
-        '<p class="lead">QR scan is first-class. Stand together, scan, and you are friends. No typed names, photos, or location.</p>' +
-        '<div class="qr-box">QR placeholder<br>payload TBD</div>' +
-        '<p class="tiny">Your generated name: ' + (state.username || "LuckyPebble") + ". Player ID stays hidden.</p>" +
-        (met
-          ? '<div class="banner">Now friends with ' + met + ". ENC-004.</div>"
-          : '<button type="button" class="btn btn-block" id="qr-scan">Mock: scan CleverWillow</button>') +
+        '<p class="lead">Show my code, or scan theirs. Instantly friends. No typed names, photos, or location.</p>' +
+        '<div class="chip-row">' +
+          '<button type="button" class="chip" data-qr-mode="show" aria-pressed="' + show + '">Show my code</button>' +
+          '<button type="button" class="chip" data-qr-mode="scan" aria-pressed="' + (!show) + '">Scan theirs</button>' +
+        "</div>" +
+        (show
+          ? '<div class="qr-box">My QR code<br>payload TBD</div><p class="tiny">Your generated name: ' + (state.username || "LuckyPebble") + ". Player ID stays hidden.</p>"
+          : (met
+            ? '<div class="banner">Now friends with ' + met + ". ENC-004.</div>"
+            : '<div class="qr-box">Scan viewfinder<br>placeholder</div><button type="button" class="btn btn-block" id="qr-scan">Mock: scan CleverWillow</button>')) +
         '<button type="button" class="btn btn-ghost btn-block" data-go="#/friends">Back to friends</button>' +
       "</div>"
     );
@@ -700,7 +735,7 @@
       '<div class="stack">' +
         '<div class="banner">BLE detections of people in the same room. Mock data; no Bluetooth, location, or raw BLE in this page. PRV-003 / PRV-008.</div>' +
         cards +
-        '<p class="tiny">Only actions: send friend request, or one-tap block. No creature showcase on this list.</p>' +
+        '<p class="tiny">Only way forward besides QR: send friend request. One-tap block. No Gift, no creature showcase.</p>' +
       "</div>"
     );
   }
@@ -730,8 +765,9 @@
       return (
         '<div class="stack">' +
           "<h3>" + f.username + "</h3>" +
-          '<p class="lead">Remote friend. You see no creatures. Breed and trade are unavailable until you are in the same room, or share a circle.</p>' +
+          '<p class="lead">Remote friend. You see no creatures. Breed and trade stay locked until you are together now.</p>' +
           '<div class="banner">Remote friends see no creatures and cannot breed or trade. ENC-006.</div>' +
+          '<button type="button" class="btn btn-block" data-go="#/gift/' + f.id + '">Gift</button>' +
           '<button type="button" class="btn btn-ghost btn-block" data-remove-friend="' + f.id + '">Remove friend</button>' +
         "</div>"
       );
@@ -746,12 +782,99 @@
     }).join("");
     return (
       '<div class="stack">' +
-        "<h3>" + f.username + "</h3>" +
-        '<p class="lead">Same room. You can see all of their creatures and breed or trade.</p>' +
+        '<div class="row spread"><h3 style="margin:0">' + f.username + '</h3><span class="badge">Together now</span></div>' +
+        '<p class="lead">Together now. You can see all of their creatures and breed or trade.</p>' +
         '<div class="grid-2">' + tiles + "</div>" +
         '<button type="button" class="btn btn-block" data-breed-friend="' + f.username + '">Breed</button>' +
         '<button type="button" class="btn btn-block" data-trade-friend="' + f.username + '">Trade</button>' +
+        '<button type="button" class="btn btn-block" data-go="#/gift/' + f.id + '">Gift</button>' +
         '<button type="button" class="btn btn-ghost btn-block" data-remove-friend="' + f.id + '">Remove friend</button>' +
+      "</div>"
+    );
+  }
+
+  function canGift(username) {
+    if (state.friends.some(function (f) { return f.username === username; })) return true;
+    return CIRCLE_DEFS.some(function (c) {
+      return state.circleJoined[c.id] && c.members.some(function (m) { return m.username === username; });
+    });
+  }
+
+  function viewGift(id) {
+    var f = findFriend(id);
+    var username = f ? f.username : "";
+    if (!f || !canGift(username)) {
+      return (
+        '<div class="stack">' +
+          "<h3>Gift unavailable</h3>" +
+          '<div class="banner warn">Gifting is friends or circle members only. Never strangers or encounter entries. ENC-007.</div>' +
+          '<button type="button" class="btn btn-block" data-go="#/friends">Friends</button>' +
+        "</div>"
+      );
+    }
+    var picks = collectionCreatures().map(function (c) {
+      return (
+        '<button type="button" class="card choice' + (state.giftCreature === c.id ? " selected" : "") + '" data-gift-pick="' + c.id + '">' +
+          "<strong>" + speciesName(c.species) + "</strong>" +
+          '<div class="tiny">' + genusName(c.genus) + " · " + c.rarity + "</div>" +
+        "</button>"
+      );
+    }).join("");
+    return (
+      '<div class="stack">' +
+        "<h3>Gift to " + username + "</h3>" +
+        '<p class="lead">Friends or circle members only. Transfer rules TBD.</p>' +
+        (state.giftDone
+          ? '<div class="banner">Mock gift sent: ' + speciesName((findCreature(state.giftCreature) || {}).species) + ".</div>"
+          : picks + '<button type="button" class="btn btn-block" id="gift-confirm">Send gift</button>') +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/friends">Back to friends</button>' +
+      "</div>"
+    );
+  }
+
+  function viewInviteNew() {
+    return (
+      '<div class="stack">' +
+        "<h3>Invite a new player</h3>" +
+        '<p class="lead">Invite-a-friend grants a bonus egg. ONB-004. In person. No typed names or contacts.</p>' +
+        '<div class="qr-box">New-player invite<br>payload TBD</div>' +
+        '<div class="banner warn">TBD: auto-friend?</div>' +
+        '<button type="button" class="btn btn-block" data-go="#/invite-new-accept">Open accept / decline mock</button>' +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/friends">Back to friends</button>' +
+      "</div>"
+    );
+  }
+
+  function viewInviteNewAccept() {
+    var decided = state.newInviteDecision;
+    return (
+      '<div class="stack">' +
+        "<h3>New-player invite</h3>" +
+        '<p class="lead">LuckyPebble invited you. Accepting grants a bonus egg. ONB-004.</p>' +
+        '<div class="banner warn">TBD: auto-friend?</div>' +
+        (decided === "accept"
+          ? '<div class="banner">Accepted. Bonus egg placeholder. Friendship was not auto-decided.</div>' + silhouette("mossback", "egg")
+          : "") +
+        (decided === "decline" ? '<div class="banner">Declined. No egg. Friendship was not auto-decided.</div>' : "") +
+        (!decided
+          ? '<button type="button" class="btn btn-block" data-new-invite="accept">Accept</button><button type="button" class="btn btn-ghost btn-block" data-new-invite="decline">Decline</button>'
+          : '<button type="button" class="btn btn-ghost btn-block" data-go="#/friends">Friends</button>') +
+      "</div>"
+    );
+  }
+
+  function viewCircleInviteAccept() {
+    var decided = state.circleInviteDecision;
+    return (
+      '<div class="stack">' +
+        "<h3>Circle invite</h3>" +
+        '<p class="lead">BravePebble invited you to Park Moss. Join only in person. CIR-001.</p>' +
+        '<div class="banner warn">TBD: auto-friend?</div>' +
+        (decided === "accept" ? '<div class="banner">Accepted. You joined Park Moss in this mock. Friendship was not auto-decided.</div>' : "") +
+        (decided === "decline" ? '<div class="banner">Declined. Friendship was not auto-decided.</div>' : "") +
+        (!decided
+          ? '<button type="button" class="btn btn-block" data-circle-invite="accept">Accept</button><button type="button" class="btn btn-ghost btn-block" data-circle-invite="decline">Decline</button>'
+          : '<button type="button" class="btn btn-ghost btn-block" data-go="#/circles">Circles</button>') +
       "</div>"
     );
   }
@@ -881,14 +1004,26 @@
 
   function viewCircleInvite(id) {
     var c = findCircle(id || "park");
+    var friends = state.friends.map(function (f) {
+      return (
+        '<button type="button" class="card choice' + (state.inviteFriend === f.id ? " selected" : "") + '" data-invite-friend="' + f.id + '">' +
+          "<strong>" + f.username + "</strong>" +
+          '<div class="tiny">' + (f.sameRoom ? "Together now" : "Remote") + " · invite in person</div>" +
+        "</button>"
+      );
+    }).join("");
+    var picked = findFriend(state.inviteFriend);
     return (
       '<div class="stack">' +
-        "<h3>Invite to " + c.name + "</h3>" +
-        '<p class="lead">Join only in person. Meet, scan, and they can join. Remote invites are not allowed.</p>' +
-        '<div class="qr-box">In-person invite<br>placeholder · method TBD</div>' +
-        (state.inviteJoined
-          ? '<div class="banner">Mock: GentleWillow joined ' + c.name + " in person.</div>"
-          : '<button type="button" class="btn btn-block" id="invite-mock">Mock: they joined in person</button>') +
+        "<h3>Invite a friend to " + c.name + "</h3>" +
+        '<p class="lead">Invite a friend into a circle in person. Remote invites are not allowed. CIR-001.</p>' +
+        friends +
+        '<div class="qr-box">In-person invite<br>for ' + (picked ? picked.username : "a friend") + "<br>method TBD</div>" +
+        '<div class="banner warn">TBD: auto-friend?</div>' +
+        (state.circleInviteSent
+          ? '<div class="banner">Invite shown to ' + (picked ? picked.username : "friend") + ". They accept or decline on their device.</div>"
+          : '<button type="button" class="btn btn-block" id="invite-mock">Show invite in person</button>') +
+        '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-invite-accept">Open accept / decline mock</button>' +
         '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle/' + c.id + '">Back to circle</button>' +
       "</div>"
     );
@@ -1086,7 +1221,7 @@
   function bindApp() {
     var root = document.getElementById("app");
     root.onclick = function (ev) {
-      var t = ev.target.closest("[data-go],[data-pick-genus],[data-pick-name],[data-filter],[data-fav],[data-breed-own],[data-breed-partner],[data-request],[data-block],[data-accept],[data-remove-friend],[data-breed-friend],[data-trade-friend],[data-breed-circle],[data-trade-circle],[data-move-pick],[data-move-to],[data-leave],[data-vote],#reroll-btn,#finish-hatch,#qr-scan,#accept-all,#move-confirm,#invite-mock,#vote-confirm");
+      var t = ev.target.closest("[data-go],[data-pick-genus],[data-pick-name],[data-filter],[data-fav],[data-breed-own],[data-breed-partner],[data-request],[data-block],[data-accept],[data-remove-friend],[data-breed-friend],[data-trade-friend],[data-breed-circle],[data-trade-circle],[data-move-pick],[data-move-to],[data-leave],[data-vote],[data-qr-mode],[data-gift-pick],[data-invite-friend],[data-new-invite],[data-circle-invite],#reroll-btn,#finish-hatch,#qr-scan,#accept-all,#move-confirm,#invite-mock,#vote-confirm,#gift-confirm");
       if (!t || t.disabled) return;
       if (t.id === "reroll-btn") {
         if (state.rerollsLeft > 0) {
@@ -1127,6 +1262,12 @@
       }
       if (t.id === "invite-mock") {
         state.inviteJoined = true;
+        state.circleInviteSent = true;
+        render();
+        return;
+      }
+      if (t.id === "gift-confirm") {
+        state.giftDone = true;
         render();
         return;
       }
@@ -1138,7 +1279,34 @@
       if (t.hasAttribute("data-go")) {
         var dest = t.getAttribute("data-go");
         if (dest === "#/starter-1") state.launched = true;
+        if (dest.indexOf("#/gift/") === 0) state.giftDone = false;
         go(dest);
+        return;
+      }
+      if (t.hasAttribute("data-qr-mode")) {
+        state.qrMode = t.getAttribute("data-qr-mode");
+        render();
+        return;
+      }
+      if (t.hasAttribute("data-gift-pick")) {
+        state.giftCreature = t.getAttribute("data-gift-pick");
+        render();
+        return;
+      }
+      if (t.hasAttribute("data-invite-friend")) {
+        state.inviteFriend = t.getAttribute("data-invite-friend");
+        state.circleInviteSent = false;
+        render();
+        return;
+      }
+      if (t.hasAttribute("data-new-invite")) {
+        state.newInviteDecision = t.getAttribute("data-new-invite");
+        render();
+        return;
+      }
+      if (t.hasAttribute("data-circle-invite")) {
+        state.circleInviteDecision = t.getAttribute("data-circle-invite");
+        render();
         return;
       }
       if (t.hasAttribute("data-pick-genus")) {
@@ -1213,7 +1381,8 @@
       if (t.hasAttribute("data-remove-friend")) {
         var fid = t.getAttribute("data-remove-friend");
         state.friends = state.friends.filter(function (f) { return f.id !== fid; });
-        go("#/friends");
+        if (route().name === "friends") render();
+        else go("#/friends");
         return;
       }
       if (t.hasAttribute("data-breed-friend")) {

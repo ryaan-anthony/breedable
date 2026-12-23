@@ -6,4 +6,5 @@ Status: Agreed, except ENC-002 Proposed. Records: PRV-008. Names: PRV-006.
 - ENC-003 MUST: From a detection the only actions are send friend request and one-tap block.
 - ENC-004 MUST: An in-person QR scan makes two players friends directly.
 - ENC-005 MUST: Incoming requests can be accepted one by one, or all pending accepted. No broadcast confirm-all.
-- ENC-006 MUST: Friends list can remove a friend. Remote friends see no creatures and cannot breed or trade. Same-room friends see all creatures and can breed and trade.
+- ENC-006 MUST: Friends list rows show username and remove friend. Remote friends see no creatures. Together now (same room) unlocks all creatures, breed, and trade.
+- ENC-007 MUST: Gift is available to friends or circle members only. Never to strangers or encounter entries. Transfer rules TBD.

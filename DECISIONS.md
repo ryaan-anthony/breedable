@@ -17,3 +17,5 @@ One line each: date, decision, why. Newest last.
 - 2026-12-23: Remote friends see no creatures and cannot breed or trade. Same-room friends see all creatures and can breed and trade. Why: Ryan.
 - 2026-12-23: Circles are opt-in, join only in person, and allow remote breed and trade. A player may join many circles. Each creature lives in one circle and can move. Stay only while at least one of your creatures is in the circle. Why: Ryan.
 - 2026-12-23: Both players get a breed egg. Relatives within two generations are blocked. Why: Ryan.
+- 2026-12-23: Friends list rows show username, remove friend, and Gift. Together now unlocks all creatures, breed, and trade. Gifting is friends or circle members only. Why: Ryan.
+- 2026-12-23: Whether accepting a circle invite or a new-player invite auto-adds friends is open. Why: Ryan.
