@@ -50,3 +50,4 @@ Order: see ROADMAP.md.
 - Circles: does an invite still require an in-person join?
 - Circles: small-circle perk numbers and size threshold?
 - Circles: gift lifetime cap per recipient?
+- Circles: can members be removed at all, and by whom?
