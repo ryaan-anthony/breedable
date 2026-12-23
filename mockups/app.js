@@ -288,7 +288,7 @@
       giftCreature: "c2",
       giftDone: false,
       inviteFriend: "f-remote",
-      inviteCircle: "park",
+      inviteCircle: null,
       circleInviteSent: false,
       voteConfirm: null,
       circleInviteDecision: null,
@@ -675,10 +675,12 @@
       var together = !!f.sameRoom;
       return (
         '<div class="card">' +
-          '<div class="row spread"><strong>' + f.username + '</strong><span class="badge">' + (together ? "Together now" : "Remote") + "</span></div>" +
-          '<div class="tiny">' + (together ? "Together now · all creatures · breed and trade" : "Remote · no creatures") + "</div>" +
+          '<button type="button" class="friend-open" data-go="#/friend/' + f.id + '">' +
+            '<div class="row spread"><strong>' + f.username + '</strong><span class="badge">' + (together ? "Together now" : "Remote") + "</span></div>" +
+            '<div class="tiny">' + (together ? "Together now · all creatures · breed and trade" : "Remote · no creatures") + "</div>" +
+          "</button>" +
           '<div class="friend-actions">' +
-            (together ? '<button type="button" class="btn" data-go="#/friend/' + f.id + '">View creatures</button>' : "") +
+            (together ? '<button type="button" class="btn" data-go="#/friend/' + f.id + '">View creatures</button>' : '<button type="button" class="btn" data-go="#/friend/' + f.id + '">View friend</button>') +
             '<button type="button" class="btn btn-ghost" data-go="#/gift/' + f.id + '">Gift</button>' +
             '<button type="button" class="btn btn-ghost" data-go="#/circle-invite/' + f.id + '">Invite to circle</button>' +
             '<button type="button" class="btn btn-ghost" data-remove-friend="' + f.id + '">Remove friend</button>' +
@@ -852,7 +854,7 @@
     return (
       '<div class="stack">' +
         "<h3>New-player invite</h3>" +
-        '<p class="lead">LuckyPebble invited you. Accepting grants a bonus egg. ONB-004.</p>' +
+        '<p class="lead">' + (state.username || "BravePebble") + ' invited you. Accepting grants a bonus egg. ONB-004.</p>' +
         '<div class="banner warn">TBD: auto-friend?</div>' +
         (decided === "accept"
           ? '<div class="banner">Accepted. Bonus egg placeholder. Friendship was not auto-decided.</div>' + silhouette("mossback", "egg")
@@ -867,16 +869,20 @@
 
   function viewCircleInviteAccept() {
     var decided = state.circleInviteDecision;
+    var friend = findFriend(state.inviteFriend);
+    var circle = findCircle(state.inviteCircle || "park");
+    var invitee = friend ? friend.username : "your friend";
+    var sender = state.username || "You";
     return (
       '<div class="stack">' +
         "<h3>Circle invite</h3>" +
-        '<p class="lead">BravePebble invited you to Park Moss. Join only in person. CIR-001.</p>' +
+        '<p class="lead">Mock of ' + invitee + "'s screen. " + sender + " invited them to " + circle.name + ". Join only in person. CIR-001.</p>" +
         '<div class="banner warn">TBD: auto-friend?</div>' +
-        (decided === "accept" ? '<div class="banner">Accepted. You joined Park Moss in this mock. Friendship was not auto-decided.</div>' : "") +
+        (decided === "accept" ? '<div class="banner">Accepted. ' + invitee + " joined " + circle.name + " in this mock. Friendship was not auto-decided.</div>" : "") +
         (decided === "decline" ? '<div class="banner">Declined. Friendship was not auto-decided.</div>' : "") +
         (!decided
           ? '<button type="button" class="btn btn-block" data-circle-invite="accept">Accept</button><button type="button" class="btn btn-ghost btn-block" data-circle-invite="decline">Decline</button>'
-          : '<button type="button" class="btn btn-ghost btn-block" data-go="#/circles">Circles</button>') +
+          : '<button type="button" class="btn btn-ghost btn-block" data-go="#/friends">Friends</button>') +
       "</div>"
     );
   }
@@ -1022,18 +1028,20 @@
     var circles = CIRCLE_DEFS.filter(function (c) { return state.circleJoined[c.id]; }).map(function (c) {
       return '<button type="button" class="chip" data-invite-circle="' + c.id + '" aria-pressed="' + (state.inviteCircle === c.id) + '">' + c.name + "</button>";
     }).join("");
-    var circle = findCircle(state.inviteCircle || "park");
+    var circle = state.inviteCircle ? findCircle(state.inviteCircle) : null;
     return (
       '<div class="stack">' +
         "<h3>Invite " + friend.username + " to a circle</h3>" +
         '<p class="lead">Invite-to-circle starts from the friends list. Join only in person. CIR-001.</p>' +
         "<h4>Circle</h4>" +
         '<div class="chip-row">' + circles + "</div>" +
-        '<div class="qr-box">In-person invite<br>for ' + friend.username + "<br>method TBD</div>" +
+        (circle
+          ? '<div class="qr-box">In-person invite<br>for ' + friend.username + "<br>method TBD</div>"
+          : '<p class="tiny">Pick a circle first.</p>') +
         '<div class="banner warn">TBD: auto-friend?</div>' +
-        (state.circleInviteSent
+        (state.circleInviteSent && circle
           ? '<div class="banner">Invite shown to ' + friend.username + " for " + circle.name + ". They accept or decline on their device.</div>"
-          : '<button type="button" class="btn btn-block" id="invite-mock">Show invite in person</button>') +
+          : '<button type="button" class="btn btn-block" id="invite-mock"' + (circle ? "" : " disabled") + ">Show invite in person</button>") +
         '<button type="button" class="btn btn-ghost btn-block" data-go="#/circle-invite-accept">Open accept / decline mock</button>' +
         '<button type="button" class="btn btn-ghost btn-block" data-go="#/friends">Back to friends</button>' +
       "</div>"
@@ -1265,6 +1273,8 @@
         if (dest.indexOf("#/gift/") === 0) state.giftDone = false;
         if (dest.indexOf("#/circle-invite/") === 0) {
           state.circleInviteSent = false;
+          state.circleInviteDecision = null;
+          state.inviteCircle = null;
           state.inviteFriend = dest.split("/")[2] || state.inviteFriend;
         }
         go(dest);
