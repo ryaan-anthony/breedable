@@ -540,6 +540,19 @@
 
   function viewIncubate() {
     var g = state.starterGenus || "mossback";
+    var first = state.firstFriendEggs && state.firstFriendEggs.you;
+    if (first) {
+      return (
+        '<div class="stack">' +
+          "<h3>Egg incubating</h3>" +
+          '<p class="lead">Your first-friend egg. Timer is a placeholder; incubation length TBD.</p>' +
+          '<div class="card">' + silhouette(first.genus, "egg") + "<div class=\"tiny\">" + first.name + " · sibling starter egg</div></div>" +
+          '<div class="timer" aria-label="Incubation timer placeholder">--:--:--</div>' +
+          '<p class="tiny">Placeholder timer. Real countdown TBD.</p>' +
+          '<button type="button" class="btn btn-block" data-go="#/hatch">Skip to hatch (mock)</button>' +
+        "</div>"
+      );
+    }
     return (
       '<div class="stack">' +
         "<h3>Eggs incubating</h3>" +
@@ -702,7 +715,7 @@
     return (
       '<div class="stack">' +
         "<h3>Meet in person</h3>" +
-        '<p class="lead">Show my code, or scan theirs. Instantly friends. A new player scans an existing player\'s QR. No invites, codes, or links. No typed names, photos, or location.</p>' +
+        '<p class="lead">Show my QR, or scan theirs. Instantly friends. A new player scans an existing player\'s QR. No new-player invites or links. No typed names, photos, or location.</p>' +
         '<div class="chip-row">' +
           '<button type="button" class="chip" data-qr-mode="show" aria-pressed="' + show + '">Show my code</button>' +
           '<button type="button" class="chip" data-qr-mode="scan" aria-pressed="' + (!show) + '">Scan theirs</button>' +
@@ -1233,14 +1246,19 @@
         return;
       }
       if (t.id === "qr-scan") {
+        var already = state.friends.some(function (f) { return f.username === "CleverWillow"; });
         state.qrMet = "CleverWillow";
         addFriend("CleverWillow", true);
-        state.firstFriendEggs = {
-          friend: "CleverWillow",
-          you: rollStarterEgg(),
-          them: rollStarterEgg()
-        };
-        go("#/first-friend");
+        if (!already && !state.firstFriendEggs) {
+          state.firstFriendEggs = {
+            friend: "CleverWillow",
+            you: rollStarterEgg(),
+            them: rollStarterEgg()
+          };
+          go("#/first-friend");
+        } else {
+          render();
+        }
         return;
       }
       if (t.id === "accept-all") {
