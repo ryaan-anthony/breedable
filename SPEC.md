@@ -40,7 +40,6 @@ Order: see ROADMAP.md.
 - Can players find creatures solo (wild spawns or daily eggs), or only via other players?
 - Lawyer review of specs/privacy.md before launch.
 - Breeding: lifetime limit yes/no?
-- Breeding: how strict is the relative rule?
 - Trading: creature-for-creature only in v1?
 - Reward design for passing encounters.
 - Daily passing-encounter cap?
