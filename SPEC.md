@@ -57,3 +57,4 @@ Order: see ROADMAP.md.
 - Friend list cap?
 - Releasing: confirm step before release?
 - Descendant count: all descendants, or direct children only?
+- Novelty bonus size for mutation odds (BRD-011)?
