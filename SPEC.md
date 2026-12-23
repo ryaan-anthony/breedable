@@ -25,6 +25,7 @@ Controlled beta with a limited invited group. Not a public store launch.
 Order: see ROADMAP.md.
 - specs/tech.md: stack, architecture, data model
 - specs/privacy.md: identity, child privacy, data limits
+- specs/quality.md: non-functional requirements
 - specs/genetics.md: genome, traits, rarity, inheritance, mutation
 - specs/creatures.md: genera, species, content scale, what the game needs from a model
 - specs/collection.md: collection grid and creature detail

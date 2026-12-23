@@ -24,6 +24,7 @@ Rules for every agent on Breedable. Brevity is a requirement: say each thing onc
 - Genetics and economy code need tests, including statistical tests of spec'd rates.
 - Small, single-purpose PRs. Reference requirement IDs in commits and PR descriptions.
 - Privacy rules in specs/privacy.md are hard constraints on every feature.
+- Quality rules in specs/quality.md apply to every feature.
 
 ## Docs
 - Each fact lives in exactly one file. Elsewhere, reference its ID (e.g. GEN-004).
