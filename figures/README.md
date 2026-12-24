@@ -7,5 +7,7 @@ Sculpts and photographs creatures in Blender's Python module. Rules: specs/cast.
 - `export_cast.py`: rewrites data/creatures/cast.yml after a recipe changes.
 - The rest are shared parts: bodies, skins, eyes and studio light.
 
+Recipe words: `mark: socks` is a colored top, `dip` is dipped feet, `mask` a pale face, `halves` two-tone. A `top` of paddles, flops, spiky, tall, dishes or buttons is ears and stays with the species; other tops come from the crest gene, except on Earhands and Topknots.
+
 Each species gives three sheets, 5 by 4 cells of 400 px. Light: the shading. Code: red main color, green pale, blue second; the last two cells hold the markings. Extra: red accent, green iris.
 Cell order: still, happy, own mood, closed; Tuft, Nubs, Feelers, Curls, Antlers, Spire, Plumes; Stub, Puff, Fan, Ribbon, Lantern; Spots, Stripes, Patches; Swirls, Rings, Stars.
