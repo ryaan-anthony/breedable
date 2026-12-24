@@ -2,7 +2,7 @@
 Status: Agreed. Names: specs/names.md. Genes: specs/genetics.md.
 
 - CRE-001 Agreed: Each species is sculpted in 3D and photographed once in layers: body, faces, crests, tails, markings. The app colors and stacks them from the genome, so each visible gene is a distinct shape or color. No image file per creature.
-- CRE-002 Agreed: Each genus is a made-up family with one strange trait in common (CAST-010, CAST-011). Each species has its own body shape, face and skin.
+- CRE-002 Agreed: Each genus is a made-up family with a shared trait or feel (CAST-010, CAST-011). Each species is its own mix of body shape, face and skin.
 - CRE-003 Agreed: Gene parts attach at points on each body, so every crest, tail and pattern works on every species in the genus.
 - CRE-004 Agreed: A creature is recognizable at 80 px wide: species by silhouette, genes by color, crest and tail.
 - CRE-005 Agreed: The face stays clear. Patterns, crests and auras never cover the eyes.
