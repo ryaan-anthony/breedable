@@ -16,9 +16,9 @@ test('GEN-012 same inputs give the same child', () => {
 test('BRD-001 different genera cannot breed', () => assert.throws(() => G.breed(G.wild('A', 'x', 1), G.wild('B', 'y', 2), 3)));
 
 test('GEN-004, GEN-005 two carriers show a hidden gene a quarter of the time', () => {
-  const p = all({ crest: ['Tuft', 'Crystal'] }); let n = 0;
-  for (let i = 0; i < N; i++) if (G.shown(G.breed(p, p, i), 'crest')[0] === 'Crystal') n++;
-  near(n / N, 0.25, 0.012, 'Crystal rate');
+  const p = all({ crest: ['Tuft', 'Spire'] }); let n = 0;
+  for (let i = 0; i < N; i++) if (G.shown(G.breed(p, p, i), 'crest')[0] === 'Spire') n++;
+  near(n / N, 0.25, 0.012, 'Spire rate');
 });
 
 test('GEN-005 two colors both show', () => assert.deepStrictEqual(G.shown(all({ color: ['Sky', 'Clay'] }), 'color'), ['Clay', 'Sky']));
@@ -31,7 +31,7 @@ test('GEN-011 species is 50/50', () => {
 
 test('GEN-006, BRD-011 mutation rate and new-partner bonus', () => {
   // Epic crest parents: a reroll almost never lands on the same gene, so counted ≈ rolled.
-  const p = all({ crest: ['Comet', 'Comet'] }); let plain = 0, novel = 0;
+  const p = all({ crest: ['Plumes', 'Plumes'] }); let plain = 0, novel = 0;
   for (let i = 0; i < N * 3; i++) {
     plain += G.breed(p, p, i).mutated.some(m => m.slot === 'crest');
     novel += G.breed(p, p, i, { novel: true }).mutated.some(m => m.slot === 'crest');
@@ -41,7 +41,7 @@ test('GEN-006, BRD-011 mutation rate and new-partner bonus', () => {
 });
 
 test('GEN-007 mutations land on tiers at 50/30/14/5/1, on either side equally', () => {
-  const p = all({ crest: ['Comet', 'Comet'] }), c = [0, 0, 0, 0, 0], side = [0, 0]; let n = 0;
+  const p = all({ crest: ['Plumes', 'Plumes'] }), c = [0, 0, 0, 0, 0], side = [0, 0]; let n = 0;
   for (let i = 0; i < N * 15; i++) { const b = G.breed(p, p, i); for (const m of b.mutated) if (m.slot === 'crest') { n++; side[m.side]++; c[G.tierOf('crest', b.slots.crest[m.side])]++; } }
   [50, 30, 14, 5].forEach((w, t) => near(c[t] / n, w / 99, 0.015, G.TIERS[t]));
   assert.strictEqual(c[4], 0);   // rerolling the same gene is not a mutation
@@ -50,13 +50,13 @@ test('GEN-007 mutations land on tiers at 50/30/14/5/1, on either side equally', 
 
 test('GEN-007 a Legendary can appear by mutation', () => {
   const p = all(); let hit = false;
-  for (let i = 0; i < N * 5 && !hit; i++) hit = G.breed(p, p, i).slots.crest.includes('Comet');
+  for (let i = 0; i < N * 5 && !hit; i++) hit = G.breed(p, p, i).slots.crest.includes('Plumes');
   assert.ok(hit);
 });
 
 test('GEN-012 the new-partner flag is stored and replays the same offspring', () => {
   const a = G.wild('A', 'x', 1), b = G.wild('A', 'y', 2);
-  for (let i = 0; i < 500; i++) { const c = G.breed(a, b, i, { novel: i % 2 === 0 }); assert.deepStrictEqual(G.breed(a, b, c.seed, { novel: c.novel }), c); }
+  for (let i = 0; i < 500; i++) { const c = G.breed(a, b, i, { novel: i % 2 === 0, boost: 1 + i % 3 / 10 }); assert.deepStrictEqual(G.breed(a, b, c.seed, { novel: c.novel, boost: c.boost }), c); }
 });
 
 test('GEN-018 previews never show a gene the parents lack', () => {

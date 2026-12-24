@@ -78,3 +78,9 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-23: Encounters list lasts 24 hours. Descendant count covers all generations. Releasing needs a press and hold. Who: Claude. Why: settles small open questions with the simplest safe answer.
 - 2026-12-23: Build the fun first: a playable core loop comes before servers and Bluetooth. Who: Claude. Why: if hatching and breeding aren't fun with pretend players, real ones won't fix it.
 - 2026-12-23: Creatures look closer to classic creature-collecting games but rendered more realistically, with better shading and 3D effects. Who: Ryan. Why: liked the first playable and wants more depth and realism. Every design stays original (CRE-008).
+- 2026-12-24: Circles are the most important social feature. Who: Ryan. Why: TBD (Ryan).
+- 2026-12-24: Creatures have only living parts. No food, inanimate objects, or nature components. The genes Sprout, Crystal, Comet, Frond, Petals and Pollen became Feelers, Spire, Plumes, Fan, Rings and Sparks. Who: Ryan (rule), Claude (genes). Why: TBD (Ryan).
+- 2026-12-24: A circle is a place where members' creatures live, not a list or a score. Who: Claude. Why: a child can see a community; numbers alone feel like homework, and a shared home gives a reason to visit.
+- 2026-12-24: Liveliness counts four things, each capped, so no member can drag it down and size stops mattering after 8. Who: Claude. Why: keeps newcomers welcome and small groups viable, as Ryan's size curve asks.
+- 2026-12-24: Quests are built from pairings that already exist in the circle. Who: Claude. Why: an impossible quest would blame the group; this one is always a puzzle they can solve.
+- 2026-12-24: Species are photographed in layers and colored by genes, replacing live 3D sculpting. Eye genes became colors. Who: Claude. Why: brings the look Ryan approved into the game, and runs on slow phones.

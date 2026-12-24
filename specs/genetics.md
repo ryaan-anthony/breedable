@@ -12,7 +12,7 @@ Status: Agreed. Server authority: TEC-002. Genome fixed after hatch: COL-003. Sa
 - GEN-009 Agreed: A creature is as rare as the rarest gene you can see on it.
 - GEN-010 Agreed: Same-species parents produce that species.
 - GEN-011 Agreed: Cross-species parents (same genus, BRD-001) produce an offspring of one parent's species, chosen 50/50. Hybrids deferred to specs/hybrids.md.
-- GEN-012 Agreed: Offspring genome = f(parent genomes, seed, algorithm version, new-partner bonus on or off). Store seed, version and bonus flag on the offspring. Same inputs reproduce the same genome.
+- GEN-012 Agreed: Offspring genome = f(parent genomes, seed, algorithm version, new-partner bonus on or off, circle boost). Store seed, version, bonus flag and boost on the offspring. Same inputs reproduce the same genome.
 - GEN-013 Agreed: Every visible gene has a visible effect. Drawing rules: specs/creatures.md.
 - GEN-014 Agreed: Unit tests and statistical tests cover inheritance ratios and mutation rates (QLT-009, QLT-010).
 - GEN-015 Agreed: A creature's hidden gene shows as "?" to players until an offspring shows it. The hatch screen shows which parent each look came from and marks hidden genes and mutations.
@@ -23,10 +23,10 @@ Status: Agreed. Server authority: TEC-002. Genome fixed after hatch: COL-003. Sa
 ## Gene list
 Most to least dominant. C Common, U Uncommon, R Rare, E Epic, L Legendary.
 - Color (codominant): Clay C, Fern C, Sky C, Honey C, Plum U, Coral U, Frost R, Midnight E, Sunrise L
-- Pattern: Plain C, Spots C, Stripes U, Patches U, Swirls R, Petals R, Stars E
+- Pattern: Plain C, Spots C, Stripes U, Patches U, Swirls R, Rings R, Stars E
 - Pattern color: Cream C, Cocoa C, Berry U, Mint U, Gold R, Glow E
-- Eyes: Round C, Sleepy C, Sparkle U, Cat R, Moon E
-- Crest: Tuft C, Nubs C, Sprout U, Curls U, Antlers R, Crystal E, Comet L
-- Tail: Stub C, Puff C, Frond U, Ribbon R, Lantern E
+- Eyes: Hazel C, Blue C, Violet U, Green R, Silver E
+- Crest: Tuft C, Nubs C, Feelers U, Curls U, Antlers R, Spire E, Plumes L
+- Tail: Stub C, Puff C, Fan U, Ribbon R, Lantern E
 - Size: Medium C, Little C, Large U
-- Aura: None C, Pollen U, Bubbles R, Fireflies E, Aurora L
+- Aura: None C, Sparks U, Bubbles R, Fireflies E, Aurora L

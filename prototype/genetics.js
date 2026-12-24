@@ -1,5 +1,5 @@
 // Breedable genetics engine. Pure functions, no DOM. Runs in the browser and in Node.
-// Same parents + seed + version + new-partner flag always give the same child (GEN-012).
+// Same parents + seed + version + new-partner flag + circle boost always give the same child (GEN-012).
 (function (root) {
   const VERSION = 1;
   const TIERS = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
@@ -12,13 +12,13 @@
   // Each entry is [name, tier index].
   const SLOTS = {
     color: { label: 'Color', codominant: true, alleles: [['Clay', 0], ['Fern', 0], ['Sky', 0], ['Honey', 0], ['Plum', 1], ['Coral', 1], ['Frost', 2], ['Midnight', 3], ['Sunrise', 4]] },
-    pattern: { label: 'Pattern', alleles: [['Plain', 0], ['Spots', 0], ['Stripes', 1], ['Patches', 1], ['Swirls', 2], ['Petals', 2], ['Stars', 3]] },
+    pattern: { label: 'Pattern', alleles: [['Plain', 0], ['Spots', 0], ['Stripes', 1], ['Patches', 1], ['Swirls', 2], ['Rings', 2], ['Stars', 3]] },
     ink: { label: 'Pattern color', alleles: [['Cream', 0], ['Cocoa', 0], ['Berry', 1], ['Mint', 1], ['Gold', 2], ['Glow', 3]] },
-    eyes: { label: 'Eyes', alleles: [['Round', 0], ['Sleepy', 0], ['Sparkle', 1], ['Cat', 2], ['Moon', 3]] },
-    crest: { label: 'Crest', alleles: [['Tuft', 0], ['Nubs', 0], ['Sprout', 1], ['Curls', 1], ['Antlers', 2], ['Crystal', 3], ['Comet', 4]] },
-    tail: { label: 'Tail', alleles: [['Stub', 0], ['Puff', 0], ['Frond', 1], ['Ribbon', 2], ['Lantern', 3]] },
+    eyes: { label: 'Eyes', alleles: [['Hazel', 0], ['Blue', 0], ['Violet', 1], ['Green', 2], ['Silver', 3]] },
+    crest: { label: 'Crest', alleles: [['Tuft', 0], ['Nubs', 0], ['Feelers', 1], ['Curls', 1], ['Antlers', 2], ['Spire', 3], ['Plumes', 4]] },
+    tail: { label: 'Tail', alleles: [['Stub', 0], ['Puff', 0], ['Fan', 1], ['Ribbon', 2], ['Lantern', 3]] },
     size: { label: 'Size', alleles: [['Medium', 0], ['Little', 0], ['Large', 1]] },
-    aura: { label: 'Aura', alleles: [['None', 0], ['Pollen', 1], ['Bubbles', 2], ['Fireflies', 3], ['Aurora', 4]] },
+    aura: { label: 'Aura', alleles: [['None', 0], ['Sparks', 1], ['Bubbles', 2], ['Fireflies', 3], ['Aurora', 4]] },
   };
   const KEYS = Object.keys(SLOTS);
   const rank = (slot, name) => SLOTS[slot].alleles.findIndex(a => a[0] === name);
@@ -88,7 +88,7 @@
   function breed(first, second, seed, opts = {}) {
     if (first.genus !== second.genus) throw new Error('BRD-001: same genus only');
     const r = rng(seed), slots = {}, mutated = [];
-    const novel = !!opts.novel, chance = opts.preview ? 0 : MUTATION * (novel ? NOVELTY : 1);
+    const novel = !!opts.novel, boost = opts.boost || 1, chance = opts.preview ? 0 : MUTATION * (novel ? NOVELTY : 1) * boost;   // boost: a lively circle (CIR-022)
     for (const k of KEYS) {
       const pair = [first.slots[k][r() < 0.5 ? 0 : 1], second.slots[k][r() < 0.5 ? 0 : 1]];
       if (r() < chance) {
@@ -98,7 +98,7 @@
       slots[k] = pair;           // [from first, from second]
     }
     const species = r() < 0.5 ? first.species : second.species;   // GEN-011
-    return { genus: first.genus, species, slots, seed, version: VERSION, novel, mutated };
+    return { genus: first.genus, species, slots, seed, version: VERSION, novel, boost, mutated };
   }
 
   // Where each visible look came from, and which hidden genes it gives away (GEN-015).
