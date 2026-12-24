@@ -23,10 +23,10 @@ Status: Agreed. Server authority: TEC-002. Genome fixed after hatch: COL-003. Sa
 ## Gene list
 Most to least dominant. C Common, U Uncommon, R Rare, E Epic, L Legendary.
 - Color (codominant): Clay C, Fern C, Sky C, Honey C, Plum U, Coral U, Frost R, Midnight E, Sunrise L
-- Pattern: Plain C, Spots C, Stripes U, Patches U, Swirls R, Petals R, Stars E
+- Pattern: Plain C, Spots C, Stripes U, Patches U, Swirls R, Rings R, Stars E
 - Pattern color: Cream C, Cocoa C, Berry U, Mint U, Gold R, Glow E
-- Eyes: Round C, Sleepy C, Sparkle U, Cat R, Moon E
-- Crest: Tuft C, Nubs C, Sprout U, Curls U, Antlers R, Crystal E, Comet L
-- Tail: Stub C, Puff C, Frond U, Ribbon R, Lantern E
+- Eyes: Hazel C, Blue C, Violet U, Green R, Silver E
+- Crest: Tuft C, Nubs C, Feelers U, Curls U, Antlers R, Spire E, Plumes L
+- Tail: Stub C, Puff C, Fan U, Ribbon R, Lantern E
 - Size: Medium C, Little C, Large U
-- Aura: None C, Pollen U, Bubbles R, Fireflies E, Aurora L
+- Aura: None C, Sparks U, Bubbles R, Fireflies E, Aurora L
