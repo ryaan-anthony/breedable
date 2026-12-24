@@ -70,7 +70,8 @@ def sculpt(name):
     w.fy = {'ball': .74, 'egg': .6, 'pear': .47, 'loaf': .63, 'square': .64, 'lobes': .58, 'nut': .57, 'dome': .77}[q['body']]; r.choice([0, 1, 2]); H.arms(w, q['arms'], sx, sz, r); H.feet(w, q['feet'], sx, r)
     if q['top'] == 'earhands':                     # these ears are the family, not a gene
         s = 'b' if r.random() < .5 else 'a'; r.random(); w.p(s, [(.3, 0, tz - .2), (.72, -.02, tz + .12), (1.02, -.1, tz - .3), (1.06, -.2, sz + .1)], [.11, .12, .1, .09], None, 1); [w.e('d', (1.08 + dx, -.26, sz + dz), .1 if dz else .15, m=1) for dx, dz in ((0, 0), (-.13, -.1), (0, -.15), (.13, -.1))]
-    elif q['top'] in ('paddles', 'flops'): H.top(w, q['top'], tz, hw, r)
+    elif q['top'] in ('paddles', 'flops', 'spiky', 'tall', 'dishes', 'buttons'):   # so are other ears
+        H.top(w, q['top'], tz, hw, r)
     else: r.random()                               # keeps each face as it was picked
     mk = q['mark']; cz = (fz + .3) / 2 - .05       # belly, mask and fades belong to the species; markings come from genes
     if mk == 'belly': w.patch('c', (0, -w.fy, min(cz, fz - .52)), (sx * .62, .6, .36), .1, 0, 0)

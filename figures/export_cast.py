@@ -10,6 +10,7 @@ def entry(n):
     i = H.ORDER.index(n); q = H.recipe(i); fam = H.FAM[i // 10]; todo = []
     if q['body'] not in BODIES: todo.append(f"body {q['body']}")
     if fam == 'Drifters': todo.append('floating, with ' + q['under'] if q['under'] != 'none' else 'floating')
+    if q['feet'] in ('stilts', 'springs'): todo.append('taller frame for long legs')
     if fam == 'Topknots': todo.append('signature top')
     if fam == 'Bigtails': todo.append('signature tail')
     if q['mark'] == 'halves': todo.append('two-tone halves')

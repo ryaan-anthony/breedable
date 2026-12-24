@@ -14,11 +14,11 @@ Each family is a genus (CRE-002). The sign below appears on every member and is 
 
 ## Building one
 - CAST-020 Agreed: The reference picture is the target. Body, face, skin, arms, feet and family sign must match it.
-- CAST-021 Agreed: Color, markings, crest, tail and eye color come from genes, so they differ from the picture. Belly, mask, dipped feet, colored top and two-tone halves stay with the species. Spots, stripes, rings and freckles do not.
+- CAST-021 Agreed: Color, markings, crest, tail and eye color come from genes, so they differ from the picture. Ears, belly, mask, dipped feet, colored top and two-tone halves stay with the species. Spots, stripes, rings and freckles do not.
 - CAST-022 Agreed: Every species ships 18 pictures: 4 faces (still, happy, its own mood, closed), 7 crests, 5 tails, and 2 holding the 6 markings.
 - CAST-023 Agreed: Every species has its own mood, chosen to fit its line.
 - CAST-024 Agreed: Done when all 9 colors, 7 crests, 5 tails and 6 markings have been looked at on it, eyes stay clear (CRE-005), it reads at 80 px (CRE-004), and nothing is cut off at the edge.
-- CAST-025 Agreed: `needs` in cast.yml lists what the tools can't do yet for that species. An empty list means it can be photographed today, once it has a mood.
+- CAST-025 Agreed: `needs` in cast.yml lists what the tools can't do yet for that species. An empty list means a test shoot worked and it only needs a mood.
 
 ## Open
 - CAST-030 Proposed: Topknots and Bigtails already have a showy top or tail. How do the crest and tail genes show on them?

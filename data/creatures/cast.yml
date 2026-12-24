@@ -390,7 +390,7 @@ Wobblers:
     iris: blue
     seed: 30
     number: 31
-    needs: [body tall]
+    needs: [body tall, taller frame for long legs]
   Jiggit:
     release: later
     line: Dances to silence.
@@ -430,7 +430,7 @@ Wobblers:
     iris: red
     seed: 35
     number: 36
-    needs: [body cone, two-tone halves, skin soft bumps]
+    needs: [body cone, taller frame for long legs, two-tone halves, skin soft bumps]
   Rockabo:
     release: later
     line: Rocks itself to sleep standing.
@@ -470,7 +470,7 @@ Wobblers:
     iris: teal
     seed: 38
     number: 39
-    needs: [body lean]
+    needs: [body lean, taller frame for long legs]
   Hobnob:
     release: later
     line: Knows everybody. Forgets every name.
@@ -1220,7 +1220,7 @@ Oddlets:
     iris: red
     seed: 85
     number: 86
-    needs: [body stack, skin crinkles]
+    needs: [body stack, taller frame for long legs, skin crinkles]
   Glonk:
     release: next
     line: The noise it makes is glonk.
@@ -1240,7 +1240,7 @@ Oddlets:
     iris: orange
     seed: 88
     number: 89
-    needs: []
+    needs: [taller frame for long legs]
 Bigtails:
   Swooshi:
     release: later
