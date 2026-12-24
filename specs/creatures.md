@@ -10,3 +10,4 @@ Status: Agreed. Names: specs/names.md. Genes: specs/genetics.md.
 - CRE-007 Agreed: Eggs show the hatchling's colors and nothing else.
 - CRE-008 Agreed: Original designs only. No resemblance to existing franchise characters.
 - CRE-009 Agreed: Idle motion is gentle and stops when the device asks for reduced motion (QLT-008).
+- CRE-011 Agreed: Every body part is something an animal could grow: fur, feathers, fins, horns, shells, wings, markings, glow. No food, no objects such as tools or instruments, and no leaves, rocks or crystals.
