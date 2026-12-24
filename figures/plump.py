@@ -33,9 +33,9 @@ def iris_mat(ri, rp):
     b = g.add('BsdfPrincipled', {'Base Color': c, 'Roughness': .45, 'Specular IOR Level': .2, 'Emission Color': c, 'Emission Strength': em, 'Normal': g.add('Bump', {'Height': fib, 'Strength': .5, 'Distance': .01}).outputs[0]}); g.l.new(b.outputs[0], out.inputs[0]); return m
 def wet_mat():
     m = bpy.data.materials.new('cornea'); g = N(m); out = g.add('OutputMaterial'); f = g.add('Fresnel', {'IOR': 1.5}).outputs[0]; x = g.add('MixShader', {0: g.math('ADD', .015, g.math('MULTIPLY', f, 1.0), clamp=True)}); g.l.new(g.add('BsdfTransparent').outputs[0], x.inputs[1]); g.l.new(g.add('BsdfGlossy', {'Roughness': .015}).outputs[0], x.inputs[2]); g.l.new(x.outputs[0], out.inputs[0]); return m
-def soul(S, x, z, s, viewer, base, dark, R=.288, ri=.24, rp=.143, open_=.226, low=.214, sweet=.07):
+def soul(S, x, z, s, viewer, base, dark, R=.288, ri=.24, rp=.143, open_=.252, low=.226, sweet=.09):
     """An eye with depth: pupil, recessed iris, clear wet surface, and soft lids that carry the expression."""
-    p, k = S.ray((x, -4, z), (0, 1, 0)); f = (k * .16 + V((0, -1, 0)) * .84).normalized(); F = Matrix.Translation(p - f * .182) @ frame(f, V((0, 0, 1)).cross(f)); T = Matrix.Diagonal((1, 1.07, 1, 1)); o = F.translation; g = (viewer - o).normalized(); g = (g * .75 + f * .25).normalized(); G = Matrix.Translation(o) @ frame(g, V((0, 0, 1)).cross(g)) @ T
+    p, k = S.ray((x, -4, z), (0, 1, 0)); f = (k * .16 + V((0, -1, 0)) * .84).normalized(); F = Matrix.Translation(p - f * .138) @ frame(f, V((0, 0, 1)).cross(f)); T = Matrix.Diagonal((1, 1.07, 1, 1)); o = F.translation; g = (viewer - o).normalized(); g = (g * .75 + f * .25).normalized(); G = Matrix.Translation(o) @ frame(g, V((0, 0, 1)).cross(g)) @ T
     bm = bmesh.new(); rho = np.concatenate([np.linspace(.001, rp, 8), np.linspace(rp * 1.02, ri, 26), ri + (R * .965 - ri) * np.sin(np.linspace(.03, 1, 22) * pi / 2)]); n = 160; r0 = R * .965; zr = math.sqrt(r0 * r0 - ri * ri); rows = []
     for r in rho: h = zr - .1 if r < rp else (zr - .008 - .034 * (1 - (r - rp) / (ri - rp)) ** .8 if r <= ri else math.sqrt(max(0, r0 * r0 - r * r))); rows.append([bm.verts.new((r * math.cos(a), r * math.sin(a), h)) for a in np.linspace(0, 2 * pi, n, False)])
     for a, b in zip(rows, rows[1:]):
@@ -52,7 +52,7 @@ def soul(S, x, z, s, viewer, base, dark, R=.288, ri=.24, rp=.143, open_=.226, lo
             lo, hi_ = 0., pi / 2; d = V((math.cos(th), sg * math.sin(th), 0))
             for _ in range(30): md = (lo + hi_) / 2; pt = (d * math.sin(md) + V((0, 0, math.cos(md)))) * Q; lo, hi_ = (md, hi_) if nn.dot(pt) < c0 else (lo, md)
             edge_.append(FT @ (pt * 1.004))
-        tube(edge_, [(.0125 if sg > 0 else .0075) * math.sin(pi * (i + 1) / 61) ** .4 for i in range(60)], mat('#2b110d', rough=.18, coat=.8), 6)
+        tube(edge_, [(.0095 if sg > 0 else .0075) * math.sin(pi * (i + 1) / 61) ** .4 for i in range(60)], mat('#2b110d', rough=.18, coat=.8), 6)
         if sg < 0: tube([o + (e - o) * .985 + (FT.to_3x3() @ V((0, .006, 0))) for e in edge_], .006, mat('#fff2ea', rough=.05, coat=1, alpha=.45), 5)
 
 def pebbybun(color='Clay'):
@@ -67,7 +67,7 @@ def pebbybun(color='Clay'):
         for s in (1, -1): e = np.hypot((P[:, 0] - s * X(156)) / (11.5 / U), (P[:, 2] - Z(138)) / (7 / U)); m = edge(1.2, .4, e) * .5 * front; C = C * (1 - m[:, None]) + lin('#ff6f8f') * m[:, None]
         return C
     S = Skin(body); inside = lambda P: np.min([np.hypot((P[:, 0] - s * X(143)) / .218, (P[:, 2] - Z(116)) / .232) + 9 * (P[:, 1] > 0) for s in (1, -1)], 0)
-    q = verts(body); dent = edge(1.06, .9, inside(q)); q[:, 1] += .3 * dent; q[:, 2] += 0; body.data.vertices.foreach_set('co', q.ravel()); body.data.update(); velour(body, skin, 540000, keep=lambda P: (inside(P) > 1.02) * 1.); flat = lambda c: (lambda P: np.tile(c, (len(P), 1)))
+    q = verts(body); dent = edge(1.06, .9, inside(q)); q[:, 1] += .3 * dent + .035 * edge(1.75, 1.0, inside(q)) * (1 - dent) * (np.abs(q[:, 0]) < X(143)); q[:, 2] += 0; body.data.vertices.foreach_set('co', q.ravel()); body.data.update(); velour(body, skin, 540000, keep=lambda P: (inside(P) > 1.02) * 1.); flat = lambda c: (lambda P: np.tile(c, (len(P), 1)))
     front = lambda x, z, up=0.: (lambda p, k: p + k * up)(*S.ray((x, -4, z), (0, 1, 0)))
     for s in (1, -1):
         mir = lambda p: p * (s, 1)
