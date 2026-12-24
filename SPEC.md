@@ -36,6 +36,7 @@ Order: see ROADMAP.md.
 - specs/names.md: genus, species, and username naming
 - specs/genetics.md: genome, traits, rarity, inheritance, mutation
 - specs/creatures.md: how creatures are drawn, genera, species, content scale
+- specs/cast.md: every chosen creature, its family, release and build steps
 - specs/collection.md: collection grid, creature detail, age, lineage
 - specs/breeding.md: pairing rules and offspring
 - specs/encounters.md: encounters list, friend requests, QR friendship, friends list
@@ -47,6 +48,7 @@ Order: see ROADMAP.md.
 
 ## Open questions
 - Names library (specs/names.md) predates the fictional cast: replace its nature-themed genera and names?
+- Topknots and Bigtails: how do crest and tail genes show (CAST-030)?
 - Lawyer review of specs/privacy.md before launch.
 - Pending bonuses (ONB-008): which badges exist, and can any repeat? Suggestions only: first circle joined, first trade, first gift.
 - Crowds: notification limits per hour? Room mode and room size cap?

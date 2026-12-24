@@ -1,0 +1,1424 @@
+# The 71 creatures Ryan chose. Written by figures/export_cast.py; rules in specs/cast.md.
+Bobbins:
+  Mimbo:
+    release: launch
+    line: Laughs a second after everyone else.
+    loved: [design]
+    skin: Fluff
+    skin_recipe: {kind: fluff, L: 0.16}
+    body: dome
+    eyes: pair
+    pupil: round
+    mouth: snoot
+    arms: mitt
+    feet: round
+    top: tuft
+    tail: none
+    mark: belly
+    palette: {main: '#ff7eb6', second: '#7a5cff', pale: '#fff0f7', accent: '#ffe14d'}
+    iris: blue
+    seed: 0
+    number: 1
+  Gubbly:
+    release: later
+    line: Hums when it thinks it is alone.
+    loved: []
+    skin: Glossy skin
+    skin_recipe: {kind: wet}
+    body: square
+    eyes: tiny
+    pupil: round
+    mouth: duck
+    arms: flap
+    feet: toes
+    top: dishes
+    tail: none
+    mark: spots
+    palette: {main: '#ffb52e', second: '#e8437a', pale: '#fff6da', accent: '#4cc9f0'}
+    iris: violet
+    seed: 1
+    number: 2
+    needs: [skin glossy skin]
+  Pomplet:
+    release: later
+    line: Collects hugs. Never returns them.
+    loved: [skin]
+    skin: Down
+    skin_recipe: {kind: down, L: 0.07}
+    body: ball
+    eyes: wide
+    pupil: gecko
+    mouth: stub
+    arms: noodle
+    feet: three
+    top: buttons
+    tail: ball
+    mark: freckles
+    palette: {main: '#ff6a4d', second: '#3fd2c7', pale: '#ffeadf', accent: '#ffe066'}
+    iris: amber
+    seed: 2
+    number: 3
+    needs: []
+  Tibbit:
+    release: later
+    line: Small opinion, large volume.
+    loved: []
+    skin: Smooth skin
+    skin_recipe: {kind: skin}
+    body: egg
+    eyes: close
+    pupil: round
+    mouth: tusk
+    arms: nub
+    feet: flop
+    top: spiky
+    tail: ball
+    mark: stripes
+    palette: {main: '#ffd9ec', second: '#ff5f9e', pale: '#ffffff', accent: '#6fd6ff'}
+    iris: pink
+    seed: 3
+    number: 4
+    needs: []
+  Snozzle:
+    release: launch
+    line: Smells excitement from a mile off.
+    loved: [design, skin]
+    skin: Shag
+    skin_recipe: {kind: shag, L: 0.17}
+    body: lobes
+    eyes: odd
+    pupil: wide
+    mouth: cone
+    arms: up
+    feet: one
+    top: paddles
+    tail: none
+    mark: mask
+    palette: {main: '#5b3fa8', second: '#ffb84d', pale: '#e9defc', accent: '#4de3e0'}
+    iris: gold
+    seed: 4
+    number: 5
+  Wumby:
+    release: later
+    line: Falls over on purpose.
+    loved: []
+    skin: Feathers
+    skin_recipe: {kind: plume, size: 0.24}
+    body: ball
+    eyes: big
+    pupil: round
+    mouth: smile
+    arms: wave
+    feet: round
+    top: bobbles
+    tail: none
+    mark: mask
+    palette: {main: '#7fd66b', second: '#ff6fa8', pale: '#f3ffe9', accent: '#5a6cff'}
+    iris: brown
+    seed: 5
+    number: 6
+    needs: [skin feathers]
+  Dorbit:
+    release: launch
+    line: Spins twice before sitting down.
+    loved: [design]
+    skin: Scales
+    skin_recipe: {kind: scales, size: 0.17}
+    body: square
+    eyes: tiny
+    pupil: slit
+    mouth: tongue
+    arms: noodle
+    feet: round
+    top: flops
+    tail: none
+    mark: socks
+    palette: {main: '#ff5e7e', second: '#5ad1ff', pale: '#ffe9ed', accent: '#ffe37a'}
+    iris: green
+    seed: 7
+    number: 8
+  Mooshi:
+    release: launch
+    line: Leans on people it trusts.
+    loved: [design, skin]
+    skin: Pearl skin
+    skin_recipe: {kind: pearl}
+    body: egg
+    eyes: big
+    pupil: round
+    mouth: buck
+    arms: up
+    feet: flop
+    top: nubs
+    tail: none
+    mark: belly
+    palette: {main: '#ff8fd0', second: '#38c6b4', pale: '#fff0fa', accent: '#7a6cff'}
+    iris: ice
+    seed: 8
+    number: 9
+Earhands:
+  Flibbit:
+    release: launch
+    line: Waves at itself in puddles.
+    loved: [design, skin]
+    skin: Lumps
+    skin_recipe: {kind: lumps, sp: 0.27, h: 0.075}
+    body: ball
+    eyes: close
+    pupil: slit
+    mouth: stub
+    arms: none
+    feet: flop
+    top: earhands
+    tail: none
+    mark: socks
+    palette: {main: '#6fe0d2', second: '#f7657d', pale: '#f0fffc', accent: '#ffcf4a'}
+    iris: gold
+    seed: 14
+    number: 15
+  Earlo:
+    release: launch
+    line: Heard that. And that.
+    loved: [design, skin]
+    skin: Fur
+    skin_recipe: {kind: fur, L: 0.09}
+    body: nut
+    eyes: odd
+    pupil: key
+    mouth: duck
+    arms: none
+    feet: flop
+    top: earhands
+    tail: none
+    mark: belly
+    palette: {main: '#ff7eb6', second: '#7a5cff', pale: '#fff0f7', accent: '#ffe14d'}
+    iris: red
+    seed: 16
+    number: 17
+  Zuzzle:
+    release: launch
+    line: Fans its friends when it is hot.
+    loved: [design, skin]
+    skin: Soft spikes
+    skin_recipe: {kind: spikes, sp: 0.2, L: 0.15, r: 0.05, tip: d, lean: 0.2}
+    body: ball
+    eyes: close
+    pupil: round
+    mouth: smirk
+    arms: none
+    feet: toes
+    top: earhands
+    tail: none
+    mark: rings
+    palette: {main: '#ffb52e', second: '#e8437a', pale: '#fff6da', accent: '#4cc9f0'}
+    iris: orange
+    seed: 17
+    number: 18
+  Flopsom:
+    release: launch
+    line: Trips over its own hello.
+    loved: []
+    skin: Wool
+    skin_recipe: {kind: wool}
+    body: egg
+    eyes: pair
+    pupil: round
+    mouth: snoot
+    arms: none
+    feet: three
+    top: earhands
+    tail: none
+    mark: dip
+    palette: {main: '#ffd9ec', second: '#ff5f9e', pale: '#ffffff', accent: '#6fd6ff'}
+    iris: blue
+    seed: 19
+    number: 20
+Peepers:
+  Ogglet:
+    release: later
+    line: Sees both sides of every argument.
+    loved: []
+    skin: Wool
+    skin_recipe: {kind: wool}
+    body: cone
+    eyes: one
+    pupil: wide
+    mouth: oh
+    arms: flap
+    feet: three
+    top: nubs
+    tail: ball
+    mark: stripes
+    palette: {main: '#e84393', second: '#ffd95a', pale: '#ffe8f4', accent: '#52e0c4'}
+    iris: amber
+    seed: 20
+    number: 21
+    needs: [body cone]
+  Triptik:
+    release: later
+    line: The middle one is the suspicious one.
+    loved: [design]
+    skin: Fluff
+    skin_recipe: {kind: fluff, L: 0.16}
+    body: dome
+    eyes: one
+    pupil: cat
+    mouth: smile
+    arms: wave
+    feet: toes
+    top: none
+    tail: none
+    mark: halves
+    palette: {main: '#c6b6ff', second: '#ff9d5c', pale: '#f7f4ff', accent: '#3fcf9e'}
+    iris: violet
+    seed: 22
+    number: 23
+    needs: [two-tone halves]
+  Glimpy:
+    release: launch
+    line: Peeks first, asks later.
+    loved: [design, skin]
+    skin: Down
+    skin_recipe: {kind: down, L: 0.07}
+    body: square
+    eyes: bump
+    pupil: round
+    mouth: duck
+    arms: none
+    feet: round
+    top: none
+    tail: fan
+    mark: belly
+    palette: {main: '#35d0ba', second: '#ff6f61', pale: '#eafff8', accent: '#ffd166'}
+    iris: grey
+    seed: 24
+    number: 25
+  Quizzle:
+    release: launch
+    line: Raises an eyebrow it does not have.
+    loved: [design, skin]
+    skin: Smooth skin
+    skin_recipe: {kind: skin}
+    body: egg
+    eyes: odd
+    pupil: gecko
+    mouth: cone
+    arms: mitt
+    feet: flop
+    top: nubs
+    tail: curl
+    mark: freckles
+    palette: {main: '#4aa8ff', second: '#ffd23f', pale: '#eef8ff', accent: '#ff6b8b'}
+    iris: green
+    seed: 25
+    number: 26
+  Lookalo:
+    release: launch
+    line: Watching. Fondly.
+    loved: [design, skin]
+    skin: Shag
+    skin_recipe: {kind: shag, L: 0.17}
+    body: ball
+    eyes: stalks
+    pupil: round
+    mouth: smirk
+    arms: nub
+    feet: toes
+    top: tuft
+    tail: flat
+    mark: freckles
+    palette: {main: '#d59bff', second: '#4f7cff', pale: '#fbf2ff', accent: '#ffc24b'}
+    iris: green
+    seed: 26
+    number: 27
+  Squintle:
+    release: later
+    line: Always reading the small print.
+    loved: []
+    skin: Velvet
+    skin_recipe: {kind: fuzz, L: 0.045}
+    body: nut
+    eyes: three
+    pupil: key
+    mouth: tongue
+    arms: noodle
+    feet: three
+    top: none
+    tail: beads
+    mark: belly
+    palette: {main: '#9fe8ff', second: '#ff7a9c', pale: '#f5fdff', accent: '#8c6bff'}
+    iris: gold
+    seed: 28
+    number: 29
+    needs: [skin velvet]
+  Fivesy:
+    release: launch
+    line: Counts everything in fives.
+    loved: [design, skin]
+    skin: Scales
+    skin_recipe: {kind: scales, size: 0.17}
+    body: pear
+    eyes: bump
+    pupil: slit
+    mouth: buck
+    arms: mitt
+    feet: round
+    top: none
+    tail: none
+    mark: socks
+    palette: {main: '#fff3d6', second: '#ff8a5c', pale: '#ffffff', accent: '#53c7f5'}
+    iris: ice
+    seed: 29
+    number: 30
+Wobblers:
+  Bumbo:
+    release: next
+    line: Gravity is more of a suggestion.
+    loved: [design, skin]
+    skin: Scales
+    skin_recipe: {kind: scales, size: 0.17}
+    body: tall
+    eyes: pair
+    pupil: round
+    mouth: smirk
+    arms: nub
+    feet: stilts
+    top: unihorn
+    tail: flat
+    mark: dip
+    palette: {main: '#ff5e7e', second: '#5ad1ff', pale: '#ffe9ed', accent: '#ffe37a'}
+    iris: blue
+    seed: 30
+    number: 31
+    needs: [body tall, taller frame for long legs]
+  Jiggit:
+    release: later
+    line: Dances to silence.
+    loved: [design]
+    skin: Pearl skin
+    skin_recipe: {kind: pearl}
+    body: pear
+    eyes: tiny
+    pupil: round
+    mouth: duck
+    arms: up
+    feet: round
+    top: buttons
+    tail: none
+    mark: belly
+    palette: {main: '#ff8fd0', second: '#38c6b4', pale: '#fff0fa', accent: '#7a6cff'}
+    iris: grey
+    seed: 31
+    number: 32
+    needs: []
+  Tottle:
+    release: later
+    line: Late, but charming about it.
+    loved: []
+    skin: Soft bumps
+    skin_recipe: {kind: bumps, sp: 0.15, h: 0.03, tip: c}
+    body: cone
+    eyes: close
+    pupil: slit
+    mouth: onetooth
+    arms: up
+    feet: springs
+    top: bobbles
+    tail: curl
+    mark: halves
+    palette: {main: '#ff9a76', second: '#8a4fd6', pale: '#fff1e6', accent: '#7df0c8'}
+    iris: red
+    seed: 35
+    number: 36
+    needs: [body cone, taller frame for long legs, two-tone halves, skin soft bumps]
+  Rockabo:
+    release: later
+    line: Rocks itself to sleep standing.
+    loved: []
+    skin: Lumps
+    skin_recipe: {kind: lumps, sp: 0.27, h: 0.075}
+    body: tall
+    eyes: odd
+    pupil: round
+    mouth: smile
+    arms: noodle
+    feet: one
+    top: spiky
+    tail: ball
+    mark: mask
+    palette: {main: '#e84393', second: '#ffd95a', pale: '#ffe8f4', accent: '#52e0c4'}
+    iris: pink
+    seed: 36
+    number: 37
+    needs: [body tall]
+  Doddle:
+    release: later
+    line: Takes the long way, twice.
+    loved: []
+    skin: Fur
+    skin_recipe: {kind: fur, L: 0.09}
+    body: lean
+    eyes: close
+    pupil: round
+    mouth: tongue
+    arms: nub
+    feet: stilts
+    top: horns
+    tail: none
+    mark: belly
+    palette: {main: '#c6b6ff', second: '#ff9d5c', pale: '#f7f4ff', accent: '#3fcf9e'}
+    iris: teal
+    seed: 38
+    number: 39
+    needs: [body lean, taller frame for long legs]
+  Hobnob:
+    release: later
+    line: Knows everybody. Forgets every name.
+    loved: []
+    skin: Soft spikes
+    skin_recipe: {kind: spikes, sp: 0.2, L: 0.15, r: 0.05, tip: d, lean: 0.2}
+    body: pear
+    eyes: big
+    pupil: round
+    mouth: stub
+    arms: none
+    feet: round
+    top: tall
+    tail: beads
+    mark: belly
+    palette: {main: '#a24fd0', second: '#ffcbe6', pale: '#f3e2ff', accent: '#76f0a0'}
+    iris: red
+    seed: 39
+    number: 40
+    needs: []
+Loafers:
+  Squonkle:
+    release: later
+    line: Professionally comfortable.
+    loved: []
+    skin: Soft spikes
+    skin_recipe: {kind: spikes, sp: 0.2, L: 0.15, r: 0.05, tip: d, lean: 0.2}
+    body: dome
+    eyes: close
+    pupil: round
+    mouth: onetooth
+    arms: nub
+    feet: many
+    top: horns
+    tail: none
+    mark: dip
+    palette: {main: '#ffb52e', second: '#e8437a', pale: '#fff6da', accent: '#4cc9f0'}
+    iris: brown
+    seed: 40
+    number: 41
+    needs: []
+  Plomp:
+    release: later
+    line: Sat down in March.
+    loved: []
+    skin: Crinkles
+    skin_recipe: {kind: wrinkle, sp: 0.17}
+    body: loaf
+    eyes: big
+    pupil: cat
+    mouth: duck
+    arms: none
+    feet: toes
+    top: unihorn
+    tail: curl
+    mark: rings
+    palette: {main: '#ff6a4d', second: '#3fd2c7', pale: '#ffeadf', accent: '#ffe066'}
+    iris: grey
+    seed: 41
+    number: 42
+    needs: [skin crinkles]
+  Lollop:
+    release: later
+    line: Moves only for snacks and thunder.
+    loved: []
+    skin: Fluff
+    skin_recipe: {kind: fluff, L: 0.16}
+    body: dome
+    eyes: pair
+    pupil: cat
+    mouth: smirk
+    arms: none
+    feet: many
+    top: tall
+    tail: beads
+    mark: mask
+    palette: {main: '#7fd66b', second: '#ff6fa8', pale: '#f3ffe9', accent: '#5a6cff'}
+    iris: gold
+    seed: 44
+    number: 45
+    needs: []
+  Mellozo:
+    release: later
+    line: Has already forgiven you.
+    loved: []
+    skin: Glossy skin
+    skin_recipe: {kind: wet}
+    body: loaf
+    eyes: wide
+    pupil: slit
+    mouth: snoot
+    arms: nub
+    feet: round
+    top: buttons
+    tail: ball
+    mark: freckles
+    palette: {main: '#ffc6a0', second: '#4db6a8', pale: '#fff7ee', accent: '#e65ca8'}
+    iris: amber
+    seed: 45
+    number: 46
+    needs: [skin glossy skin]
+  Drowzle:
+    release: later
+    line: Blinks one eye at a time to save energy.
+    loved: []
+    skin: Down
+    skin_recipe: {kind: down, L: 0.07}
+    body: loaf
+    eyes: big
+    pupil: wide
+    mouth: oh
+    arms: none
+    feet: toes
+    top: paddles
+    tail: flat
+    mark: stripes
+    palette: {main: '#ff5e7e', second: '#5ad1ff', pale: '#ffe9ed', accent: '#ffe37a'}
+    iris: teal
+    seed: 46
+    number: 47
+    needs: []
+  Lazlump:
+    release: later
+    line: Will help tomorrow.
+    loved: []
+    skin: Smooth skin
+    skin_recipe: {kind: skin}
+    body: dome
+    eyes: pair
+    pupil: round
+    mouth: wavy
+    arms: nub
+    feet: none
+    top: curl
+    tail: curl
+    mark: spots
+    palette: {main: '#ff8fd0', second: '#38c6b4', pale: '#fff0fa', accent: '#7a6cff'}
+    iris: orange
+    seed: 47
+    number: 48
+    needs: []
+  Cushby:
+    release: later
+    line: Best seat in the house. It is the seat.
+    loved: []
+    skin: Shag
+    skin_recipe: {kind: shag, L: 0.17}
+    body: dome
+    eyes: close
+    pupil: round
+    mouth: stub
+    arms: none
+    feet: round
+    top: nubs
+    tail: none
+    mark: plain
+    palette: {main: '#8f6bff', second: '#2ee6c5', pale: '#f3edff', accent: '#ff9ad5'}
+    iris: ice
+    seed: 48
+    number: 49
+    needs: []
+Drifters:
+  Aerobo:
+    release: later
+    line: Afraid of heights. Copes.
+    loved: []
+    skin: Scales
+    skin_recipe: {kind: scales, size: 0.17}
+    body: ball
+    eyes: pair
+    pupil: round
+    mouth: stub
+    arms: nub
+    feet: none
+    top: buttons
+    tail: curl
+    mark: stripes
+    under: fringe
+    palette: {main: '#fff3d6', second: '#ff8a5c', pale: '#ffffff', accent: '#53c7f5'}
+    iris: orange
+    seed: 52
+    number: 53
+    needs: ['floating, with fringe']
+  Bobadrift:
+    release: later
+    line: Follows people home, politely.
+    loved: []
+    skin: Jelly
+    skin_recipe: {kind: jelly}
+    body: egg
+    eyes: odd
+    pupil: key
+    mouth: duck
+    arms: none
+    feet: none
+    top: tall
+    tail: fan
+    mark: spots
+    under: bubbles
+    palette: {main: '#f4e04d', second: '#3aa0e8', pale: '#fffde0', accent: '#ff7ac0'}
+    iris: violet
+    seed: 54
+    number: 55
+    needs: ['floating, with bubbles', skin jelly]
+  Zephlo:
+    release: later
+    line: Never in the same photo twice.
+    loved: []
+    skin: Velvet
+    skin_recipe: {kind: fuzz, L: 0.045}
+    body: drop
+    eyes: big
+    pupil: round
+    mouth: onetooth
+    arms: nub
+    feet: none
+    top: dishes
+    tail: none
+    mark: belly
+    under: point
+    palette: {main: '#ffb52e', second: '#e8437a', pale: '#fff6da', accent: '#4cc9f0'}
+    iris: gold
+    seed: 56
+    number: 57
+    needs: [body drop, 'floating, with point', skin velvet]
+  Nimbo:
+    release: later
+    line: Bumps into ceilings and apologizes.
+    loved: []
+    skin: Soft bumps
+    skin_recipe: {kind: bumps, sp: 0.15, h: 0.03, tip: c}
+    body: ball
+    eyes: close
+    pupil: round
+    mouth: tusk
+    arms: flap
+    feet: none
+    top: horns
+    tail: none
+    mark: plain
+    under: fringe
+    palette: {main: '#ff6a4d', second: '#3fd2c7', pale: '#ffeadf', accent: '#ffe066'}
+    iris: brown
+    seed: 57
+    number: 58
+    needs: ['floating, with fringe', skin soft bumps]
+  Ooloo:
+    release: later
+    line: Floats higher when complimented.
+    loved: []
+    skin: Lumps
+    skin_recipe: {kind: lumps, sp: 0.27, h: 0.075}
+    body: egg
+    eyes: pair
+    pupil: cat
+    mouth: oh
+    arms: none
+    feet: none
+    top: spiky
+    tail: curl
+    mark: freckles
+    under: none
+    palette: {main: '#ffd9ec', second: '#ff5f9e', pale: '#ffffff', accent: '#6fd6ff'}
+    iris: ice
+    seed: 58
+    number: 59
+    needs: [floating]
+Topknots:
+  Fringle:
+    release: later
+    line: Spent all morning on this.
+    loved: []
+    skin: Big plates
+    skin_recipe: {kind: bigscales, size: 0.3}
+    body: egg
+    eyes: pair
+    pupil: round
+    mouth: oh
+    arms: mitt
+    feet: round
+    top: three
+    tail: none
+    mark: belly
+    palette: {main: '#3a3560', second: '#a6ff6b', pale: '#cfc9f2', accent: '#ff6fb5'}
+    iris: green
+    seed: 60
+    number: 61
+    needs: [signature top, skin big plates]
+  Coiffo:
+    release: later
+    line: Do not touch the hair.
+    loved: []
+    skin: Fur
+    skin_recipe: {kind: fur, L: 0.09}
+    body: cone
+    eyes: wide
+    pupil: slit
+    mouth: tongue
+    arms: wave
+    feet: one
+    top: plume
+    tail: none
+    mark: belly
+    palette: {main: '#c6b6ff', second: '#ff9d5c', pale: '#f7f4ff', accent: '#3fcf9e'}
+    iris: blue
+    seed: 61
+    number: 62
+    needs: [body cone, signature top]
+  Zazzy:
+    release: later
+    line: Dressed for a party you did not hear about.
+    loved: []
+    skin: Soft spikes
+    skin_recipe: {kind: spikes, sp: 0.2, L: 0.15, r: 0.05, tip: d, lean: 0.2}
+    body: lobes
+    eyes: pair
+    pupil: round
+    mouth: cone
+    arms: none
+    feet: three
+    top: fan
+    tail: none
+    mark: dip
+    palette: {main: '#a24fd0', second: '#ffcbe6', pale: '#f3e2ff', accent: '#76f0a0'}
+    iris: lime
+    seed: 62
+    number: 63
+    needs: [signature top]
+  Twizzet:
+    release: later
+    line: Points at things with its head.
+    loved: []
+    skin: Crinkles
+    skin_recipe: {kind: wrinkle, sp: 0.17}
+    body: drop
+    eyes: big
+    pupil: key
+    mouth: wavy
+    arms: flap
+    feet: flop
+    top: mohawk
+    tail: none
+    mark: socks
+    palette: {main: '#35d0ba', second: '#ff6f61', pale: '#eafff8', accent: '#ffd166'}
+    iris: pink
+    seed: 63
+    number: 64
+    needs: [body drop, signature top, skin crinkles]
+  Plumadoo:
+    release: later
+    line: Taller than you remember.
+    loved: []
+    skin: Wool
+    skin_recipe: {kind: wool}
+    body: ball
+    eyes: tiny
+    pupil: wide
+    mouth: duck
+    arms: noodle
+    feet: toes
+    top: unihorn
+    tail: none
+    mark: plain
+    palette: {main: '#4aa8ff', second: '#ffd23f', pale: '#eef8ff', accent: '#ff6b8b'}
+    iris: teal
+    seed: 64
+    number: 65
+    needs: [signature top]
+  Sproingo:
+    release: later
+    line: Its hair arrives after it does.
+    loved: []
+    skin: Glass
+    skin_recipe: {kind: glass}
+    body: bell
+    eyes: odd
+    pupil: gecko
+    mouth: smile
+    arms: up
+    feet: round
+    top: mohawk
+    tail: none
+    mark: freckles
+    palette: {main: '#d59bff', second: '#4f7cff', pale: '#fbf2ff', accent: '#ffc24b'}
+    iris: red
+    seed: 65
+    number: 66
+    needs: [body bell, signature top, skin glass]
+  Frazzle:
+    release: later
+    line: Woke up like this. Exactly like this.
+    loved: [skin]
+    skin: Fluff
+    skin_recipe: {kind: fluff, L: 0.16}
+    body: egg
+    eyes: close
+    pupil: round
+    mouth: buck
+    arms: nub
+    feet: one
+    top: curl
+    tail: none
+    mark: plain
+    palette: {main: '#6fe0d2', second: '#f7657d', pale: '#f0fffc', accent: '#ffcf4a'}
+    iris: gold
+    seed: 66
+    number: 67
+    needs: [signature top]
+  Tasselin:
+    release: later
+    line: Bows first, always.
+    loved: []
+    skin: Glossy skin
+    skin_recipe: {kind: wet}
+    body: dome
+    eyes: pair
+    pupil: round
+    mouth: smirk
+    arms: wave
+    feet: flop
+    top: mop
+    tail: none
+    mark: socks
+    palette: {main: '#9fe8ff', second: '#ff7a9c', pale: '#f5fdff', accent: '#8c6bff'}
+    iris: pink
+    seed: 67
+    number: 68
+    needs: [signature top, skin glossy skin]
+  Crownlet:
+    release: later
+    line: Politely in charge.
+    loved: []
+    skin: Down
+    skin_recipe: {kind: down, L: 0.07}
+    body: pear
+    eyes: odd
+    pupil: round
+    mouth: onetooth
+    arms: none
+    feet: toes
+    top: fan
+    tail: none
+    mark: plain
+    palette: {main: '#fff3d6', second: '#ff8a5c', pale: '#ffffff', accent: '#53c7f5'}
+    iris: ice
+    seed: 68
+    number: 69
+    needs: [signature top]
+  Whiffy:
+    release: later
+    line: Changes its style mid-conversation.
+    loved: []
+    skin: Smooth skin
+    skin_recipe: {kind: skin}
+    body: square
+    eyes: close
+    pupil: round
+    mouth: stub
+    arms: noodle
+    feet: round
+    top: plume
+    tail: none
+    mark: spots
+    palette: {main: '#6fe0d2', second: '#f7657d', pale: '#f0fffc', accent: '#ffcf4a'}
+    iris: violet
+    seed: 69
+    number: 70
+    needs: [signature top]
+Grinners:
+  Chompadoo:
+    release: later
+    line: Smiles with all of it.
+    loved: []
+    skin: Smooth skin
+    skin_recipe: {kind: skin}
+    body: lobes
+    eyes: pair
+    pupil: slit
+    mouth: grin
+    arms: mitt
+    feet: toes
+    top: tuft
+    tail: ball
+    mark: halves
+    palette: {main: '#ff8fd0', second: '#38c6b4', pale: '#fff0fa', accent: '#7a6cff'}
+    iris: orange
+    seed: 70
+    number: 71
+    needs: [two-tone halves]
+  Gnashley:
+    release: later
+    line: Harmless. Terrible at proving it.
+    loved: []
+    skin: Shag
+    skin_recipe: {kind: shag, L: 0.17}
+    body: ball
+    eyes: big
+    pupil: round
+    mouth: tusk
+    arms: flap
+    feet: three
+    top: paddles
+    tail: curl
+    mark: stripes
+    palette: {main: '#8f6bff', second: '#2ee6c5', pale: '#f3edff', accent: '#ff9ad5'}
+    iris: grey
+    seed: 71
+    number: 72
+    needs: []
+  Smirkle:
+    release: later
+    line: Knows what you did.
+    loved: []
+    skin: Feathers
+    skin_recipe: {kind: plume, size: 0.24}
+    body: loaf
+    eyes: wide
+    pupil: key
+    mouth: wide
+    arms: noodle
+    feet: round
+    top: buttons
+    tail: none
+    mark: belly
+    palette: {main: '#b6e84a', second: '#6a4cf0', pale: '#fbffe0', accent: '#ff8f5a'}
+    iris: amber
+    seed: 72
+    number: 73
+    needs: [skin feathers]
+  Beamo:
+    release: later
+    line: Smiling since it hatched.
+    loved: []
+    skin: Velvet
+    skin_recipe: {kind: fuzz, L: 0.045}
+    body: square
+    eyes: close
+    pupil: gecko
+    mouth: teeth
+    arms: none
+    feet: round
+    top: tall
+    tail: flat
+    mark: rings
+    palette: {main: '#2f4fb8', second: '#ff8fc7', pale: '#dfe8ff', accent: '#8dffcf'}
+    iris: green
+    seed: 73
+    number: 74
+    needs: [skin velvet]
+  Toofus:
+    release: later
+    line: One tooth. Very proud.
+    loved: []
+    skin: Scales
+    skin_recipe: {kind: scales, size: 0.17}
+    body: egg
+    eyes: big
+    pupil: wide
+    mouth: tusk
+    arms: wave
+    feet: flop
+    top: curl
+    tail: fan
+    mark: mask
+    palette: {main: '#ff9a76', second: '#8a4fd6', pale: '#fff1e6', accent: '#7df0c8'}
+    iris: brown
+    seed: 74
+    number: 75
+    needs: []
+  Gigglesnap:
+    release: later
+    line: Laughs at the word elbow.
+    loved: []
+    skin: Pearl skin
+    skin_recipe: {kind: pearl}
+    body: dome
+    eyes: pair
+    pupil: round
+    mouth: tongue
+    arms: up
+    feet: one
+    top: flops
+    tail: beads
+    mark: belly
+    palette: {main: '#e84393', second: '#ffd95a', pale: '#ffe8f4', accent: '#52e0c4'}
+    iris: blue
+    seed: 75
+    number: 76
+    needs: []
+  Grumbo:
+    release: next
+    line: That is its happy face.
+    loved: [design, skin]
+    skin: Powder skin
+    skin_recipe: {kind: matte}
+    body: square
+    eyes: pair
+    pupil: round
+    mouth: grin
+    arms: noodle
+    feet: flop
+    top: nubs
+    tail: ball
+    mark: belly
+    palette: {main: '#c6b6ff', second: '#ff9d5c', pale: '#f7f4ff', accent: '#3fcf9e'}
+    iris: teal
+    seed: 77
+    number: 78
+    needs: [skin powder skin]
+  Teeheelo:
+    release: later
+    line: Starts giggles, denies everything.
+    loved: [design]
+    skin: Rolls
+    skin_recipe: {kind: bands, f: 4.4, h: 0.05}
+    body: dome
+    eyes: close
+    pupil: gecko
+    mouth: onetooth
+    arms: nub
+    feet: round
+    top: spiky
+    tail: none
+    mark: mask
+    palette: {main: '#a24fd0', second: '#ffcbe6', pale: '#f3e2ff', accent: '#76f0a0'}
+    iris: teal
+    seed: 78
+    number: 79
+    needs: [skin rolls]
+  Blabbit:
+    release: next
+    line: Cannot keep a surprise.
+    loved: [design, skin]
+    skin: Soft bumps
+    skin_recipe: {kind: bumps, sp: 0.15, h: 0.03, tip: c}
+    body: loaf
+    eyes: odd
+    pupil: key
+    mouth: grin
+    arms: flap
+    feet: toes
+    top: horns
+    tail: flat
+    mark: rings
+    palette: {main: '#35d0ba', second: '#ff6f61', pale: '#eafff8', accent: '#ffd166'}
+    iris: violet
+    seed: 79
+    number: 80
+    needs: [skin soft bumps]
+Oddlets:
+  Quorb:
+    release: later
+    line: Nobody asks about the hole.
+    loved: []
+    skin: Soft bumps
+    skin_recipe: {kind: bumps, sp: 0.15, h: 0.03, tip: c}
+    body: lobes
+    eyes: odd
+    pupil: round
+    mouth: snoot
+    arms: none
+    feet: toes
+    top: spiky
+    tail: fan
+    mark: halves
+    palette: {main: '#ff6a4d', second: '#3fd2c7', pale: '#ffeadf', accent: '#ffe066'}
+    iris: pink
+    seed: 80
+    number: 81
+    needs: [two-tone halves, skin soft bumps]
+  Zibzab:
+    release: later
+    line: Made of leftover ideas.
+    loved: []
+    skin: Lumps
+    skin_recipe: {kind: lumps, sp: 0.27, h: 0.075}
+    body: lean
+    eyes: tiny
+    pupil: cat
+    mouth: duck
+    arms: noodle
+    feet: one
+    top: unihorn
+    tail: curl
+    mark: belly
+    palette: {main: '#ffd9ec', second: '#ff5f9e', pale: '#ffffff', accent: '#6fd6ff'}
+    iris: amber
+    seed: 81
+    number: 82
+    needs: [body lean]
+  Wonkle:
+    release: next
+    line: Slightly wrong in a lovely way.
+    loved: [design, skin]
+    skin: Fur
+    skin_recipe: {kind: fur, L: 0.09}
+    body: cone
+    eyes: pair
+    pupil: slit
+    mouth: tongue
+    arms: wave
+    feet: flop
+    top: paddles
+    tail: beads
+    mark: belly
+    palette: {main: '#4aa8ff', second: '#ffd23f', pale: '#eef8ff', accent: '#ff6b8b'}
+    iris: lime
+    seed: 83
+    number: 84
+    needs: [body cone]
+  Jumbix:
+    release: later
+    line: Assembled in the dark.
+    loved: [design]
+    skin: Soft spikes
+    skin_recipe: {kind: spikes, sp: 0.2, L: 0.15, r: 0.05, tip: d, lean: 0.2}
+    body: square
+    eyes: close
+    pupil: round
+    mouth: cone
+    arms: nub
+    feet: three
+    top: nubs
+    tail: none
+    mark: plain
+    palette: {main: '#ffc6a0', second: '#4db6a8', pale: '#fff7ee', accent: '#e65ca8'}
+    iris: brown
+    seed: 84
+    number: 85
+    needs: []
+  Oddsworth:
+    release: later
+    line: Very formal about being strange.
+    loved: []
+    skin: Crinkles
+    skin_recipe: {kind: wrinkle, sp: 0.17}
+    body: stack
+    eyes: wide
+    pupil: wide
+    mouth: wavy
+    arms: mitt
+    feet: stilts
+    top: buttons
+    tail: none
+    mark: spots
+    palette: {main: '#ff5e7e', second: '#5ad1ff', pale: '#ffe9ed', accent: '#ffe37a'}
+    iris: red
+    seed: 85
+    number: 86
+    needs: [body stack, taller frame for long legs, skin crinkles]
+  Glonk:
+    release: next
+    line: The noise it makes is glonk.
+    loved: [design, skin]
+    skin: Fluff
+    skin_recipe: {kind: fluff, L: 0.16}
+    body: nut
+    eyes: pair
+    pupil: slit
+    mouth: stub
+    arms: mitt
+    feet: springs
+    top: tuft
+    tail: none
+    mark: dip
+    palette: {main: '#b6e84a', second: '#6a4cf0', pale: '#fbffe0', accent: '#ff8f5a'}
+    iris: orange
+    seed: 88
+    number: 89
+    needs: [taller frame for long legs]
+Bigtails:
+  Swooshi:
+    release: later
+    line: The tail is driving.
+    loved: []
+    skin: Glossy skin
+    skin_recipe: {kind: wet}
+    body: egg
+    eyes: odd
+    pupil: round
+    mouth: duck
+    arms: mitt
+    feet: one
+    top: buttons
+    tail: fan
+    mark: belly
+    palette: {main: '#9fe8ff', second: '#ff7a9c', pale: '#f5fdff', accent: '#8c6bff'}
+    iris: gold
+    seed: 90
+    number: 91
+    needs: [signature tail, skin glossy skin]
+  Trailo:
+    release: next
+    line: Leaves a very clean floor.
+    loved: [design, skin]
+    skin: Down
+    skin_recipe: {kind: down, L: 0.07}
+    body: cone
+    eyes: big
+    pupil: round
+    mouth: buck
+    arms: nub
+    feet: round
+    top: nubs
+    tail: curl
+    mark: stripes
+    palette: {main: '#fff3d6', second: '#ff8a5c', pale: '#ffffff', accent: '#53c7f5'}
+    iris: blue
+    seed: 91
+    number: 92
+    needs: [body cone, signature tail]
+  Curlywig:
+    release: next
+    line: Wound up and ready to go.
+    loved: [design, skin]
+    skin: Shag
+    skin_recipe: {kind: shag, L: 0.17}
+    body: drop
+    eyes: tiny
+    pupil: cat
+    mouth: stub
+    arms: mitt
+    feet: flop
+    top: curl
+    tail: two
+    mark: mask
+    palette: {main: '#f4e04d', second: '#3aa0e8', pale: '#fffde0', accent: '#ff7ac0'}
+    iris: pink
+    seed: 93
+    number: 94
+    needs: [body drop, signature tail]
+  Dragonfluff:
+    release: later
+    line: Not one bit dragon.
+    loved: []
+    skin: Feathers
+    skin_recipe: {kind: plume, size: 0.24}
+    body: nut
+    eyes: close
+    pupil: round
+    mouth: snoot
+    arms: none
+    feet: round
+    top: unihorn
+    tail: fan
+    mark: rings
+    palette: {main: '#ff7eb6', second: '#7a5cff', pale: '#fff0f7', accent: '#ffe14d'}
+    iris: orange
+    seed: 94
+    number: 95
+    needs: [signature tail, skin feathers]
+  Taffeta:
+    release: later
+    line: Says goodbye with a flourish.
+    loved: []
+    skin: Velvet
+    skin_recipe: {kind: fuzz, L: 0.045}
+    body: lobes
+    eyes: wide
+    pupil: gecko
+    mouth: smile
+    arms: nub
+    feet: three
+    top: flops
+    tail: beads
+    mark: belly
+    palette: {main: '#ffb52e', second: '#e8437a', pale: '#fff6da', accent: '#4cc9f0'}
+    iris: violet
+    seed: 95
+    number: 96
+    needs: [signature tail, skin velvet]
+  Swishkin:
+    release: later
+    line: Knocks things over with love.
+    loved: []
+    skin: Scales
+    skin_recipe: {kind: scales, size: 0.17}
+    body: dome
+    eyes: pair
+    pupil: round
+    mouth: tusk
+    arms: none
+    feet: three
+    top: bobbles
+    tail: huge
+    mark: dip
+    palette: {main: '#ff6a4d', second: '#3fd2c7', pale: '#ffeadf', accent: '#ffe066'}
+    iris: teal
+    seed: 96
+    number: 97
+    needs: [signature tail]
+  Tombolo:
+    release: later
+    line: Balances by worrying.
+    loved: [design]
+    skin: Pearl skin
+    skin_recipe: {kind: pearl}
+    body: loaf
+    eyes: close
+    pupil: key
+    mouth: smirk
+    arms: nub
+    feet: flop
+    top: dishes
+    tail: flat
+    mark: freckles
+    palette: {main: '#d59bff', second: '#4f7cff', pale: '#fbf2ff', accent: '#ffc24b'}
+    iris: lime
+    seed: 97
+    number: 98
+    needs: [signature tail]
+  Whirly:
+    release: later
+    line: Chased it once. Caught it.
+    loved: [skin]
+    skin: Jelly
+    skin_recipe: {kind: jelly}
+    body: ball
+    eyes: tiny
+    pupil: round
+    mouth: cone
+    arms: mitt
+    feet: one
+    top: tuft
+    tail: two
+    mark: belly
+    palette: {main: '#5b3fa8', second: '#ffb84d', pale: '#e9defc', accent: '#4de3e0'}
+    iris: amber
+    seed: 98
+    number: 99
+    needs: [signature tail, skin jelly]
+  Flickabee:
+    release: later
+    line: Taps your shoulder, looks away.
+    loved: [skin]
+    skin: Fur
+    skin_recipe: {kind: fur, L: 0.09}
+    body: square
+    eyes: pair
+    pupil: round
+    mouth: wavy
+    arms: none
+    feet: round
+    top: spiky
+    tail: curl
+    mark: belly
+    palette: {main: '#7fd66b', second: '#ff6fa8', pale: '#f3ffe9', accent: '#5a6cff'}
+    iris: ice
+    seed: 99
+    number: 100
+    needs: [signature tail]

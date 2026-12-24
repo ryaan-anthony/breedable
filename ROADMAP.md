@@ -6,4 +6,4 @@ Each milestone answers one question about fun before the next begins. Status liv
 - M2 Two friends in a room: is it better together? Build: QR friendship, first-friend eggs, breeding and trading in the same room, block (specs/encounters.md, specs/breeding.md, specs/trading.md).
 - M3 Circles: does a group keep playing? Build: circles, remote breeding and trading, gifts, quests, mural, push (specs/circles.md).
 - M4 A crowd: does it work at a school? Build: Bluetooth encounters, spotted genes, crowd limits. Bluetooth comes after QR because QR is simpler and proves the social loop.
-- Alongside: new genera, a few at a time, each with its own rig. AI hybrids (specs/hybrids.md) are not in the product yet.
+- Alongside: new genera, a few at a time, from specs/cast.md. AI hybrids (specs/hybrids.md) are not in the product yet.
