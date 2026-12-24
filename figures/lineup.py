@@ -4,6 +4,7 @@ import individuals as I, plump
 from individuals import *
 from original import _m
 from living import plume, place, grad, step, spline
+from skins import Coat, FLUFFY, LIFT
 HERE = os.path.dirname(os.path.abspath(__file__))
 COL = dict(Clay=('#e2825a', '#b9573c', '#ffb48c', '#ffe0c4'), Honey=('#f5bb3f', '#d38a22', '#ffe186', '#fff3c9'), Frost=('#cfeaf2', '#8dbfd6', '#ffffff', '#f7feff'), Coral=('#ff7c86', '#d84c6c', '#ffb5b0', '#ffe2da'), Sky=('#5fb4e8', '#357fc4', '#a8e0ff', '#def4ff'), Plum=('#a56fd6', '#7244ad', '#d3a8f5', '#f0dcff'), Midnight=('#3a4a96', '#232c68', '#6f86dd', '#a9b9f5'), Sunrise=('#ff8f4f', '#e2457f', '#ffd95e', '#fff0b0'))
 INK = dict(Cream='#fff1d6', Cocoa='#6b4034', Berry='#c22f73', Mint='#8ff0c6'); EYE = dict(brown=('#120705', '#47200f', '#a65f2a'), violet=('#140a24', '#4a2a96', '#a98af0'), green=('#0f1408', '#4c6a1c', '#b8d850'), blue=('#0a1020', '#1f4a86', '#6fb4ee'), amber=('#1a0d05', '#8a4a12', '#f0b04a'), teal=('#06181a', '#14666a', '#5fd8c8'))
@@ -14,7 +15,7 @@ EAR = dict(long=('92 80 70 60 50 22 66 12 86 4 104 40 108 72 104 76 97 80 92 80'
 
 def character(n, sp, col, pat, ink, skin_, mood, crest, tail, eyec, size=1., az=-12, el=5):
     reset(); _m.clear(); rig, ear, wide, wing = SP[sp]; Rg = RIG[rig]; plump.Z = I.Z = lambda y: (Rg['g'] - y) / U; global Z; Z = plump.Z; cs = col.split('+'); p = COL[cs[0]]; q = COL[cs[1]] if len(cs) > 1 else p; base, dark, lite = lin(p[0]), lin(p[1]), lin(q[2]); tum = lin(q[0] if len(cs) > 1 else p[3]); foot = lin(q[0]); I.PALS['x'] = (p[0], p[1], q[2], q[3])
-    I.SHIFT = .22 if cs[0] in ('Sky', 'Midnight', 'Plum') else .05; H = Hide(skin_); E = dict(MOOD[mood]); E['mz'] = Z(Rg['my'] + (2.5 if E.get('round') else 0)); plump.LOOK.update(dict(zip(('rim', 'mid', 'lite'), EYE[eyec]))); fluffy = skin_ in ('down', 'shaggy'); X_ = plump.X; ex, ez, K = X_(Rg['eye'][0]), Z(Rg['eye'][1]), .7; flat = lambda c: (lambda P: np.tile(c, (len(P), 1)))
+    I.SHIFT = .22 if cs[0] in ('Sky', 'Midnight', 'Plum') else .05; H = Coat(skin_); E = dict(MOOD[mood]); E['mz'] = Z(Rg['my'] + (2.5 if E.get('round') else 0)); plump.LOOK.update(dict(zip(('rim', 'mid', 'lite'), EYE[eyec]))); fluffy = skin_ in FLUFFY; X_ = plump.X; ex, ez, K = X_(Rg['eye'][0]), Z(Rg['eye'][1]), .7; flat = lambda c: (lambda P: np.tile(c, (len(P), 1)))
     qq = E.get('squash', 1.); s0 = size; lift = V((0, 0, 0)); ps = Matrix.Rotation(math.radians(E.get('roll', 0)), 4, 'Y') @ Matrix.Diagonal((wide * s0 / math.sqrt(qq), s0 * wide / math.sqrt(qq), qq * s0, 1))
     img = None
     if pat != 'Plain': im = bpy.data.images.load(f'{HERE}/patterns/{rig}-{pat}.png'); w, h = im.size; img = np.array(im.pixels[:]).reshape(h, w, 4)[::-1, :, 0]
@@ -47,13 +48,14 @@ def character(n, sp, col, pat, ink, skin_, mood, crest, tail, eyec, size=1., az=
             for s in (1, -1): C = blend(C, edge(1.25, .3, np.hypot((P[:, 0] - s * X_(Rg['eye'][0] + 13)) / (11 / U), (P[:, 2] - Z(Rg['eye'][1] + 21)) / (6.5 / U))) * .42 * front, lin('#ff5f80'))
         return C
     I.FACEZ = Z(Rg['eye'][1] + 6); H.near = lambda P: np.minimum(ins(P), mk(P) + .3); cov = lambda P: ((ins(P) > (1.12 if fluffy else 1.02)) & (mk(P) > (1. if fluffy else 0))) * 1.
+    bx, by, rx, ry = Rg['belly']; bell = lambda P: edge(1.05, .95, np.hypot((P[:, 0] - X_(bx)) / (rx / U), (P[:, 2] - Z(by)) / (ry / U))) * (P[:, 1] < 0); H.belly = bell if not head else None
     H.put(hd, lambda P: paint(P, True), 330000, cov)
-    if head: H.near = None; H.put(body, lambda P: paint(P, False), 200000)
-    H.near = None
+    if head: H.near, H.belly = None, bell; H.put(body, lambda P: paint(P, False), 200000)
+    H.near = H.belly = None
     for s, key in ((1, 'earR'), (-1, 'earL')):                   # ears, arms, feet, wings
         rl, pt = E.get(key, (0, 0)); mir = lambda p: p * (-s, 1); turn = lambda c, k=1: Matrix.Translation(c) @ Matrix.Rotation(math.radians(rl * s * k), 4, 'Y') @ Matrix.Rotation(math.radians(-pt), 4, 'X') @ Matrix.Translation(-c); yh = .05 if rig != 'fern' else -.02
         if ear in EAR:
-            o_, i_, pv = EAR[ear]; Mx = turn(V((X_(pv[0]) * -s, .03, Z(pv[1]))), 1 if ear == 'long' else .45); zc = Z(pv[1]) + .3; ln_ = lambda x, z: .1 * (z - zc); a = balloon(mir(outline(o_)), yh, .55, shape=ln_, step_=.028); b = balloon(mir(outline(i_)), yh - .1, .5, .1, shape=ln_, step_=.024); [o.data.transform(Mx) or o.data.update() for o in (a, b)]; H.put(a, flat(dark), 70000, None, (0, 0, 1), .8); H.put(b, flat(lite), 40000, None, (0, 0, 1), .6, True)
+            o_, i_, pv = EAR[ear]; Mx = turn(V((X_(pv[0]) * -s, .03, Z(pv[1]))), 1 if ear == 'long' else .45); zc = Z(pv[1]) + .3; ln_ = lambda x, z: .1 * (z - zc); a = balloon(mir(outline(o_)), yh, .55, shape=ln_, step_=.028); b = balloon(mir(outline(i_)), yh - .1, .5, .1, shape=ln_, step_=.024); [o.data.transform(Mx) or o.data.update() for o in (a, b)]; H.put(a, flat(dark), 70000, None, (0, 0, 1), .8); b.data.transform(Matrix.Translation((0, -.075 if skin_ in ('beads', 'armadillo') else -.035, 0))) if skin_ in ('beads', 'octopus', 'armadillo', 'tortoise', 'croc', 'owl', 'sunbird') else 0; H.put(b, flat(lite), 40000, None, (0, 0, 1), .6, True)
         if ear == 'round': c = V((X_(166) * s, .02, Z(76))); Mx = turn(V((X_(158) * s, .02, Z(90))), .35); a = clay([('e', tuple(c), (21 / U, .14, 21 / U))], None, .013, 3); b = clay([('e', (c.x - .02 * s, c.y - .1, c.z - .015), (13 / U, .06, 13 / U))], None, .011, 2); [o.data.transform(Mx) or o.data.update() for o in (a, b)]; H.put(a, flat(dark), 60000, None, (0, 0, 1), .8); H.put(b, flat(lite), 30000, None, (0, 0, 1), .6, True)
         if ear == 'feeler': c = V((X_(134) * s, -.05, Z(72))); Mx = turn(c, .5); L = [Mx @ V((X_(x) * s, -.05 - .05 * (72 - y) / 34, Z(y))) for x, y in ((133, 74), (138, 56), (152, 42), (170, 39))]; a = clay([('c', tuple(u), tuple(v), .036, .034) for u, v in zip(spline(L, 10), spline(L, 10)[1:])], None, .011, 2); H.put(a, flat(dark), 14000, None, (0, 0, 1), .5, True); b = clay([('e', tuple(L[-1] + V((.04 * s, 0, .01))), (.115, .115, .115))], None, .012, 2); H.put(b, flat(lite), 24000, None, (0, 0, 1), .5, True)
         if rig == 'stone':
@@ -69,7 +71,7 @@ def character(n, sp, col, pat, ink, skin_, mood, crest, tail, eyec, size=1., az=
                 for a in ('54 124 42 116 32 114 24 114', '54 132 44 128 38 126 32 128'): L = [V((v_[0], 0, v_[1])) for v_ in mir(outline(a, 12))]; WS = Skin(o); pts = [r_[0] + r_[1] * .004 for r_ in (WS.ray((v.x, -3, v.z), (0, 1, 0)) for v in L) if r_[0]]; len(pts) > 4 and tube(pts, .02, mat(q[1], rough=.5), 5)
     t0 = Rg['top']; cy = -.04 if rig != 'fern' else -.12; TS = Skin(hd)
     if crest == 'Tuft':
-        if skin_ == 'down': [place(plume(grad([(0, p[1]), (.6, p[0]), (1, q[2])], 0, rough=.7, coat=0), .44 - .035 * abs(i - 3), .07, .3, .3, .8), ((i - 3) * .04, cy + .02 * (i % 2), Z(t0 + 5)), (math.sin((i - 3) * .3), .1 + .1 * (i % 2), math.cos((i - 3) * .3)), (0, -1, 0)) for i in range(7)]
+        if skin_ in ('owl', 'sunbird'): [place(plume(grad([(0, p[1]), (.6, p[0]), (1, q[2])], 0, rough=.7, coat=0), .44 - .035 * abs(i - 3), .07, .3, .3, .8), ((i - 3) * .04, cy + .02 * (i % 2), Z(t0 + 5)), (math.sin((i - 3) * .3), .1 + .1 * (i % 2), math.cos((i - 3) * .3)), (0, -1, 0)) for i in range(7)]
         else: o = balloon(outline(f'104 {t0+10} 94 {t0-14} 106 {t0-22} 112 {t0-20} 112 {t0-32} 128 {t0-36} 134 {t0-26} 146 {t0-22} 142 {t0-2} 134 {t0+10} 124 {t0+12} 112 {t0+12} 104 {t0+10}'), cy, .72); H.put(o, flat(lite), 60000, None, (0, 0, 1))
     hm = lambda c, c2, fr, a: (lambda o: (carve(o, lambda P, Q_: (.006 * np.sin(P @ np.array(a) * fr), step(.4, -.4, np.sin(P @ np.array(a) * fr))), ('m1',)), o.data.materials.append(mat(c, rough=.36, sss=.3, coat=.3, masks=[('m1', c2, {})])))[0]); horn = hm('#fff0cf', '#dcb98a', 60, (0, 0, 1))
     for s in (1, -1):
@@ -87,10 +89,26 @@ def character(n, sp, col, pat, ink, skin_, mood, crest, tail, eyec, size=1., az=
     a_, e_ = math.radians(az), math.radians(el); viewer = ps.inverted() @ (V((-math.sin(a_) * math.cos(e_), -math.cos(a_) * math.cos(e_), math.sin(e_))) * 11 + V((0, 0, 1.3)))
     for s in (1, -1): eye(S, ex * s, ez, s, viewer, H, base * .8 + dark * .2, E, K)
     if rig == 'fern': pt, k = S.ray((0, -4, Z(125)), (0, 1, 0)); o = clay([('e', tuple(pt + V((0, -.005, .012))), (.085, .05, .045)), ('e', tuple(pt + V((0, -.01, -.02))), (.045, .045, .035))], mat('#5a2c33', rough=.2, coat=.7), .007, 3)
-    mouth(S, E); [setattr(o, 'matrix_world', ps @ o.matrix_world) for o in list(bpy.context.scene.objects)]
-C18 = [(1, 'Pebbybun', 'Clay', 'Plain', 'Cream', 'dewy', 'calm', 'Tuft', 'Puff', 'brown'), (2, 'Pebbycub', 'Honey', 'Spots', 'Cocoa', 'scaled', 'giddy', 'Nubs', 'Ribbon', 'violet'), (3, 'Pebbypip', 'Frost', 'Stripes', 'Berry', 'jelly', 'curious', 'Tuft', 'Lantern', 'green', 1.06), (4, 'Cloudymoth', 'Clay+Coral', 'Patches', 'Mint', 'down', 'happy', 'Curls', 'Puff', 'brown'), (5, 'Cloudykit', 'Honey', 'Swirls', 'Cream', 'scaled', 'proud', 'Antlers', 'Puff', 'amber'), (6, 'Cloudypuff', 'Frost', 'Spots', 'Cream', 'shaggy', 'sleepy', 'Nubs', 'Ribbon', 'blue', .82),
-    (7, 'Fernykit', 'Clay', 'Stars', 'Cream', 'dewy', 'sly', 'Tuft', 'Ribbon', 'violet'), (8, 'Fernypaw', 'Honey', 'Plain', 'Cream', 'down', 'startled', 'Tuft', 'Lantern', 'green', .92), (9, 'Fernyfrond', 'Sky+Frost', 'Spots', 'Berry', 'jelly', 'shy', 'Nubs', 'Stub', 'blue'), (10, 'Pebbycub', 'Plum', 'Stripes', 'Berry', 'pebbled', 'grumpy', 'Tuft', 'Lantern', 'green'), (11, 'Cloudypuff', 'Midnight+Sunrise', 'Stars', 'Cream', 'jelly', 'smitten', 'Tuft', 'Ribbon', 'violet'), (12, 'Fernykit', 'Sky+Frost', 'Spots', 'Berry', 'shaggy', 'giddy', 'Nubs', 'Puff', 'blue', 1.04),
-    (13, 'Pebbybun', 'Sky', 'Stripes', 'Berry', 'scaled', 'worried', 'Tuft', 'Lantern', 'green'), (14, 'Cloudykit', 'Coral', 'Stars', 'Cream', 'dewy', 'happy', 'Tuft', 'Ribbon', 'brown'), (15, 'Fernykit', 'Honey+Frost', 'Stripes', 'Mint', 'pebbled', 'curious', 'Tuft', 'Puff', 'teal'), (16, 'Cloudymoth', 'Plum', 'Swirls', 'Cream', 'down', 'sleepy', 'Tuft', 'Puff', 'blue'), (17, 'Fernypaw', 'Midnight', 'Swirls', 'Cream', 'pebbled', 'grumpy', 'Antlers', 'Ribbon', 'amber'), (18, 'Pebbycub', 'Frost+Midnight', 'Spots', 'Cream', 'shaggy', 'shy', 'Nubs', 'Puff', 'blue')]
+    had = set(bpy.context.scene.objects); mouth(S, E); [setattr(o, 'location', (0, -LIFT.get(skin_, 0), 0)) for o in bpy.context.scene.objects if o not in had]; bpy.context.view_layer.update(); [setattr(o, 'matrix_world', ps @ o.matrix_world) for o in list(bpy.context.scene.objects)]
+C18 = [
+    (1, 'Pebbybun', 'Clay', 'Plain', 'Cream', 'frog', 'calm', 'Tuft', 'Puff', 'brown'),
+    (2, 'Pebbycub', 'Honey', 'Plain', 'Cocoa', 'tortoise', 'giddy', 'Nubs', 'Ribbon', 'violet'),
+    (3, 'Pebbypip', 'Frost', 'Stripes', 'Berry', 'glass', 'curious', 'Tuft', 'Lantern', 'green', 1.06),
+    (4, 'Cloudymoth', 'Clay+Coral', 'Patches', 'Mint', 'moth', 'happy', 'Curls', 'Puff', 'brown'),
+    (5, 'Cloudykit', 'Honey', 'Swirls', 'Cream', 'koi', 'proud', 'Antlers', 'Puff', 'amber'),
+    (6, 'Cloudypuff', 'Frost', 'Spots', 'Cream', 'angora', 'sleepy', 'Nubs', 'Ribbon', 'blue', 0.82),
+    (7, 'Fernykit', 'Clay', 'Stars', 'Cream', 'armadillo', 'sly', 'Tuft', 'Ribbon', 'violet'),
+    (8, 'Fernypaw', 'Honey', 'Plain', 'Cream', 'sunbird', 'startled', 'Tuft', 'Lantern', 'green', 0.92),
+    (9, 'Fernyfrond', 'Sky+Frost', 'Plain', 'Berry', 'octopus', 'shy', 'Nubs', 'Stub', 'blue'),
+    (10, 'Pebbycub', 'Plum', 'Stripes', 'Berry', 'croc', 'grumpy', 'Nubs', 'Lantern', 'green'),
+    (11, 'Cloudypuff', 'Midnight+Sunrise', 'Stars', 'Cream', 'jelly', 'smitten', 'Tuft', 'Ribbon', 'violet'),
+    (12, 'Fernykit', 'Sky+Frost', 'Spots', 'Berry', 'coat', 'giddy', 'Nubs', 'Puff', 'blue', 1.04),
+    (13, 'Pebbybun', 'Sky', 'Stripes', 'Berry', 'snake', 'worried', 'Nubs', 'Lantern', 'green'),
+    (14, 'Cloudykit', 'Coral', 'Stars', 'Cream', 'slug', 'happy', 'None', 'Puff', 'brown'),
+    (15, 'Fernykit', 'Honey+Frost', 'Stripes', 'Mint', 'beads', 'curious', 'Tuft', 'Puff', 'teal'),
+    (16, 'Cloudymoth', 'Plum', 'Swirls', 'Cream', 'owl', 'sleepy', 'Tuft', 'Puff', 'blue'),
+    (17, 'Fernypaw', 'Midnight', 'Swirls', 'Cream', 'pangolin', 'grumpy', 'Antlers', 'Ribbon', 'amber'),
+    (18, 'Pebbycub', 'Frost+Midnight', 'Spots', 'Cream', 'wool', 'shy', 'Nubs', 'Puff', 'blue')]
 BACK = dict(Clay='#dff0e2', Honey='#dcebf5', Frost='#fbe3dc', Coral='#e2edf9', Sky='#fdeedd', Plum='#e9f3dc', Midnight='#fbe9dc')
 if __name__ == '__main__':
     import time, traceback

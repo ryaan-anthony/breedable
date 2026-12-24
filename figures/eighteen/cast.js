@@ -1,23 +1,23 @@
 {
   const CAST = [
-    ['01', 'Pebbybun', 'Pebblin', 'Dewy skin', 'Easygoing until someone touches the tuft.'],
-    ['02', 'Pebbycub', 'Pebblin', 'Fine scales', 'Laughs at its own jokes before telling them.'],
-    ['03', 'Pebbypip', 'Pebblin', 'Jelly skin', 'Has questions. So many questions.'],
-    ['10', 'Pebbypup', 'Pebblin', 'Pebbled hide', 'Not grumpy. That is just its face. It is also grumpy.'],
-    ['13', 'Pebbyhop', 'Pebblin', 'Shifting scales', 'Worries for everyone so you don\'t have to.'],
-    ['18', 'Pebbytuft', 'Pebblin', 'Long silky coat', 'Hides in its own hair when it meets you.'],
-    ['04', 'Cloudymoth', 'Cloudrel', 'Soft feathers', 'Has never once had a bad day.'],
-    ['05', 'Cloudykit', 'Cloudrel', 'Fine scales', 'Knows it looks good. Waits for you to notice.'],
-    ['06', 'Cloudypuff', 'Cloudrel', 'Long silky coat', 'Asleep more often than not, sometimes mid-air.'],
-    ['11', 'Cloudydrift', 'Cloudrel', 'Jelly skin', 'Falls in love with everything, including lamps.'],
-    ['14', 'Cloudypip', 'Cloudrel', 'Dewy skin', 'Greets you like you were gone for years.'],
-    ['16', 'Cloudytot', 'Cloudrel', 'Soft feathers', 'Will get up in five minutes. It said so an hour ago.'],
-    ['07', 'Fernykit', 'Fernwick', 'Dewy skin', 'You will find out what it did. Eventually.'],
-    ['08', 'Fernypaw', 'Fernwick', 'Soft feathers', 'Startled by its own feet.'],
-    ['09', 'Fernyfrond', 'Fernwick', 'Jelly skin', 'Shy at first, then never leaves your side.'],
+    ['01', 'Pebbybun', 'Pebblin', 'Tree frog skin', 'Easygoing until someone touches the tuft.'],
+    ['02', 'Pebbycub', 'Pebblin', 'Tortoise shell', 'Laughs at its own jokes before telling them.'],
+    ['03', 'Pebbypip', 'Pebblin', 'Glass skin', 'Has questions. So many questions.'],
+    ['10', 'Pebbypup', 'Pebblin', 'Crocodile scutes', 'Not grumpy. That is just its face. It is also grumpy.'],
+    ['13', 'Pebbyhop', 'Pebblin', 'Keeled snake scales', 'Worries for everyone so you don\'t have to.'],
+    ['18', 'Pebbytuft', 'Pebblin', 'Curly fleece', 'Hides in its own hair when it meets you.'],
+    ['04', 'Cloudymoth', 'Cloudrel', 'Moth fuzz', 'Has never once had a bad day.'],
+    ['05', 'Cloudykit', 'Cloudrel', 'Koi scales', 'Knows it looks good. Waits for you to notice.'],
+    ['06', 'Cloudypuff', 'Cloudrel', 'Angora fluff', 'Asleep more often than not, sometimes mid-air.'],
+    ['11', 'Cloudydrift', 'Cloudrel', 'Moon jelly', 'Falls in love with everything it floats past.'],
+    ['14', 'Cloudypip', 'Cloudrel', 'Sea slug fingers', 'Greets you like you were gone for years.'],
+    ['16', 'Cloudytot', 'Cloudrel', 'Barred owl feathers', 'Will get up in five minutes. It said so an hour ago.'],
+    ['07', 'Fernykit', 'Fernwick', 'Armadillo bands', 'You will find out what it did. Eventually.'],
+    ['08', 'Fernypaw', 'Fernwick', 'Sunbird feathers', 'Startled by its own feet.'],
+    ['09', 'Fernyfrond', 'Fernwick', 'Ringed octopus skin', 'Shy at first, then never leaves your side.'],
     ['12', 'Fernythicket', 'Fernwick', 'Long silky coat', 'All hair and no plan.'],
-    ['15', 'Fernypip', 'Fernwick', 'Pebbled hide', 'Tilts its head until it understands.'],
-    ['17', 'Fernybud', 'Fernwick', 'Pebbled hide', 'Disapproves. Loves you anyway.']
+    ['15', 'Fernypip', 'Fernwick', 'Beaded lizard hide', 'Tilts its head until it understands.'],
+    ['17', 'Fernybud', 'Fernwick', 'Pangolin plates', 'Disapproves. Loves you anyway.']
   ].map(([id, name, genus, style, line]) => ({ id, name, genus, style, line }));
   const GENERA = ['Pebblin', 'Cloudrel', 'Fernwick'], KEEP = 4;
   const $ = i => document.getElementById(i), by = Object.fromEntries(CAST.map(c => [c.id, c])), KEY = 'core-18';
