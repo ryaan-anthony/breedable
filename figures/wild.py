@@ -59,7 +59,7 @@ BEAK = dict(   # stations: forward, height, half width, half height
 
 class W:
     def __init__(w, a, b=None, c=None, d=None, **more):
-        w.pal = {k: A(*lin(h)) for k, h in dict(a=a, b=b or a, c=c or a, d=d or b or a, k='#2a2028', w='#fffaf0', p='#ff9fb0', o='#ff9a2e', y='#ffd24a', **more).items()}; w.hex = dict(a=a, b=b or a, c=c or a, d=d or b or a, k='#2a2028', w='#fffaf0', p='#ff9fb0', o='#ff9a2e', y='#ffd24a', **more); w.parts, w.late, w.eyes, w.pts, w.clr = [], [], [], [], []; w.kind = ('skin', {}); w.az, w.el, w.lift, w.sm, w.vox = -20, 6, 0, 10, .013; w.roll = 0
+        w.pal = {k: A(*lin(h)) for k, h in dict(a=a, b=b or a, c=c or a, d=d or b or a, k='#2a2028', w='#fffaf0', p='#ff9fb0', o='#ff9a2e', y='#ffd24a', **more).items()}; w.hex = dict(a=a, b=b or a, c=c or a, d=d or b or a, k='#2a2028', w='#fffaf0', p='#ff9fb0', o='#ff9a2e', y='#ffd24a', **more); w.parts, w.late, w.eyes, w.pts, w.clr = [], [], [], [], []; w.kind = ('skin', {}); w.az, w.el, w.lift, w.sm, w.vox = -20, 6, 0, 10, .013; w.roll = 0; w.edge = 1.
     # -- soft parts, all fused into one skin
     def _put(w, col, C, R, rot=None, m=0):
         w.parts.append((col, blobs(C, R, rot)))
@@ -198,7 +198,7 @@ class W:
                 for a in range(na): t = 2 * pi * a / na; X.append(ax + (b * math.cos(t) + d * math.sin(t)) * rad); z = step(.4, .8, u); C.append(c0 * (1 - z) + tip * z)
             F = np.array([(i * na + a, i * na + (a + 1) % na, (i + 1) * na + (a + 1) % na, (i + 1) * na + a) for i in range(nu - 1) for a in range(na)]); X = np.stack(X, 1); return soup(X, F, np.stack(C, 1), np.zeros_like(X), surf(rough=.35, coat=.35, sss=.2, micro=()))
         if kind in ('scales', 'bigscales', 'plume'):
-            q = k.get('size', dict(scales=.12, bigscales=.24, plume=.2)[kind]); c_ = f(P); push(o, z0(), c_ * (1 - .22 * keep(P))[:, None]); base(); p, n = seeds(q * .62, .55); d = down(p, n); c = f(p) * rs.uniform(.93, 1.07, (len(p), 1)); sc = .55 + .45 * step(.5, 1., keep(p)); feather = kind == 'plume'; ec = c * .55 + .4 if feather else c * .8 + .14
+            q = k.get('size', dict(scales=.12, bigscales=.24, plume=.2)[kind]); c_ = f(P); push(o, z0(), c_ * (1 - .22 * keep(P))[:, None]); base(); p, n = seeds(q * .62, .55); d = down(p, n); c = f(p) * rs.uniform(.93, 1.07, (len(p), 1)); sc = .55 + .45 * step(.5, 1., keep(p)); feather = kind == 'plume'; ec = c * .55 + .4 if feather else c * .8 + .14 if w.edge else c
             return plates(o, (p, d, n), q * 1.35, q * (.42 if feather else .5), lambda u: np.sqrt(np.clip(1 - (np.clip(u - .45, 0, 1) / .55) ** 2, .003, 1)) * np.interp(u, [0, .35], [.65, 1]), lambda u, v: q * (.02 + .17 * u + .07 * (1 - v * v)), lambda _, u, v, r: (lambda e: c * (1 - e) + ec * e)(.5 * step(.82, 1., u)) * (.66 + .36 * min(1, u * 1.3)), surf(rough=.6, sheen=.25, micro=()) if feather else surf(**{**SMOOTH[k.get('on', 'skin')], 'micro': (), 'rough': .3}), scale=sc, nu=10, nv=7, turn=.06)
         o.data.materials.append(hide()); push(o, z0(), f(P) * .92); g = lambda P: np.clip(f(P) * 1.12, 0, 1); mask = lambda P: w.bare(P, bare) * (w.clear(P) > .04)
         T = dict(fuzz=(260000, .035, .0019, .1, .4, .15), down=(230000, .06, .0017, .16, .4, .35), fur=(230000, .1, .0018, .1, .8, .4), fluff=(260000, .19, .0014, .28, .35, .5), shag=(210000, .3, .0023, .08, .95, .6))
