@@ -47,7 +47,7 @@ const Kit = (() => {
   K.say = w => ({ tail: `${w.name} tail` })[w.slot] || w.name;
   K.worth = c => 1 + G.rarity(c.g) + (K.looks(c).length - 1) * .3;
   // A plain creature wearing just this look, so a wish is a picture.
-  const demo = new Map(); K.demo = (w, genus = 'Pebblin') => { const k = w.slot + w.name + genus; if (!demo.has(k)) { const g = { genus, species: Art.GENERA[genus][0], slots: {} }; for (const s of G.KEYS) g.slots[s] = Array(2).fill(G.SLOTS[s].alleles[0][0]); g.slots.color = ['Frost', 'Frost']; g.slots.ink = ['Berry', 'Berry']; for (const v of [].concat(w)) g.slots[v.slot] = [v.name, v.name]; demo.set(k, K.make(g)); } return demo.get(k); };
+  const demo = new Map(); K.demo = (w, genus = 'Peeper') => { const k = w.slot + w.name + genus; if (!demo.has(k)) { const g = { genus, species: Art.GENERA[genus][0], slots: {} }; for (const s of G.KEYS) g.slots[s] = Array(2).fill(G.SLOTS[s].alleles[0][0]); g.slots.color = ['Frost', 'Frost']; g.slots.ink = ['Berry', 'Berry']; for (const v of [].concat(w)) g.slots[v.slot] = [v.name, v.name]; demo.set(k, K.make(g)); } return demo.get(k); };
 
   // Pictures are colored once per look, a few at a time so nothing stutters.
   const pics = new Map(), todo = []; let working = false;

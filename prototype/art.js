@@ -3,13 +3,15 @@
 (function (root) {
   const G = root.Genetics, DIR = root.CREATURES || 'creatures/';
   const SPECIES = {   // sheet name = species name
-    Pebblin: ['Pebbybun', 'Pebbypip', 'Pebbypup', 'Pebbytuft'],
-    Cloudrel: ['Cloudymoth', 'Cloudypuff', 'Cloudydrift', 'Cloudypip'],
-    Fernwick: ['Fernythicket', 'Fernykit', 'Fernypip', 'Fernybud'],
+    Bobbin: ['Snozzle', 'Mooshi', 'Mimbo', 'Dorbit'],
+    Peeper: ['Quizzle', 'Glimpy', 'Lookalo', 'Fivesy'],
+    Earhand: ['Flibbit', 'Earlo', 'Zuzzle', 'Flopsom'],
   };
-  //              main       pale       (used as the second color, only main counts)
-  const COLOR = { Clay: ['#ee7f52', '#ffe0c4'], Fern: ['#62b84f', '#e9f7c0'], Sky: ['#4ba9ec', '#dcf3ff'], Honey: ['#f8b62c', '#fff1bd'], Plum: ['#a266dc', '#f0dcff'], Coral: ['#ff6b7d', '#ffe0d8'], Frost: ['#d2ecf6', '#ffffff'], Midnight: ['#38499f', '#b3c1fa'], Sunrise: ['#ff7a3d', '#ffe58a'] };
-  const SECOND = { Sunrise: '#f0468a', Frost: '#9fd0e8' };
+  // One color gene brings a whole outfit: main, pale, second, accent. With two, the second gene's main color takes the hands and feet.
+  const COLOR = {
+    Clay: ['#ff6d4a', '#ffeadf', '#2fc4b8', '#ffe066'], Fern: ['#43c465', '#f1ffe0', '#ff6fa8', '#ffe14d'], Sky: ['#3f9fff', '#eef8ff', '#ffd23f', '#ff6b8b'], Honey: ['#ffb52e', '#fff6da', '#e8437a', '#4cc9f0'], Plum: ['#8a52ea', '#f1e8ff', '#2ee0c0', '#ff9a4d'],
+    Coral: ['#ff5f86', '#ffeaf0', '#6a4cf0', '#ffe14d'], Frost: ['#d9f2fb', '#ffffff', '#6aa8f8', '#ff8fb0'], Midnight: ['#363c94', '#dfe8ff', '#ff8fc7', '#8dffcf'], Sunrise: ['#ff7a3d', '#ffeeb0', '#f0468a', '#7a5cff'],
+  };
   const INK = { Cream: '#fff1d6', Cocoa: '#6b4034', Berry: '#c22f73', Mint: '#7fecc0', Gold: '#ffc93a', Glow: '#e4ffff' };
   const IRIS = { Hazel: '#c98a4a', Blue: '#58a8f0', Violet: '#a47cf4', Green: '#a4dc3c', Silver: '#dfe8f6' };
   const CREST = ['Tuft', 'Nubs', 'Feelers', 'Curls', 'Antlers', 'Spire', 'Plumes'], TAIL = ['Stub', 'Puff', 'Fan', 'Ribbon', 'Lantern'], MARK = ['Spots', 'Stripes', 'Patches', 'Swirls', 'Rings', 'Stars'];
@@ -20,29 +22,29 @@
 
   /* Photo sheets, loaded once each */
   const sheets = {}, img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  const sheet = n => sheets[n] ??= Promise.all([img(`${DIR}${n}-light.webp`), img(`${DIR}${n}-code.webp`)]);
+  const sheet = n => sheets[n] ??= Promise.all(['light', 'code', ...(n === 'Egg' ? [] : ['extra'])].map(k => img(`${DIR}${n}-${k}.webp`)));
   const pad = document.createElement('canvas'), pc = pad.getContext('2d', { willReadFrequently: true });
   function cell(im, k, S) { pad.width = pad.height = S; pc.drawImage(im, k % 5 * CELL, Math.floor(k / 5) * CELL, CELL, CELL, 0, 0, S, S); return pc.getImageData(0, 0, S, S); }
 
-  // Red code = main color, green = pale, blue = second color, white = iris, black = keep the photo's own color.
-  function tint([light, code], k, S, P, mark, fade) {
-    const L = cell(light, k, S), K = cell(code, k, S).data, d = L.data, M = mark && cell(code, 16 + (mark.i > 2), S).data, ch = mark && mark.i % 3;
+  // Code sheet: red = main color, green = pale, blue = second color. Extra sheet: red = accent, green = iris. Anything else keeps the photo's own color.
+  function tint([light, code, extra], k, S, P, mark, fade) {
+    const L = cell(light, k, S), K = cell(code, k, S).data, X = extra && cell(extra, k, S).data, d = L.data, M = mark && cell(code, 16 + (mark.i > 2), S).data, ch = mark && mark.i % 3;
     for (let p = 0; p < d.length; p += 4) {
       if (!d[p + 3]) continue;
-      const w = Math.min(K[p], K[p + 1], K[p + 2]) / 255; let r = K[p] / 255 - w, g = K[p + 1] / 255 - w, b = K[p + 2] / 255 - w; const m = M ? r * Math.max(0, Math.min(1, (M[p + ch] - 80) / 95)) : 0;   // ignore faint bleed from the other markings
+      const e = X ? Math.max(0, X[p] - 8) / 247 : 0, w = X ? X[p + 1] / 255 : 0; let r = K[p] / 255, g = K[p + 1] / 255, b = K[p + 2] / 255; const m = M ? r * Math.max(0, Math.min(1, (M[p + ch] - 80) / 95)) : 0;   // ignore faint bleed from the other markings
       r -= m;
       if (fade) { const y = Math.floor(p / 4 / S) / S, f = r * Math.max(0, Math.min(1, (y - .52) / .3)) * .8; r -= f; b += f; }
-      const own = Math.max(0, 1 - w - r - g - b - m);
+      const own = Math.max(0, 1 - w - r - g - b - m - e);
       for (let c = 0; c < 3; c++) {
         const v = lin[d[p + c]] / .8, x = v / .8, hi = x > 1 ? (x - 1) * .7 : 0, t = Math.min(1, x), iw = Math.max(0, Math.min(1, (v - .5) / .35));
-        d[p + c] = out[Math.max(0, Math.min(2048, (own * v + t * (r * P.main[c] + g * P.pale[c] + b * P.second[c] + m * P.ink[c]) + hi * (r + g + b + m) + w * v * (P.iris[c] * 1.5 * (1 - iw) + iw)) * 2048 | 0))];
+        d[p + c] = out[Math.max(0, Math.min(2048, (own * v + t * (r * P.main[c] + g * P.pale[c] + b * P.second[c] + m * P.ink[c] + e * P.accent[c]) + hi * (r + g + b + m + e) + w * v * (P.iris[c] * 1.5 * (1 - iw) + iw)) * 2048 | 0))];
       }
     }
     pc.putImageData(L, 0, 0); return pad;
   }
 
   async function draw(g, face, S) {
-    const im = await sheet(g.species), see = k => G.shown(g, k), [a, b] = see('color'), P = { main: hex(COLOR[a][0]), pale: hex(COLOR[a][1]), second: hex(b ? SECOND[b] || COLOR[b][0] : SECOND[a] || COLOR[a][0]), ink: hex(INK[see('ink')[0]]), iris: hex(IRIS[see('eyes')[0]]) };
+    const im = await sheet(g.species), see = k => G.shown(g, k), [a, b] = see('color'), P = { main: hex(COLOR[a][0]), pale: hex(COLOR[a][1]), second: hex(b ? COLOR[b][0] : COLOR[a][2]), accent: hex(COLOR[b || a][3]), ink: hex(INK[see('ink')[0]]), iris: hex(IRIS[see('eyes')[0]]) };
     const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), mk = MARK.indexOf(see('pattern')[0]);
     const s = { Little: .82, Medium: .91, Large: 1 }[see('size')[0]] * 1.06; x.setTransform(s, 0, 0, s, S * (1 - s) / 2, S * (.93 - .9 * s));
     aura(x, see('aura')[0], S, 0);
@@ -53,7 +55,7 @@
   }
   async function egg(g, cracks, S) {
     const im = await sheet('Egg'), [a, b] = G.shown(g, 'color'), c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
-    x.drawImage(tint(im, 0, S, { main: hex(COLOR[a][1]), pale: hex('#ffffff'), second: hex(b ? COLOR[b][0] : COLOR[a][0]), ink: [1, 1, 1], iris: [1, 1, 1] }), 0, 0);
+    x.drawImage(tint(im, 0, S, { main: hex(COLOR[a][1]), pale: hex('#ffffff'), second: hex(b ? COLOR[b][0] : COLOR[a][0]), accent: [1, 1, 1], ink: [1, 1, 1], iris: [1, 1, 1] }), 0, 0);
     x.lineJoin = x.lineCap = 'round'; x.scale(S / 400, S / 400);
     for (const [col, w] of [['#4a2c2c', 5], ['#ffffffaa', 1.6]]) { x.strokeStyle = col; x.lineWidth = w; for (const [n, d] of [[1, 'M176 168L200 188L190 208L218 222'], [2, 'M218 222L240 204L252 226L274 214M190 208L168 224L176 244']]) if (cracks >= n) x.stroke(new Path2D(d)); }
     return c;
@@ -96,8 +98,8 @@
   const label = g => { const s = k => G.shown(g, k).join(' and '); return `${s('color')} ${g.species}${s('pattern') === 'Plain' ? '' : `, ${s('ink')} ${s('pattern')}`}, ${s('crest')} crest, ${s('tail')} tail`; };
   const tag = (key, cls, S, face, text) => `<canvas class="${cls}" data-art="${key}" data-face="${face}" width="${S}" height="${S}" role="img" aria-label="${text}"></canvas>`;
   root.Art = {
-    key: keyOf, draw, eggPic: egg,
-    GENERA: SPECIES, COLOR: Object.fromEntries(Object.entries(COLOR).map(([k, [m, p]]) => [k, [m, SECOND[k] || m, p]])), label,
+    a: w => (/^[AEIO]/.test(w) ? 'an ' : 'a ') + w, key: keyOf, draw, eggPic: egg,
+    GENERA: SPECIES, COLOR: Object.fromEntries(Object.entries(COLOR).map(([k, [m, p, s]]) => [k, [m, s, p]])), label,
     creature(g, o = {}) { const k = keyOf(g); genomes.set(k, g); return tag(k, 'creature', o.still ? 200 : 400, o.face || 'still', label(g)); },
     egg(g, cracks = 0) { const k = 'egg' + G.shown(g, 'color').join('+'); genomes.set(k, g); return tag(k, 'egg', 400, cracks, 'Egg'); },
   };

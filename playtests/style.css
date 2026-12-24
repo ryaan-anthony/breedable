@@ -21,7 +21,7 @@ header button{pointer-events:auto;padding:0;width:48px;flex:none;line-height:0;d
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;text-align:center;font-weight:800}
 .strip{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px 2px;justify-content:safe center;max-width:100%}
 .th{flex:none;width:76px;height:80px;padding:0;background:#f1eaff;box-shadow:none;position:relative;overflow:hidden;font-size:13px;display:grid;align-content:center;justify-items:center}
-.th canvas{width:100%;transform:scale(1.15)}.th[aria-pressed=true]{background:#ffd9e7;box-shadow:inset 0 0 0 4px var(--pink)}
+.th canvas{width:100%}.th[aria-pressed=true]{background:#ffd9e7;box-shadow:inset 0 0 0 4px var(--pink)}
 .th i{position:absolute;right:5px;top:3px;font-style:normal;color:#e89a00;font-size:17px}
 .tray{padding:8px 10px}.tray b{font:800 15px/1.2 var(--f)}.tray .strip{width:100%}
 .kin{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.kin .th{width:92px;height:112px}.kin .th canvas{width:88px}

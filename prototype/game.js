@@ -67,7 +67,7 @@
   }
   function npcHatch(o, a, b, want) {
     const how = mate(a, b, o); let g; for (let n = 0; n < 200; n++) { g = G.breed(a.g, b.g, seed(), how); const hit = o.quest && K.matches(o.quest, g); if (want ? hit : !hit) break; }
-    const c = add(g, a.owner, [a.id, b.id], `Bred in ${o.name}`, { home: o.id }); say(o, 'hatch', `${nm(a.owner)} and ${nm(b.owner)} hatched a ${g.species}.`, c); finish(o, c); return c;
+    const c = add(g, a.owner, [a.id, b.id], `Bred in ${o.name}`, { home: o.id }); say(o, 'hatch', `${nm(a.owner)} and ${nm(b.owner)} hatched ${Art.a(g.species)}.`, c); finish(o, c); return c;
   }
   // Only used for the older circle's history.
   function solve(o) { if (!o.quest) return; const p = poolOf(o).filter(c => c.owner !== ME && c.g.genus === o.quest.genus); for (const a of mix(p)) for (const b of mix(p)) if (a.owner !== b.owner && !G.related(a.id, b.id, parentsOf)) for (let i = 0; i < 12; i++) if (K.matches(o.quest, G.breed(a.g, b.g, i, { preview: 1 }))) { npcHatch(o, a, b, true); return; } }
@@ -135,7 +135,7 @@
 
   const ask = r => {
     const c = r.b && C(r.b), a = r.a && C(r.a), o = r.circle && circle(r.circle), left = `<small class="soft">${plural(r.until - S.clock, 'hour')} left</small>`;
-    const body = { friend: `<b>${nm(r.from)}</b> wants to be friends.`, breed: `<b>${nm(r.from)}</b> would like to breed with your ${a?.g.species}. You each get an egg.`, gift: `<b>${nm(r.from)}</b> has a gift for you: a ${c?.g.species}.`, circle: `<b>${nm(r.from)}</b> invited you to <b>${o?.name}</b>, ${plural(o?.members.length, 'member')}.` }[r.kind];
+    const body = { friend: `<b>${nm(r.from)}</b> wants to be friends.`, breed: `<b>${nm(r.from)}</b> would like to breed with your ${a?.g.species}. You each get an egg.`, gift: `<b>${nm(r.from)}</b> has a gift for you: ${Art.a(c?.g.species)}.`, circle: `<b>${nm(r.from)}</b> invited you to <b>${o?.name}</b>, ${plural(o?.members.length, 'member')}.` }[r.kind];
     const pics = r.kind === 'breed' ? pic(a) + pic(c) : r.kind === 'gift' ? pic(c) : trioPics(r.kind === 'circle' ? poolOf(o).slice(0, 2) : show3(r.from).slice(0, 2));
     return `<div class="ask"><div class="two">${pics}</div><div><p>${body}</p>${left}<div class="row">${btn('yes:' + r.id, { friend: 'Accept', breed: 'Breed', gift: 'Say thanks', circle: 'Join' }[r.kind], 'go sm')}${btn('no:' + r.id, 'Not now')}</div></div></div>`;
   };
@@ -202,7 +202,7 @@
   function circleHome(o, l, p) {
     const q = o.quest, my = p.filter(c => c.owner === ME), solo = o.members.length < 2;
     const quest = solo ? `<div class="nudge"><p><b>It's quiet here.</b> Invite a friend from your friends list when you're together.</p>${btn('tab:friends', 'Open friends', 'go sm')}</div>`
-      : q ? `<div class="quest"><div class="qpic">${pic(questLook(q))}</div><div><h3>Circle quest</h3><p>Together, hatch a ${q.genus} with:</p><ul>${q.want.map(w => { const by = [...new Set(p.filter(c => c.g.genus === q.genus && K.has(c.g, w)).map(c => nm(c.owner)))]; return `<li><b>${esc(w)}</b><span>${by.length ? `Seen on ${and(by.slice(0, 2).map(n => n === 'You' ? 'yours' : `${n}'s`))}` : 'Hidden in someone\'s family'}</span></li>`; }).join('')}</ul>${btn('hunt', 'Find parents', 'go sm')}</div></div>`
+      : q ? `<div class="quest"><div class="qpic">${pic(questLook(q))}</div><div><h3>Circle quest</h3><p>Together, hatch ${Art.a(q.genus)} with:</p><ul>${q.want.map(w => { const by = [...new Set(p.filter(c => c.g.genus === q.genus && K.has(c.g, w)).map(c => nm(c.owner)))]; return `<li><b>${esc(w)}</b><span>${by.length ? `Seen on ${and(by.slice(0, 2).map(n => n === 'You' ? 'yours' : `${n}'s`))}` : 'Hidden in someone\'s family'}</span></li>`; }).join('')}</ul>${btn('hunt', 'Find parents', 'go sm')}</div></div>`
       : '<p class="soft">A new quest appears when two members have creatures of the same genus.</p>';
     const M = { company: ['Members', 'Invite friends'], variety: ['Different genes', 'Bring creatures that look new here'], treasure: ['Rare looks and big families', 'Bring your rarest'], activity: ['This week', 'Breed, trade or give a gift'] };
     const low = Object.entries(l.parts).sort((a, b) => a[1].full - b[1].full)[0][0];
@@ -251,7 +251,7 @@
       const before = { ...S.book }; discover(c.g, 'found');
       const fresh = Object.keys(S.book).filter(k => before[k] !== 'found' && S.book[k] === 'found' && !/^size|:(Plain|None)$/.test(k)), st = e.parents ? G.story(C(e.parents[0]).g, C(e.parents[1]).g, c.g) : null;
       if (st) for (const s of st) for (const side of s.reveals) { const p = C(e.parents[side]); if (!knows(p, s.slot)) p.known.push(s.slot); }
-      if (o && e.parents) say(o, 'hatch', `You hatched a ${c.g.species}.`, c);
+      if (o && e.parents) say(o, 'hatch', `You hatched ${Art.a(c.g.species)}.`, c);
       let won = null, at = null; if (e.parents) for (const q of joined()) if (!won && e.parents.some(x => C(x).home === q.id)) { won = finish(q, c); at = q; }
       save(); chime();
       const bits = Array.from({ length: 16 }, (_, k) => { const a = k * .39, r = 120 + (k % 4) * 22; return `<i style="--dx:${(r * Math.cos(a)).toFixed()}px;--dy:${(r * Math.sin(a)).toFixed()}px;--c:${Art.COLOR[G.shown(c.g, 'color')[0]][k % 3]}"></i>`; }).join(''), r = G.rarity(c.g);
@@ -292,7 +292,7 @@
       <div class="genes">${rows}</div><p class="soft">A hidden gene is revealed when an offspring shows it.</p>`);
   }
   function use(c) {
-    const me = c.owner === ME; if (me) pick[pick[0] && pick[0] !== c.id && !pick[1] ? 1 : 0] = c.id; else { pick[1] = c.id; const a = pick[0] && C(pick[0]); if (!a || a.owner !== ME || a.g.genus !== c.g.genus) { const fit = mine().filter(m => m.g.genus === c.g.genus); pick[0] = (fit.find(m => !blocked(m, c)) || fit[0])?.id || null; if (!pick[0]) toast(`You need a ${c.g.genus} of your own first. Try a trade.`); } }
+    const me = c.owner === ME; if (me) pick[pick[0] && pick[0] !== c.id && !pick[1] ? 1 : 0] = c.id; else { pick[1] = c.id; const a = pick[0] && C(pick[0]); if (!a || a.owner !== ME || a.g.genus !== c.g.genus) { const fit = mine().filter(m => m.g.genus === c.g.genus); pick[0] = (fit.find(m => !blocked(m, c)) || fit[0])?.id || null; if (!pick[0]) toast(`You need ${Art.a(c.g.genus)} of your own first. Try a trade.`); } }
     if (pick[0] === pick[1]) pick[1] = null; close(); go('pair');
   }
   function choose(i) {
@@ -330,7 +330,7 @@
     sheet(`<div class="mid"><div class="two big">${pic(c, { face: 'happy' })}</div><h2>Give ${c.g.species} to</h2></div>${left > 0 ? `<p>This creature was given recently. It can be given again in ${plural(Math.ceil(left / 24), 'day')}.</p>` : to.length ? to.map(i => btn('giveto:' + c.id + ':' + i, `<b>${nm(i)}</b> <span class="soft">${together(i) ? 'Here now' : and(sharedWith(i).map(o => o.name))}</span>`, 'line')).join('') : '<p>You can give to a friend you are with, or to anyone in your circles.</p>'}<div class="row">${shut}</div>`);
   }
   function giveTo(c, i) {
-    lastOut(c, () => { const was = c.home && circle(c.home), o = was?.members.includes(i) ? was : sharedWith(i)[0]; c.owner = i; c.given = S.clock; c.home = o ? o.id : null; if (was) tidy(was); if (o) { say(o, 'gift', `You gave ${nm(i)} a ${c.g.species}.`, c); } pick = [null, null]; save(); chime(); close(); draw(); toast(`${nm(i)} loves it.`); }, sharedWith(i).some(o => o.id === c.home) ? null : undefined);
+    lastOut(c, () => { const was = c.home && circle(c.home), o = was?.members.includes(i) ? was : sharedWith(i)[0]; c.owner = i; c.given = S.clock; c.home = o ? o.id : null; if (was) tidy(was); if (o) { say(o, 'gift', `You gave ${nm(i)} ${Art.a(c.g.species)}.`, c); } pick = [null, null]; save(); chime(); close(); draw(); toast(`${nm(i)} loves it.`); }, sharedWith(i).some(o => o.id === c.home) ? null : undefined);
   }
   function move(c) {
     sheet(`<div class="mid"><div class="two big">${pic(c)}</div><h2>Where should ${c.g.species} live?</h2></div>${[{ id: '', name: 'Your meadow', sub: 'Only you can see it, or friends you are with' }, ...joined().map(o => ({ id: o.id, name: o.name, sub: `${plural(o.members.length, 'member')} can breed and trade with it` }))].map(o => btn(`home:${c.id}:${o.id}`, `<b>${o.name}</b> <span class="soft">${(c.home || '') === o.id ? 'Lives here now' : o.sub}</span>`, 'line', (c.home || '') === o.id)).join('')}<div class="row">${shut}</div>`);
@@ -391,7 +391,7 @@
     voted: i => { S.votes.push(+i); save(); close(); toast('The circle is voting. Rest to see the result.'); },
     yes: id => { const r = S.inbox.find(x => x.id === +id); if (!r) return; if (r.kind !== 'circle') S.inbox = S.inbox.filter(x => x !== r);
       if (r.kind === 'friend') befriend(r.from); else if (r.kind === 'breed') { if (!valid(r)) return draw(); breedNow(C(r.a), C(r.b)); }
-      else if (r.kind === 'gift') { const c = C(r.b), o = circle(r.circle); c.owner = ME; c.given = S.clock; discover(c.g, 'found'); tidy(o); say(o, 'gift', `${nm(r.from)} gave you a ${c.g.species}.`, c); save(); chime(); draw(); detail(c); }
+      else if (r.kind === 'gift') { const c = C(r.b), o = circle(r.circle); c.owner = ME; c.given = S.clock; discover(c.g, 'found'); tidy(o); say(o, 'gift', `${nm(r.from)} gave you ${Art.a(c.g.species)}.`, c); save(); chime(); draw(); detail(c); }
       else { const o = circle(r.circle); bring(o, `Who joins ${o.name} with you?`, c => lastOut(c, () => { const was = c.home && circle(c.home); S.inbox = S.inbox.filter(x => x !== r); o.members.push(ME); c.home = o.id; if (was) tidy(was); say(o, 'join', `You joined with ${c.g.species}.`, c); save(); chime(); close(); cur = o.id; go('circle', 'home'); toast(`Welcome to ${o.name}.`); })); } },
     no: id => { S.inbox = S.inbox.filter(x => x.id !== +id); save(); draw(); },
     use: id => use(C(id)), want: id => trade(id), give: id => give(C(id)), giveto: (id, i) => giveTo(C(id), +i), move: id => move(C(id)), home: (id, to) => setHome(C(id), to),

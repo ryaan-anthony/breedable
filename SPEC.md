@@ -46,6 +46,7 @@ Order: see ROADMAP.md.
 - specs/hybrids.md: cross-species model and skin generation
 
 ## Open questions
+- Names library (specs/names.md) predates the fictional cast: replace its nature-themed genera and names?
 - Lawyer review of specs/privacy.md before launch.
 - Pending bonuses (ONB-008): which badges exist, and can any repeat? Suggestions only: first circle joined, first trade, first gift.
 - Crowds: notification limits per hour? Room mode and room size cap?

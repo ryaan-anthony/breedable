@@ -24,7 +24,7 @@ Kit.games = { ...Kit.games, relay: K => {
     if (busy && !share && !ask) return K.clear();
     if (share) return K.html(`<div class="deal share"><p>Swap yours for someone else's?</p><div class="kin">${share.kin.map((k, i) => `<button type="button" class="th" data-a="kin:${i}" ${i ? '' : 'aria-pressed="true"'}>${Art.creature(k.c.g, { still: 1 })}<span>${i ? K.short(k.p.name) : 'Yours'}</span></button>`).join('')}</div><div>${b('keep', 'Keep mine', 'go')}</div></div>`);
     if (ask) return K.html(`<div class="tray"><b>Tap one to add its genes</b><div class="strip">${ask.can.map(c => th(c, 'help', false)).join('')}</div></div>`);
-    K.html(`<div class="tray"><b>${want ? `Start with a ${want.genus}` : ''}</b><div class="strip">${[...mine].sort((a, c) => (c.g.genus === want?.genus) - (a.g.genus === want?.genus)).map(c => th(c, 'start', c === start, c.g.genus !== want?.genus)).join('')}</div></div>`);
+    K.html(`<div class="tray"><b>${want ? `Start with ${Art.a(want.genus)}` : ''}</b><div class="strip">${[...mine].sort((a, c) => (c.g.genus === want?.genus) - (a.g.genus === want?.genus)).map(c => th(c, 'start', c === start, c.g.genus !== want?.genus)).join('')}</div></div>`);
   }
   function love(p, k = 1) { K.puff(p.x, p.y - Z, 'heart', 5); if (p.friend) return; p.hearts = Math.min(3, p.hearts + k); if (p.hearts >= 3) { p.friend = true; K.toast(`You and ${p.name} are friends`); K.sfx.win(); } }
   const home = () => ({ x: C.x, y: C.y + V + Z * .3 });
@@ -46,7 +46,7 @@ Kit.games = { ...Kit.games, relay: K => {
 
   const on = {
     start(id) { start = mine.find(c => c.id == id); path = []; K.cheer(start); say(); ui(); },
-    async help(id) { const c = mine.find(c => c.id == id), p = ask.p; ask = null; K.clear(); const w = K.looks(c)[0]; if (w) egg.g.slots[w.slot] = [w.name, w.name]; K.sfx.yes(); K.puff(egg.x, egg.y, 'star', 8); K.goal(`${p.name} says thanks`); const via = any(ring.filter(q => q !== p)); await K.to(egg, { x: via.x, y: via.y - 40 }, 480, 'inout', 60); via.team.forEach(K.cheer); await K.to(egg, { x: C.x, y: C.y, z: 100 }, 480, 'inout', 60); const g = egg.g; await K.hatch(g, `${p.name}'s egg`, ['You', K.short(p.name), K.short(via.name)]); egg = null; share = { kin: [{ c: K.make(g) }, { p, c: K.make({ ...g, slots: { ...g.slots, eyes: K.wild(g.genus).g.slots.eyes } }) }], made: false }; love(p, 1); love(via, 1); settle(); K.toast(`You kept a ${g.species} too`); },
+    async help(id) { const c = mine.find(c => c.id == id), p = ask.p; ask = null; K.clear(); const w = K.looks(c)[0]; if (w) egg.g.slots[w.slot] = [w.name, w.name]; K.sfx.yes(); K.puff(egg.x, egg.y, 'star', 8); K.goal(`${p.name} says thanks`); const via = any(ring.filter(q => q !== p)); await K.to(egg, { x: via.x, y: via.y - 40 }, 480, 'inout', 60); via.team.forEach(K.cheer); await K.to(egg, { x: C.x, y: C.y, z: 100 }, 480, 'inout', 60); const g = egg.g; await K.hatch(g, `${p.name}'s egg`, ['You', K.short(p.name), K.short(via.name)]); egg = null; share = { kin: [{ c: K.make(g) }, { p, c: K.make({ ...g, slots: { ...g.slots, eyes: K.wild(g.genus).g.slots.eyes } }) }], made: false }; love(p, 1); love(via, 1); settle(); K.toast(`You kept ${Art.a(g.species)} too`); },
     kin(i) { i = +i; if (!i) return on.keep(); const a = share.kin[0], b = share.kin[i]; [a.c, b.c] = [b.c, a.c]; K.sfx.yes(); K.toast(`${b.p.name} says yes`); love(b.p); settle(); }, keep: settle,
   };
   const over = p => all().find(q => Math.hypot(p.x - q.x, p.y - (q.y - Z * .45)) < Z * .62);

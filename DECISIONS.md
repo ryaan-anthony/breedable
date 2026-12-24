@@ -84,3 +84,5 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-24: Liveliness counts four things, each capped, so no member can drag it down and size stops mattering after 8. Who: Claude. Why: keeps newcomers welcome and small groups viable, as Ryan's size curve asks.
 - 2026-12-24: Quests are built from pairings that already exist in the circle. Who: Claude. Why: an impossible quest would blame the group; this one is always a puzzle they can solve.
 - 2026-12-24: Species are photographed in layers and colored by genes, replacing live 3D sculpting. Eye genes became colors. Who: Claude. Why: brings the look Ryan approved into the game, and runs on slow phones.
+- 2026-12-24: Creatures are truly fictional, not animal-like. Who: Ryan. Why: most of the first 100 species looked like real animals; he wants something in the class of a Furby.
+- 2026-12-24: Pebby, Cloudy and Ferny are dropped. The launch cast comes from Ryan's picks (CRE-013). Who: Ryan dropped the three; Claude proposed the twelve. Why: they are the ones whose design and skin he liked most, in families of four.
