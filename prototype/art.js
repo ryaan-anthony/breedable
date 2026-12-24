@@ -1,7 +1,7 @@
 // Puts creatures on the page. Each species was photographed in 3D in layers (body, faces, crests, tails, markings).
 // This file colors and stacks those layers from a genome, so offspring look like their parents (CRE-001, GEN-013).
 (function (root) {
-  const G = root.Genetics;
+  const G = root.Genetics, DIR = root.CREATURES || 'creatures/';
   const SPECIES = {   // sheet name = species name
     Pebblin: ['Pebbybun', 'Pebbypip', 'Pebbypup', 'Pebbytuft'],
     Cloudrel: ['Cloudymoth', 'Cloudypuff', 'Cloudydrift', 'Cloudypip'],
@@ -20,7 +20,7 @@
 
   /* Photo sheets, loaded once each */
   const sheets = {}, img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  const sheet = n => sheets[n] ??= Promise.all([img(`creatures/${n}-light.webp`), img(`creatures/${n}-code.webp`)]);
+  const sheet = n => sheets[n] ??= Promise.all([img(`${DIR}${n}-light.webp`), img(`${DIR}${n}-code.webp`)]);
   const pad = document.createElement('canvas'), pc = pad.getContext('2d', { willReadFrequently: true });
   function cell(im, k, S) { pad.width = pad.height = S; pc.drawImage(im, k % 5 * CELL, Math.floor(k / 5) * CELL, CELL, CELL, 0, 0, S, S); return pc.getImageData(0, 0, S, S); }
 
@@ -96,6 +96,7 @@
   const label = g => { const s = k => G.shown(g, k).join(' and '); return `${s('color')} ${g.species}${s('pattern') === 'Plain' ? '' : `, ${s('ink')} ${s('pattern')}`}, ${s('crest')} crest, ${s('tail')} tail`; };
   const tag = (key, cls, S, face, text) => `<canvas class="${cls}" data-art="${key}" data-face="${face}" width="${S}" height="${S}" role="img" aria-label="${text}"></canvas>`;
   root.Art = {
+    key: keyOf, draw, eggPic: egg,
     GENERA: SPECIES, COLOR: Object.fromEntries(Object.entries(COLOR).map(([k, [m, p]]) => [k, [m, SECOND[k] || m, p]])), label,
     creature(g, o = {}) { const k = keyOf(g); genomes.set(k, g); return tag(k, 'creature', o.still ? 200 : 400, o.face || 'still', label(g)); },
     egg(g, cracks = 0) { const k = 'egg' + G.shown(g, 'color').join('+'); genomes.set(k, g); return tag(k, 'egg', 400, cracks, 'Egg'); },
