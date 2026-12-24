@@ -29,7 +29,8 @@
     const L = cell(light, k, S), K = cell(code, k, S).data, d = L.data, M = mark && cell(code, 16 + (mark.i > 2), S).data, ch = mark && mark.i % 3;
     for (let p = 0; p < d.length; p += 4) {
       if (!d[p + 3]) continue;
-      const w = Math.min(K[p], K[p + 1], K[p + 2]) / 255; let r = K[p] / 255 - w, g = K[p + 1] / 255 - w, b = K[p + 2] / 255 - w; const m = M ? r * M[p + ch] / 255 : 0; r -= m;
+      const w = Math.min(K[p], K[p + 1], K[p + 2]) / 255; let r = K[p] / 255 - w, g = K[p + 1] / 255 - w, b = K[p + 2] / 255 - w; const m = M ? r * Math.max(0, Math.min(1, (M[p + ch] - 80) / 95)) : 0;   // ignore faint bleed from the other markings
+      r -= m;
       if (fade) { const y = Math.floor(p / 4 / S) / S, f = r * Math.max(0, Math.min(1, (y - .52) / .3)) * .8; r -= f; b += f; }
       const own = Math.max(0, 1 - w - r - g - b - m);
       for (let c = 0; c < 3; c++) {
