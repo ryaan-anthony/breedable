@@ -108,6 +108,11 @@ class Coat:
         return s.m[key]
     def face(s, P): return np.ones(len(P)) if s.near is None else np.clip((s.near(P) - 1) / 2.6, 0, 1)   # 0 beside eyes and mouth, 1 away from them
     def bel(s, P): return np.zeros(len(P)) if s.belly is None else s.belly(P)
+    def calm(s, P): return step(.3, .95, s.face(P)) * (1 - .92 * s.bel(P))   # texture fades out over the face and belly
+    def smooth(s, o, f, **k): push(o, np.zeros(len(verts(o))), f(verts(o))); return s.wear(o, s.mat('plain', **{**dict(rough=.42, coat=.3, crough=.2, sss=.2, ssc=.06, micro=((40., .08, .005),)), **k}))
+    def lay(s, o, f, w, h, keep, shade=.25, **k):
+        """Clean skin first, then courses of plates that start small beside the face and grow toward the back."""
+        P = verts(o); q = s.calm(P)[:, None]; push(o, np.zeros(len(P)), f(P) * (1 - shade * q)); p, d, nn, kk = rows(o, w, h, rs=s.rs, **k); a = s.calm(p); ok = (keep(p) > .5) & (a > .22); return (p[ok], d[ok], nn[ok]), .45 + .55 * step(.2, .9, a[ok]), np.clip(f(p[ok]), 0, 1)
     def put(s, o, f, n=0, keep=None, comb=(0, .1, -1), size=1., soft=False, lid=False):
         part = 'body' if n >= 200000 else 'fine' if lid or (soft and size < .65) else 'limb'; s.rs = np.random.RandomState(7); near, bel = s.near, s.belly
         if part != 'body': s.near = s.belly = None
@@ -115,87 +120,71 @@ class Coat:
     def wear(s, o, m): o.data.materials.clear(); o.data.materials.append(m); return o
     def mosaic(s, o, f, sp, m, h=.018, groove=.02, dark=.45, dome=.5, flat=True, extra=None, where=None):
         """Tiles that meet at grooves. Each tile takes one color, so markings break up along the tiles."""
-        dense(o); C, Nn = scatter(o, sp, s.rs, where); P = verts(o); j, d, e = cells(P, C); w = np.array(sp(C) if callable(sp) else np.full(len(C), sp))[j]; r = np.clip(d / (w * .6), 0, 1); t = step(0, groove, e); H = t * (h * (w / .1) ** .5) * (1 - dome * r * r); c = np.clip(f(C) if flat else f(P)[:, :], 0, 1); c = c[j] if flat else c; c = c * (1 + s.rs.normal(0, .07, len(C)))[j][:, None]
+        dense(o); C, Nn = scatter(o, sp, s.rs, where); P = verts(o); j, d, e = cells(P, C); w = np.array(sp(C) if callable(sp) else np.full(len(C), sp))[j]; r = np.clip(d / (w * .6), 0, 1); t = step(0, groove, e); H = t * (h * (w / .1) ** .5) * (1 - dome * r * r); c = np.clip(f(C) if flat else f(P)[:, :], 0, 1); c = c[j] if flat else c; c = c * (1 + s.rs.normal(0, .035, len(C)))[j][:, None]
         if extra: H, c = extra(P, C, j, d, e, w, H, c)
-        c = c * (dark + (1 - dark) * t)[:, None]; H = H * (step(-.02, .3, s.face(P)) if s.near else 1.); push(o, H, c); return s.wear(o, m)
+        c = c * (dark + (1 - dark) * t)[:, None]; q = step(.42, .55, s.calm(C))[j] * step(.02, .2, s.face(P)); push(o, H * q, c * q[:, None] + f(P) * (1 - q[:, None])); return s.wear(o, m)
     # -- armor and scales
     def tortoise(s, o, f, part, k, keep, comb, soft, size):
         shell = s.mat('a', rough=.34, coat=.45, crough=.18, micro=((26., .12, .01), (120., .12, .004))); lea = s.mat('b', rough=.62, sss=.15, micro=((70., .3, .006),))
-        if part != 'body': return s.mosaic(o, f, .075 if part == 'limb' else .035, lea, .014, .012, .6)
-        sp = lambda P: .075 + .4 * step(.35, .95, s.face(P)) * (1 - .3 * s.bel(P))
+        if part != 'body': return s.smooth(o, f)
+        sp = lambda P: .3 + .2 * s.face(P)
         def rings(P, C, j, d, e, w, H, c):
-            big = step(.2, .32, w); g = np.sin(e * 165 + 1.5 * np.sin(j * 7.)); H = H * (1 - big) + big * (step(0, .035, e) * .05 + .035 * step(.03, .2, e) + .0045 * g * step(.02, .05, e)); ctr = step(.07, .17, e) * big; amber = np.array(lin('#ffdf7a')); rim = np.array(lin('#8a4a22')); c = c * (1 - .85 * (big * step(.1, .02, e))[:, None]) + rim * .85 * (big * step(.1, .02, e))[:, None]; c = c * (1 + .1 * g * big)[:, None]; return H, c * (1 - .4 * ctr[:, None]) + amber * .4 * ctr[:, None]
-        return s.mosaic(o, f, sp, shell, .016, .016, .4, extra=rings)
+            big = step(.2, .32, w); g = np.sin(e * 165 + 1.5 * np.sin(j * 7.)); H = H * (1 - big) + big * (step(0, .035, e) * .05 + .035 * step(.03, .2, e) + .002 * g * step(.02, .05, e)); ctr = step(.07, .17, e) * big; amber = np.array(lin('#ffdf7a')); rim = np.array(lin('#8a4a22')); c = c * (1 - .75 * (big * step(.1, .02, e))[:, None]) + rim * .75 * (big * step(.1, .02, e))[:, None]; c = c * (1 + .03 * g * big)[:, None]; return H, c * (1 - .4 * ctr[:, None]) + amber * .4 * ctr[:, None]
+        return s.mosaic(o, f, sp, shell, .016, .016, .66, extra=rings)
     def croc(s, o, f, part, k, keep, comb, soft, size):
         m = s.mat('a', rough=.42, coat=.25, crough=.25, micro=((45., .3, .008), (140., .15, .003)))
-        if part == 'fine' or tuple(comb) == (0, 0, 1): return s.mosaic(o, f, .04 if part == 'fine' else .075, m, .016, .012, .5)
-        dense(o); h = .2 * k; p, d, nn, kk = rows(o, 0, h, 24 if part == 'body' else 13, False); fa = s.face(p); big = fa > .62; C2, N2 = scatter(o, .078, s.rs, lambda P: (s.face(P) <= .66) * 1.) if s.near else (np.zeros((0, 3)), 0); C = np.vstack([p[big], C2]); B = np.vstack([np.cross(nn, d)[big], np.zeros_like(C2)]); D = np.vstack([d[big], np.zeros_like(C2)]); amp = np.concatenate([np.ones(big.sum()), np.zeros(len(C2))]) * (1 - .92 * s.bel(C)) * np.concatenate([(.35 + .65 * step(.97, .75, nn[:, 2]))[big] * (1. if part == 'body' else .45), np.ones(len(C2))]); P = verts(o); j, dd, e = cells(P, C); q = P - C[j]; v = (q * B[j]).sum(1) / k; u = (q * D[j]).sum(1) / h; a = amp[j]; t = step(0, .022 * k, e); keel = np.exp(-(v / .042) ** 2) * step(-.55, .3, u) * step(.56, .4, u); H = t * (.02 + .02 * a * step(0, .09, e) + .058 * a * keel) * k; c = np.clip(f(C), 0, 1)[j] * (1 + s.rs.normal(0, .08, len(C)))[j][:, None]; c = c * (.4 + .6 * t)[:, None]; hi = (.5 * a * keel)[:, None]; push(o, H, c * (1 - hi) + (c * .4 + .6) * hi * 1.); return s.wear(o, m)
+        if part != 'body': return s.smooth(o, f)
+        dense(o); h = .25 * k; p, d, nn, kk = rows(o, 0, h, 18, False); fa = s.face(p); big = fa > .62; C2, N2 = scatter(o, .13, s.rs, lambda P: (s.face(P) <= .66) * 1.) if s.near else (np.zeros((0, 3)), 0); C = np.vstack([p[big], C2]); B = np.vstack([np.cross(nn, d)[big], np.zeros_like(C2)]); D = np.vstack([d[big], np.zeros_like(C2)]); amp = np.concatenate([np.ones(big.sum()), np.zeros(len(C2))]) * (1 - .92 * s.bel(C)) * np.concatenate([(.35 + .65 * step(.97, .75, nn[:, 2]))[big] * (1. if part == 'body' else .45), np.ones(len(C2))]); P = verts(o); j, dd, e = cells(P, C); q = P - C[j]; v = (q * B[j]).sum(1) / k; u = (q * D[j]).sum(1) / h; a = amp[j]; t = step(0, .022 * k, e); keel = np.exp(-(v / .055) ** 2) * step(-.55, .3, u) * step(.56, .4, u); H = t * (.02 + .02 * a * step(0, .09, e) + .05 * a * keel) * k; c = np.clip(f(C), 0, 1)[j] * (1 + s.rs.normal(0, .035, len(C)))[j][:, None]; c = c * (.66 + .34 * t)[:, None]; hi = (.28 * a * keel)[:, None]; q_ = step(.42, .55, s.calm(C))[j] * step(.02, .2, s.face(P)); c = c * (1 - hi) + (c * .4 + .6) * hi; push(o, H * q_, c * q_[:, None] + f(P) * (1 - q_[:, None])); return s.wear(o, m)
     def snake(s, o, f, part, k, keep, comb, soft, size):
-        m = s.mat('a', rough=.24, metal=.3, coat=.6, crough=.08, film=430., micro=((160., .08, .002),), irid=('#37c8d8', '#7a5cf0')); bm_ = s.mat('b', rough=.28, coat=.6, crough=.1, film=300., micro=((60., .06, .003),))
-        if part == 'fine': return s.mosaic(o, f, .03, bm_, .01, .008, .6)
-        dense(o); P = verts(o); b = s.bel(P); z = P[:, 2] / .105 + .35 * (P[:, 0] / .5) ** 2; fr = z % 1; H = b * (.02 * (1 - fr) ** .6 * step(0, .08, fr)); push(o, H, f(P) * (.35 * (1 - b) + b * (.55 + .45 * step(0, .16, fr)))[:, None]); s.wear(o, bm_); f1 = f
-        for sc, sel in ((1., lambda q: s.face(q) > .42), (.55, lambda q: (s.face(q) <= .46))):
-            if sc < 1 and s.near is None: continue
-            q = sc * max(k, .7); p, d, nn, kk = rows(o, .115 * q, .064 * q); ok = (keep(p) > .5) & sel(p) & (s.bel(p) < .5); c = np.clip(f1(p[ok]), 0, 1); c = c * s.rs.uniform(.85, 1.12, (len(c), 1)); plates(o, (p[ok], d[ok], nn[ok]), .175 * q, .066 * q, lambda u: np.interp(u, [0, .5, 1], [.55, 1, .06]), lambda u, v: (.004 + .02 * u ** 1.3 + .010 * np.exp(-(v / .16) ** 2) * u ** .5 * (1 - u ** 6)) * q, lambda _, u, v, r: c * (.42 + .62 * min(1, u * 1.5)) * (1 - .35 * (abs(v) > .9)) + .16 * math.exp(-(v / .14) ** 2) * u, m, nu=8, nv=7)
+        if part != 'body': return s.smooth(o, f, rough=.28, coat=.6, crough=.1)
+        m = s.mat('a', rough=.26, metal=.2, coat=.5, crough=.1, micro=(), irid=('#4fc4dc', '#7a6cf0')); dense(o); sd, sc, c = s.lay(o, f, .16, .09, keep); s.wear(o, s.smooth(o, lambda P: f(P) * (1 - .25 * s.calm(P)[:, None]), rough=.28, coat=.6, crough=.1).data.materials[0]); P = verts(o); b = s.bel(P); fr = (P[:, 2] / .15) % 1; push(o, b * .012 * (1 - fr) * step(0, .1, fr), f(P) * (1 - .25 * s.calm(P)[:, None] - .14 * (b * step(.14, .02, fr))[:, None]))
+        plates(o, sd, .235, .09, lambda u: np.interp(u, [0, .5, 1], [.55, 1, .06]), lambda u, v: .004 + .022 * u ** 1.3 + .008 * (1 - v * v), lambda _, u, v, r: c * (.68 + .36 * min(1, u * 1.5)), m, scale=sc, nu=9, nv=7)
     def koi(s, o, f, part, k, keep, comb, soft, size):
-        m = s.mat('a', rough=.2, metal=.42, coat=.8, crough=.05, mode='fish', micro=((200., .05, .001),)); wet = s.mat('b', rough=.22, metal=.12, coat=.8, crough=.06, sss=.2, micro=((40., .06, .004),))
-        push(o, np.zeros(len(verts(o))), f(verts(o)) * (1. if part == 'fine' else .8)); s.wear(o, wet)
-        if part == 'fine' or (soft and part == 'limb'): return
-        for sc, sel in ((1., lambda q: s.face(q) > .5), (.6, lambda q: s.face(q) <= .54)):
-            if sc < 1 and s.near is None: continue
-            q = sc * k; p, d, nn, kk = rows(o, .2 * q, .125 * q); ok = (keep(p) > .5) & sel(p) & (s.face(p) > .1); c = np.clip(f(p[ok]), 0, 1); c = c * s.rs.uniform(.9, 1.15, (len(c), 1)); plates(o, (p[ok], d[ok], nn[ok]), .29 * q, .128 * q, lambda u: np.sqrt(np.clip(1 - (np.clip(u - .45, 0, 1) / .55) ** 2, .0004, 1)) * np.interp(u, [0, .3], [.75, 1]), lambda u, v: (.003 + .03 * u + .012 * (1 - v * v) * np.sin(u * 3)) * q, lambda _, u, v, r: (lambda e: c * (1 - e) + (c * .25 + np.array([.78, .74, .62])) * e)(step(.8, 1., max(u, abs(v) * .92 * (u > .2)))) * (.38 + .62 * min(1, u * 1.25)), m, nu=11, nv=11)
+        if part != 'body': return s.smooth(o, f, rough=.24, metal=.1, coat=.7, crough=.07)
+        m = s.mat('a', rough=.26, metal=.25, coat=.7, crough=.07, micro=()); sd, sc, c = s.lay(o, f, .29, .19, keep, .15); s.wear(o, s.mat('plain', rough=.24, metal=.1, coat=.7, crough=.07, sss=.2, micro=()))
+        plates(o, sd, .42, .185, lambda u: np.sqrt(np.clip(1 - (np.clip(u - .45, 0, 1) / .55) ** 2, .0004, 1)) * np.interp(u, [0, .3], [.75, 1]), lambda u, v: .003 + .034 * u + .012 * (1 - v * v), lambda _, u, v, r: (lambda e: c * (1 - e) + (c * .45 + .5) * e)(.7 * step(.84, 1., max(u, abs(v) * .92 * (u > .2)))) * (.68 + .34 * min(1, u * 1.25)), m, scale=sc, nu=13, nv=11)
     def armadillo(s, o, f, part, k, keep, comb, soft, size):
-        m = s.mat('a', rough=.46, coat=.2, crough=.3, micro=((55., .25, .006),)); lea = s.mat('b', rough=.6, sss=.2, micro=((60., .35, .006), (18., .1, .01)))
-        if part == 'fine': return s.wear(push(o, np.zeros(len(verts(o))), f(verts(o))), lea)
-        if part == 'limb': return s.mosaic(o, f, .062, m, .014, .012, .5)
-        if s.near is not None: return s.mosaic(o, f, lambda P: .05 + .1 * step(.1, .9, s.face(P)), m, .026, .018, .42, .35, flat=False)
-        dense(o); P0 = verts(o); T_ = .165; p, d, nn, kk = rows(o, .088, .0825); C = p; j, dd, e = cells(P0, C); b = s.bel(P0); z = (P0[:, 2] + .12 * P0[:, 1] ** 2 * 0) / T_; fr = z % 1; t = step(0, .014, e); band = (.045 * (1 - fr) ** 1.2 * step(0, .1, fr)) * (1 - b); H = band + t * .012 * (1 - .6 * b); c = np.clip(f(C), 0, 1)[j] * (1 + s.rs.normal(0, .06, len(C)))[j][:, None]; c = c * (.5 + .5 * t)[:, None] * (1 - .6 * (1 - b) * step(.14, .0, fr) - .45 * (1 - b) * step(.86, 1., fr))[:, None]; push(o, H, c); return s.wear(o, m)
+        if part != 'body' or s.near is not None: return s.smooth(o, f, rough=.5, coat=.15, micro=((55., .16, .006),))
+        m = s.mat('a', rough=.48, coat=.2, crough=.3, micro=((55., .16, .006),)); dense(o); P = verts(o); b = s.bel(P); fr = (P[:, 2] / .21) % 1; H = .06 * (1 - fr) ** 1.1 * step(0, .12, fr) * (1 - b); push(o, H, f(P) * (1 - (1 - b) * (.4 * step(.12, .0, fr) + .25 * step(.86, 1., fr)))[:, None]); return s.wear(o, m)
     def beads(s, o, f, part, k, keep, comb, soft, size):
-        m = s.mat('a', rough=.26, coat=.5, crough=.12, sss=.12, micro=((110., .08, .002),)); sp = (lambda P: .05 + .042 * s.face(P)) if part == 'body' else .062 if part == 'limb' else .032
-        def dome(P, C, j, d, e, w, H, c): r = np.clip(d / (w * .56), 0, 1); return np.sqrt(np.clip(1 - r * r, 0, 1)) * w * .42, c * (.3 + .7 * step(1., .72, r))[:, None]
-        return s.mosaic(o, f, sp, m, extra=dome, groove=.004, dark=.55)
+        if part != 'body': return s.smooth(o, f, rough=.3, coat=.45, crough=.14)
+        m = s.mat('a', rough=.3, coat=.45, crough=.14, sss=.15, micro=())
+        def dome(P, C, j, d, e, w, H, c): r = np.clip(d / (w * .58), 0, 1); return np.sqrt(np.clip(1 - r * r, 0, 1)) * w * .3, c * (.6 + .4 * step(1., .72, r))[:, None]
+        return s.mosaic(o, f, .125, m, extra=dome, groove=.004, dark=.8)
     def pangolin(s, o, f, part, k, keep, comb, soft, size):
-        m = s.mat('a', rough=.36, coat=.35, crough=.2, mode='horn', micro=((70., .1, .003),)); lea = s.mat('b', rough=.6, sss=.15, micro=((50., .35, .007),)); push(o, np.zeros(len(verts(o))), f(verts(o)) * (1. if part == 'fine' else .75 + .25 * s.bel(verts(o)))[:, None] if part != 'fine' else f(verts(o))); s.wear(o, lea)
-        if part == 'fine': return
-        for sc, sel in ((1., lambda q: s.face(q) > .72), (.42, lambda q: s.face(q) <= .76)):
-            if sc < 1 and s.near is None: continue
-            q = sc * (k if part == 'body' else .5); p, d, nn, kk = rows(o, .33 * q, .19 * q); ok = (keep(p) > .5) & sel(p) & (s.bel(p) < .35); c = np.clip(f(p[ok]), 0, 1) * s.rs.uniform(.85, 1.2, (ok.sum(), 1)); tip = np.array(lin('#e9d2a4')); plates(o, (p[ok], d[ok], nn[ok]), .5 * q, .215 * q, lambda u: np.interp(u, [0, .25, .5, .72, .88, 1], [.7, .95, 1, .8, .45, .03]), lambda u, v: (.006 + .085 * u ** 1.2 + .022 * (1 - v * v)) * q, lambda _, u, v, r: (lambda e: c * (1 - e) + (c * .3 + tip * .7) * e)(step(.62, 1., max(u, .75 * u + .32 * abs(v)))) * (.35 + .65 * min(1, u * 1.3)), m, nu=12, nv=11, turn=.05)
+        if part != 'body': return s.smooth(o, f)
+        m = s.mat('a', rough=.4, coat=.3, crough=.2, micro=()); sd, sc, c = s.lay(o, f, .42, .27, keep, .2); s.wear(o, s.mat('plain', rough=.42, coat=.3, crough=.2, sss=.2, ssc=.06, micro=((40., .08, .005),))); tip = np.array(lin('#e9d2a4'))
+        plates(o, sd, .6, .27, lambda u: np.interp(u, [0, .25, .5, .72, .88, 1], [.7, .95, 1, .82, .5, .06]), lambda u, v: .006 + .075 * u ** 1.2 + .02 * (1 - v * v), lambda _, u, v, r: (lambda e: c * (1 - e) + (c * .4 + tip * .6) * e)(.75 * step(.8, 1., max(u, .75 * u + .32 * abs(v)))) * (.62 + .4 * min(1, u * 1.3)), m, scale=sc, nu=13, nv=11)
     # -- feathers
     def owl(s, o, f, part, k, keep, comb, soft, size):
-        if part == 'fine': return s._short(o, f, .02, comb)
-        m = s.mat('a', rough=.75, spec=.2, sheen=.25, mode='feather', micro=((200., .05, .002),)); push(o, np.zeros(len(verts(o))), f(verts(o)) * .6); s.wear(o, hide())
-        q = max(k, .62); p, d, nn, kk = rows(o, .17 * q, .115 * q, jitter=.22, rs=s.rs); ok = (keep(p) > .5) & (s.face(p) > .55); c = np.clip(f(p[ok]), 0, 1) * s.rs.uniform(.8, 1.2, (ok.sum(), 1)); lite = c * .25 + np.array([.72, .62, .7]); dk = c * np.array([.2, .16, .3])
-        def col(_, u, v, r): w = u - .05 * v * v; bar = step(.70, .74, w) * step(.86, .82, w); b2 = step(.46, .5, w) * step(.62, .58, w); e = step(.88, .93, w); x = c * (.55 + .5 * u); x = x * (1 - .8 * max(bar, b2)) + dk * .8 * max(bar, b2); return x * (1 - e) + lite * e
-        sc_ = .62 + .38 * step(.55, 1., s.face(p[ok])); plates(o, (p[ok], d[ok], nn[ok]), .46 * q, .125 * q, lambda u: np.sin(np.clip(u ** .8 * .9 + .1, 0, 1) * pi) ** .5 * .96 + .04, lambda u, v: (.004 + .055 * u ** 1.6 + .022 * (1 - v * v) * (1 - .5 * u)) * q, col, m, scale=sc_, nu=30, nv=9, turn=.13)
-        if s.near is not None: pelt(o, 150000, lambda P: .025 + .05 * s.face(P), lambda P: np.clip(f(P) * 1.05, 0, 1), lambda P: np.stack([P[:, 0] * .8, -.0 * P[:, 0], P[:, 2] - I.FACEZ + .02], 1), .0015, lambda P: keep(P) * (s.face(P) < .7), .1, .7, .25)
+        if part != 'body': return s._short(o, f, .02 if part == 'fine' else .035, comb)
+        m = s.mat('a', rough=.75, spec=.2, sheen=.25, mode='feather', micro=()); sd, sc, c = s.lay(o, f, .25, .17, lambda P: keep(P) * (s.face(P) > .55), .3, jitter=.12); s.wear(o, hide()); lite = c * .45 + np.array([.5, .43, .5])
+        def col(_, u, v, r): e = .75 * step(.84, .92, u - .05 * v * v); b = .2 * step(.62, .82, u); x = c * (.7 + .35 * u) * (1 - b); return x * (1 - e) + lite * e
+        plates(o, sd, .52, .175, lambda u: np.sqrt(np.clip(1 - (np.clip(u - .55, 0, 1) / .45) ** 2, .02, 1)) * np.interp(u, [0, .4], [.65, 1]), lambda u, v: .004 + .05 * u ** 1.5 + .022 * (1 - v * v) * (1 - .5 * u), col, m, scale=sc, nu=28, nv=9, turn=.07); return pelt(o, 170000, .045, lambda P: np.clip(f(P) * 1.03, 0, 1), lambda P: np.stack([P[:, 0] * .8, 0 * P[:, 0], P[:, 2] - I.FACEZ + .02], 1), .0015, lambda P: keep(P) * (1 - step(.4, .75, s.calm(P))), .1, .7, .2)
     def sunbird(s, o, f, part, k, keep, comb, soft, size):
-        if part == 'fine': return s._short(o, f, .012, comb)
-        m = s.mat('a', rough=.26, metal=.55, coat=.3, crough=.12, mode='fish', irid=('#ffb03a', '#ff5a3c'), micro=((200., .05, .002),)); push(o, np.zeros(len(verts(o))), f(verts(o)) * .5); s.wear(o, hide())
-        for sc, sel in ((1., lambda q: s.face(q) > .4), (.6, lambda q: s.face(q) <= .46)):
-            if sc < 1 and s.near is None: continue
-            q = sc * max(k, .75); p, d, nn, kk = rows(o, .112 * q, .07 * q, jitter=.12, rs=s.rs); ok = (keep(p) > .5) & sel(p); c = np.clip(f(p[ok]) * 1.15, 0, 1); c = s.plume_colors(p[ok], nn[ok], c, part) * s.rs.uniform(.8, 1.15, (ok.sum(), 1)); plates(o, (p[ok], d[ok], nn[ok]), .2 * q, .082 * q, lambda u: np.sqrt(np.clip(1 - (np.clip(u - .4, 0, 1) / .6) ** 2, .0025, 1)) * np.interp(u, [0, .3], [.7, 1]), lambda u, v: (.003 + .034 * u + .016 * (1 - v * v)) * q, lambda _, u, v, r: c * (.22 + .85 * u) + .12 * step(.8, 1., u), m, nu=11, nv=9, turn=.09)
+        if part != 'body': return s._short(o, lambda P: s.plume_colors(P, norms(o)[:0], f(P), part), .02, comb)
+        m = s.mat('a', rough=.3, metal=.4, coat=.25, crough=.15, irid=('#ffb03a', '#ff7a4c'), micro=()); sd, sc, c = s.lay(o, f, .17, .115, keep, .25, jitter=.08); c = s.plume_colors(sd[0], sd[2], c, part) * s.rs.uniform(.93, 1.07, (len(c), 1)); s.wear(o, hide())
+        plates(o, sd, .29, .12, lambda u: np.sqrt(np.clip(1 - (np.clip(u - .4, 0, 1) / .6) ** 2, .0025, 1)) * np.interp(u, [0, .3], [.7, 1]), lambda u, v: .003 + .034 * u + .016 * (1 - v * v), lambda _, u, v, r: c * (.55 + .5 * u), m, scale=sc, nu=11, nv=9, turn=.05); return pelt(o, 130000, .03, lambda P: np.clip(f(P), 0, 1), comb, .0015, lambda P: keep(P) * (1 - step(.4, .75, s.calm(P))), .1, .7, .2)
     def plume_colors(s, p, nn, c, part):
         em, ru, tl = (np.array(lin(h)) for h in ('#19a86e', '#e8246e', '#1f8fc0')); mixc = lambda a, b, t: a * (1 - t[:, None]) + b * t[:, None]; n = s.rs.normal(0, .06, len(p))
-        if part != 'body': return mixc(c, em, np.full(len(p), .8)) if p[:, 1].mean() < .3 and p[:, 2].mean() > 1.3 else c
+        if part != 'body': return mixc(c, em, np.full(len(p), .8)) if p[:, 1].mean() < .3 and p[:, 2].mean() > 1.5 and np.ptp(p[:, 2]) > .35 else c
         if s.near is not None: t = step(.02, .42, p[:, 1] + n + .75 * step(.28, .8, nn[:, 2])); return mixc(mixc(c, em, t), tl, step(.6, 1., t) * step(.2, .7, p[:, 1]))
         z = p[:, 2]; hi = z.max(); c = mixc(c, em, step(.0, .45, p[:, 1] + n)); return mixc(c, ru, step(hi - .66, hi - .5, z + .5 * n - .75 * np.abs(p[:, 0]) ** 1.5) * step(.0, -.2, p[:, 1]))
     def _short(s, o, f, L, comb): s.wear(o, hide()); return pelt(o, 26000, L, lambda P: np.clip(f(P), 0, 1), comb, .0016, None, .12, .7, .2)
     # -- fur, fuzz and wool
     def moth(s, o, f, part, k, keep, comb, soft, size):
         s.wear(o, hide())
-        if part == 'limb' and abs(comb[0]) == 1:                 # powdery wings
-            m = s.mat('a', rough=.55, sheen=.6, micro=((200., .05, .002),)); p, d, nn, kk = rows(o, .036, .026, jitter=.2, rs=s.rs); c = np.clip(f(p), 0, 1); r_ = np.linalg.norm(p - p.mean(0), axis=1); r_ = r_ / r_.max(); ring = step(.12, .05, np.abs(r_ - .42))[:, None]; c = c * (1 - ring * .75) + np.array(lin('#ffe9c4')) * ring * .75; c = c * s.rs.uniform(.75, 1.2, (len(c), 1)); return plates(o, (p, d, nn), .062, .022, lambda u: np.interp(u, [0, .7, .9, 1], [.6, 1, .95, .6]), lambda u, v: .003 + .013 * u, lambda _, u, v, r: c * (.6 + .5 * u), m, nu=4, nv=3)
         if part == 'fine': return s._short(o, f, .02, comb)
-        face = lambda P: .025 + .05 * s.face(P); pelt(o, 170000 if part == 'body' else 40000, face if part == 'body' else .06, lambda P: np.clip(f(P) * s.rs.uniform(.7, 1.12, (len(P), 1)), 0, 1), comb, .0034, keep, .16, .28, .5)
+        pelt(o, 300000 if part == 'body' else 70000, (lambda P: .022 + .045 * s.face(P)) if part == 'body' else .04, lambda P: np.clip(f(P) * 1.25, 0, 1) ** .85, comb, .0023, keep, .14, .3, .3)
     def angora(s, o, f, part, k, keep, comb, soft, size):
         s.wear(o, hide())
         if part == 'fine': return s._short(o, f, .02, comb)
         c = V(verts(o).mean(0)); out = lambda P: (P - np.array(c)) + np.array((0, 0, -.25)); L = (lambda P: .03 + .24 * s.face(P)) if part == 'body' else .13; pelt(o, 260000 if part == 'body' else 45000, L, lambda P: np.clip(f(P) * 1.04, 0, 1) ** .85, out, .00125, keep, .3, .22, .55)
     def wool(s, o, f, part, k, keep, comb, soft, size):
         s.wear(o, hide())
-        if part == 'fine': return s._short(o, f, .016, comb)
-        p, nn = scatter(o, .066 if part == 'body' else .056, s.rs, lambda P: (s.face(P) > .22) * keep(P) + 1e-6); ok = (keep(p) > .5) & (s.face(p) > .22); curls(o, p[ok], nn[ok], 56, .15 if part == 'body' else .1, .036 if part == 'body' else .03, f, .0019)
-        if s.near is not None: pelt(o, 70000, .022, lambda P: np.clip(f(P), 0, 1), comb, .0016, lambda P: keep(P) * (s.face(P) < .34), .12, .7, .2)
+        if part != 'body': return s._short(o, f, .016 if part == 'fine' else .03, comb)
+        p, nn = scatter(o, .085 if part == 'body' else .056, s.rs, lambda P: (s.face(P) > .22) * keep(P) + 1e-6); ok = (keep(p) > .5) & (s.calm(p) > .4); curls(o, p[ok], nn[ok], 56, .15 if part == 'body' else .1, .046 if part == 'body' else .03, f, .0019)
+        if s.near is not None: pelt(o, 150000, .03, lambda P: np.clip(f(P), 0, 1), comb, .0016, lambda P: keep(P) * (1 - step(.4, .7, s.calm(P))), .12, .7, .2)
     def coat(s, o, f, part, k, keep, comb, soft, size): return I.Hide('shaggy').put(o, f, 200000 if part == 'body' else 40000, keep, comb, size, soft)
     # -- soft skins
     def frog(s, o, f, part, k, keep, comb, soft, size):
@@ -217,8 +206,8 @@ class Coat:
         else: return
         p, nn = scatter(o, .15 if part == 'body' else .12, s.rs, where); ok = where(p) > .5; p, nn = p[ok], nn[ok]; up = np.array((0, 0, -1.)); d = up - nn * (nn @ up)[:, None]; d /= np.linalg.norm(d, axis=1)[:, None] + 1e-6; r = s.rs.uniform(.8, 1.2, len(p)); fingers(o, p, nn, d, .3 * r * (1 if part == 'body' else .6), .04 * r * (1 if part == 'body' else .8), np.clip(f(p), 0, 1), np.array(lin('#ffe07a')), s.mat('t', rough=.2, coat=.8, crough=.05, sss=.8, ssc=.12, glow=.08, micro=()))
     def octopus(s, o, f, part, k, keep, comb, soft, size):
-        m = s.mat('a', rough=.3, coat=.7, crough=.12, sss=.35, ssc=.08, micro=((30., .22, .01), (95., .2, .005)))
-        if part == 'fine': return s.wear(o, m)
-        dense(o); C, _ = scatter(o, (lambda P: .16 + .19 * s.face(P)) if part == 'body' else .19, s.rs); P = verts(o); ok = (s.face(C) > .3) & (s.bel(C) < .3); C = C[ok]; D, j = cKDTree(C).query(P); R = (s.rs.uniform(.055, .1, len(C)) * (.6 + .4 * s.face(C)) * (1 if part == 'body' else .75))[j]; x = D / R; ring = step(.62, .78, x) * step(1.22, 1.06, x); core = step(.66, .5, x); halo = step(1.7, 1.2, x); c = f(P); ink, mid = np.array(lin('#2a3fb8')), np.array(lin('#ff5fa0')); c = c * (1 - .28 * halo[:, None]); c = c * (1 - .85 * core[:, None]) + mid * .85 * core[:, None]; c = c * (1 - .92 * ring[:, None]) + ink * .92 * ring[:, None]; C3, _ = scatter(o, .06, s.rs); j3, d3, e3 = cells(P, C3); pap = np.exp(-(d3 / .014) ** 2) * (1 - halo); push(o, .02 * step(1.3, .8, x) - .008 * core + .016 * pap, c * (1 + .25 * pap)[:, None]); return s.wear(o, m)
-LIFT = dict(owl=.05, pangolin=.045, koi=.03, sunbird=.025, snake=.02, beads=.03, croc=.012, tortoise=.008, armadillo=.012, angora=.055, wool=.06, coat=.0, moth=.02)
+        m = s.mat('a', rough=.3, coat=.7, crough=.12, sss=.35, ssc=.08, micro=((30., .1, .006),))
+        if part != 'body': return s.wear(o, m)
+        dense(o); C, _ = scatter(o, .4, s.rs); P = verts(o); ok = (s.face(C) > .75) & (s.bel(C) < .1); C = C[ok]; D, j = cKDTree(C).query(P); R = (s.rs.uniform(.085, .125, len(C)) * (.6 + .4 * s.face(C)) * (1 if part == 'body' else .75))[j]; x = D / R; ring = step(.62, .78, x) * step(1.22, 1.06, x); core = step(.66, .5, x); halo = step(1.7, 1.2, x); c = f(P); ink, mid = np.array(lin('#2a3fb8')), np.array(lin('#ff5fa0')); c = c * (1 - .12 * halo[:, None]); c = c * (1 - .85 * core[:, None]) + mid * .85 * core[:, None]; c = c * (1 - .92 * ring[:, None]) + ink * .92 * ring[:, None]; C3, _ = scatter(o, .06, s.rs); j3, d3, e3 = cells(P, C3); pap = np.exp(-(d3 / .014) ** 2) * (1 - halo); push(o, .02 * step(1.3, .8, x) - .008 * core , c); return s.wear(o, m)
+LIFT = dict(owl=.04, sunbird=.025, angora=.055, wool=.06, coat=.0, moth=.015)
 def n_puff(o): P = verts(o); return P[:, 1].mean() > .2 and np.ptp(P[:, 2]) < 1.
