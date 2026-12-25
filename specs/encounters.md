@@ -3,7 +3,7 @@ Status: Proposed, except ENC-001â€“ENC-007, ENC-019, ENC-021, ENC-022, ENC-030â€
 
 - ENC-001 Agreed: BLE proximity in the same room adds people to a time-limited encounters list. Entries drop off after 24 hours.
 - ENC-002 Agreed: The encounters list shows only generated name, showcase creature, and coarse time. No location or distance.
-- ENC-003 Agreed: The only way forward from an encounter is a wave. The other player is notified, and waving back makes them friends. A wave with no answer fades quietly, and nobody is told.
+- ENC-003 Agreed: The only way forward from an encounter is a wave. The other player is notified, and waving back makes them friends. A wave with no answer fades quietly, and nobody is told. The same person can't keep waving at someone who doesn't answer. Limit TBD.
 - ENC-035 Agreed: Tapping any creature brings up what can be done with it. Your follower: take the lead, inspect, send home. Your leader: inspect. A stranger's: inspect, wave. A friend's in the same room: swap, make an egg, inspect, invite to a circle (one they aren't in, or a new one).
 - ENC-036 Agreed: A player is notified when a friend in the same room asks to swap or make an egg. Both must say yes (BRD-006, TRD-003). The notice leaves by itself, and the request stays on the Friends screen.
 - ENC-034 Agreed: One tap blocks a player from the encounters list, a request, or the friends list. It is silent and mutual: neither sees the other, in circles too. Only the player who blocked can undo it, from a blocked list.
