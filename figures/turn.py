@@ -89,7 +89,7 @@ def shoot(name, out, frames):
         np.savez_compressed(f'{d}/tmp.npz', **got); os.replace(f'{d}/tmp.npz', kept(f)); print(name, f, round(time.time() - t), flush=True)
     sides = {f: np.load(kept(f)) for f in frames}
     for k in sorted({n[:-2] for s in sides.values() for n in s.files}):
-        F = [f for f, s in sides.items() if k + '.c' in s.files]; cells = [tuple(sides[f][f'{k}.{n}'] if f'{k}.{n}' in sides[f].files else None for n in 'lce') for f in F]; box = [0, 0, HALF, HALF] if k == 'body' or k[:5] == 'marks' else bounds2([c[0][..., 3] > 5 for c in cells]); A_, B_, cols = sheet(cells, box); fur = 78 if k == 'body' else 74
+        F = [f for f, s in sides.items() if k + '.c' in s.files]; cells = [tuple(sides[f][f'{k}.{n}'] if f'{k}.{n}' in sides[f].files else None for n in 'lce') for f in F]; box = meta['body']['box'] if k[:5] == 'marks' else bounds2([c[0][..., 3] > 5 for c in cells]); A_, B_, cols = sheet(cells, box); fur = 78 if k == 'body' else 74
         if k[:5] != 'marks': Image.fromarray(A_).save(f'{d}/{k}-light.webp', quality=fur, method=5, alpha_quality=80)
         else: B_ = B_[:, :B_.shape[1] // 2]
         Image.fromarray(B_).save(f'{d}/{k}-code.webp', quality=76, method=5); meta[k] = dict(box=box, cols=cols, frames=F) if len(F) < len(frames) else dict(box=box, cols=cols)
