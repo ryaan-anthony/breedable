@@ -99,7 +99,7 @@ const Kit = (() => {
   K.hearts = (px, py, k, of = 3, s = 6) => { for (let i = 0; i < of; i++) K.shape('heart', px + (i - (of - 1) / 2) * s * 2.7, py, s, i < k ? '#ff5f94' : 'rgba(255,255,255,.55)'); };
 
   /* People */
-  const NAMES = ['LivelySunfish', 'SilveryDragonfly', 'StrawFlamingo', 'TangyFern', 'ZippyComet', 'MauveCicada', 'HeartyScad', 'TotalWren', 'BrainyYak', 'PolarChickadee', 'WheatPipit', 'PearlyWaterfowl', 'MerryPebble', 'NimbleFox', 'CosmicOwl', 'SunnyOtter'];
+  const NAMES = ['LivelySunfish', 'SilveryDragonfly', 'StrawFlamingo', 'TangyFern', 'ZippyComet', 'MauveCicada', 'HeartyScad', 'TotalWren', 'BrainyYak', 'PolarChickadee', 'WheatPipit', 'PearlyWaterfowl', 'MerryPebble', 'NimbleFox', 'CosmicOwl', 'SunnyOtter', 'BouncyHeron', 'VelvetNewt', 'BreezyLynx', 'CozyBadger', 'DaringFinch', 'EagerMarten', 'FuzzyWalrus', 'GentleOrca', 'HappyIbis', 'JollyPuffin', 'KindGecko', 'LuckyToad', 'MellowSeal', 'NiftyCrane', 'PeachyMole', 'QuickHare', 'RosyLlama', 'SnappyCrab', 'TidyStork', 'WittyKoala', 'ZestyPanda', 'BoldTapir', 'CalmBison', 'DandyQuail', 'FrostyLemur', 'GiddyShrew', 'HumbleElk', 'IndigoCarp', 'MintyVole', 'PlushMoth', 'SpryStoat', 'SwiftGull'];
   let bag = []; K.person = (o = {}) => { if (!bag.length) bag = mix(NAMES); return { name: bag.pop(), hearts: 0, friend: false, ...o }; }; K.short = s => s.replace(/^([A-Z][a-z]+)([A-Z].*)$/, '$2');
 
   /* The page around the canvas */
