@@ -12,11 +12,13 @@ Rails.application.routes.draw do
     get "circle_names" => "circles#names"
     resources :circles, only: %i[show create] do
       post :invites, on: :member, action: :invite
+      get :table, on: :member
+      get "members/:player_id", on: :member, action: :member
     end
     post "invites/:id/accept" => "circles#accept"
     delete "invites/:id" => "circles#decline"
     resources :creatures, only: :update do
-      member { post :take; post :table, action: :list; delete :table, action: :unlist; post :give; post :release }
+      member { post :take; post :breed; post :table, action: :list; delete :table, action: :unlist; post :give; post :release }
     end
     resources :requests, only: %i[create destroy] do
       member { post :accept; post :decline }

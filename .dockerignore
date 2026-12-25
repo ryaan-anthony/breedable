@@ -7,3 +7,6 @@ playtests
 world
 server/log
 server/tmp
+**/.env*
+**/*.key
+**/*.pem

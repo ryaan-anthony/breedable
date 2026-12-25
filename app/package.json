@@ -7,14 +7,14 @@
     "sync": "node build-web.js && cap sync"
   },
   "dependencies": {
-    "@capacitor/android": "^9.2.1",
-    "@capacitor/core": "^9.2.1",
-    "@capacitor/ios": "^9.2.1",
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0",
     "@fontsource/grandstander": "^5.3.1",
     "@fontsource/nunito-sans": "^5.3.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.7.2",
+    "@capacitor/cli": "9.2.0",
     "typescript": "^7.1.2"
   }
 }

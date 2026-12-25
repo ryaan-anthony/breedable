@@ -27,6 +27,7 @@ class CreateGame < ActiveRecord::Migration[8.1]
       t.uuid :litter                                # eggs that count as siblings without parents (ONB-004)
       t.integer :generation, null: false, default: 0
       t.integer :descendants, null: false, default: 0
+      t.boolean :counted, null: false, default: false
       t.integer :breeds, null: false, default: 0
       t.datetime :ready_at
       t.datetime :hatches_at, null: false

@@ -25,7 +25,7 @@ class PlayTest < ActiveSupport::TestCase
     a, b, c = player, player, player
     refused(:own_code) { Play.new(a).scan(Play.new(a).code) }
     code = Play.new(a).code
-    assert_not_includes code, a.id
+    assert_not_includes code + Base64.decode64(code) + code.split("--").map { |x| Base64.decode64(x) }.join, a.id
     eggs = Play.new(b).scan(code)[:eggs]
     assert_equal [ a.id, b.id ].sort, eggs.map(&:owner_id).sort
     assert eggs[0].species == eggs[1].species && eggs[0].related?(eggs[1]) && eggs.all?(&:hatched?)
@@ -172,5 +172,38 @@ class PlayTest < ActiveSupport::TestCase
     assert_not Player.exists?(a.id)
     assert x.reload.released_at && x.owner_id.nil?
     assert_equal [ b.id ], View.new(b).circle(circle)[:members].pluck(:id)
+  end
+end
+
+class ReviewTest < ActiveSupport::TestCase
+  test "your two starters can breed before you have a friend (ONB-002)" do
+    p = player
+    a, b = Play.new(p).start("Earhand")
+    eggs = perform_enqueued_jobs { Play.new(p).breed_own(a.id, b.id) }
+    assert_equal [ [ p.id, "home", 1 ] ], eggs.map { |e| [ e.owner_id, e.place, e.generation ] }
+    refused(:resting) { Play.new(p).breed_own(a.id, b.id) }
+    refused(:not_found) { Play.new(player).breed_own(a.id, b.id) }
+    assert_equal 1, a.reload.descendants
+    CountDescendantsJob.perform_now(eggs.map(&:id))
+    assert_equal 1, a.reload.descendants
+  end
+
+  test "a request can't be accepted after a block (ENC-034)" do
+    a, b, _, x, y = shared_circle
+    r = Play.new(b).ask("trade", y.id, x.id)
+    Block.create!(player: a, blocked: b)
+    refused(:not_found) { Play.new(a).accept(r.id) }
+  end
+
+  test "one member's crowd never hides another's creatures (CIR-037)" do
+    a, b, circle, x, = shared_circle
+    70.times { creature(b, place: "circle", circle_id: circle.id, listed: true) }
+    seen = View.new(a).circle(circle)
+    assert_includes seen[:residents].pluck(:id), x.id
+    assert_equal View::EACH, seen[:residents].count { |c| c[:owner_id] == b.id }
+    pages = [ 0, 60 ].map { |n| View.new(a).member(circle, b.id, after: n) }
+    assert_equal [ 71, [ true, false ] ], [ pages.flat_map { |g| g[:creatures].pluck(:id) }.uniq.size, pages.pluck(:more) ]
+    assert seen[:table_more]
+    refused(:not_found) { View.new(a).member(circle, player.id) }
   end
 end

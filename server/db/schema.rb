@@ -44,6 +44,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000002) do
     t.uuid "litter"
     t.integer "generation", default: 0, null: false
     t.integer "descendants", default: 0, null: false
+    t.boolean "counted", default: false, null: false
     t.integer "breeds", default: 0, null: false
     t.datetime "ready_at"
     t.datetime "hatches_at", null: false

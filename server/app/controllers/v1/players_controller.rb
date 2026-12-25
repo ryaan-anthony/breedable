@@ -1,7 +1,8 @@
 module V1
   class PlayersController < ApplicationController
     skip_before_action :identify, only: :create
-    rate_limit to: 20, within: 1.hour, only: :create, name: "signup", with: -> { render_code(:slow_down, 429) }
+    rate_limit to: 300, within: 1.hour, only: :create, name: "signup", by: -> { visitor }, # a whole school shares one address
+      with: -> { render_code(:slow_down, 429) }
 
     # Safe to repeat: the same key always gives the same player.
     def create

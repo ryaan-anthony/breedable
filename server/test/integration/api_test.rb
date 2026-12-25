@@ -84,3 +84,42 @@ class RaceTest < ActiveSupport::TestCase
     assert_equal [ b.id, a.id ], [ x.reload.owner_id, y.reload.owner_id ]
   end
 end
+
+class FreshnessTest < ActionDispatch::IntegrationTest
+  test "a circle is fresh after every change someone could notice (TEC-014)" do
+    a, b, circle, x, y = shared_circle
+    key = SecureRandom.urlsafe_base64(32)
+    a.update!(key_digest: Player.digest(key))
+    tag = nil
+    peek = -> { get "/v1/circles/#{circle.id}", headers: { "Authorization" => "Bearer #{key}", "If-None-Match" => tag.to_s }; tag = response.headers["ETag"]; response.status }
+    peek.call
+    assert_equal 304, peek.call
+    extra = creature(b)
+    { move_in: -> { Play.new(b).move(extra.id, "circle", circle_id: circle.id) }, move_out: -> { Play.new(b).move(extra.id, "home") }, showcase: -> { Play.new(b).move(extra.id, "walk", order: 0) },
+      list: -> { Play.new(b).list(y.id, true) }, block: -> { Play.new(a).block(b.id) }, unblock: -> { Play.new(a).unblock(b.id) }, bred: -> { Play.new(b).accept(Play.new(a).ask("breed", x.id, y.id).id) } }.each { |what, act| act.call; assert_equal 200, peek.call, what }
+    travel(6.minutes) { assert_equal 200, peek.call, "hatched" }
+    Play.new(b).erase
+    assert_equal 200, peek.call, "erased"
+    assert_not_includes response.body, b.name
+  end
+end
+
+class TimingTest < ActiveSupport::TestCase
+  self.use_transactional_tests = false
+  teardown { ApplicationRecord.connection.execute("truncate players, circles cascade") }
+
+  def together(*acts) = acts.map { |act| Thread.new { ApplicationRecord.connection_pool.with_connection { act.call } rescue nil } }.each(&:join)
+
+  test "a block wins every race (ENC-034, CIR-006)" do
+    12.times do
+      a, b, circle, x, y = shared_circle
+      extra = creature(a, place: "circle", circle_id: circle.id)
+      fresh = ->(p) { Play.new(Player.find(p.id)) }
+      code = fresh[b].code
+      together(-> { fresh[b].ask("trade", y.id, x.id) }, -> { fresh[a].scan(code) }, -> { fresh[a].block(b.id) }, -> { fresh[a].give(extra.id, b.id) }, -> { fresh[b].move(y.id, "home", leave: true) })
+      assert_not a.friend?(b)
+      assert_empty Request.live.where(from: b, to: a)
+      assert_empty Creature.where(owner: b, circle:) unless b.in_circle?(circle)
+    end
+  end
+end

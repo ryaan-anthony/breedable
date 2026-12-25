@@ -38,15 +38,15 @@ class Play
   def take_wild(id) = tx { mine(id, place: "wild").tap { |c| c.update!(place: "home", hatches_at: Time.current) } }
 
   # --- Friends, only in person (ENC-003, ENC-004) ---
-  def code = verifier.generate(@me.id, expires_in: CODE_LIFE, purpose: :friend)
+  # Encrypted, so a code gives away nothing about who made it.
+  def code = sealer.encrypt_and_sign(@me.id, expires_in: CODE_LIFE, purpose: :friend)
 
   def scan(token)
-    other = Player.find_by(id: verifier.verified(token.to_s, purpose: :friend)) or refuse(:code_expired)
+    other = Player.find_by(id: unseal(token)) or refuse(:code_expired)
     refuse(:own_code) if other.id == @me.id
-    refuse(:code_expired) if @me.hidden_from?(other)
     tx do
-      Player.where(id: [ @me.id, other.id ]).order(:id).lock.load
-      [ @me, other ].each(&:reload)
+      both(other)
+      refuse(:code_expired) if @me.hidden_from?(other)
       new_friends = !@me.friend?(other)
       Friendship.create!(Pair.of(@me.id, other.id)) if new_friends
       { friend: other, eggs: new_friends ? first_friend_eggs(other) : [] }
@@ -59,6 +59,7 @@ class Play
     other = Player.find_by(id:) or refuse(:not_found)
     refuse(:not_found) if other.id == @me.id
     tx do
+      both(other)
       unfriend(other.id)
       Block.find_or_create_by!(player_id: @me.id, blocked_id: other.id)
       Request.live.where(from_id: [ @me.id, other.id ], to_id: [ @me.id, other.id ]).update_all(status: "revoked")
@@ -77,15 +78,21 @@ class Play
   end
 
   def invite(circle_id, friend_id)
-    circle = my_circle(circle_id)
-    friend = Player.find_by(id: friend_id)
-    refuse(:not_friends) unless friend && @me.friend?(friend)
-    refuse(:already_member) if friend.in_circle?(circle)
-    Invite.create_or_find_by!(circle:, to: friend) { |i| i.from = @me }
+    friend = Player.find_by(id: friend_id) or refuse(:not_friends)
+    refuse(:not_friends) if friend.id == @me.id
+    tx do
+      both(friend)
+      circle = my_circle(circle_id)
+      refuse(:not_friends) unless @me.friend?(friend)
+      refuse(:already_member) if friend.in_circle?(circle)
+      Invite.create_or_find_by!(circle:, to: friend) { |i| i.from = @me }
+    end
   end
 
   def accept_invite(id, creature_id)
+    from = Invite.find_by(id:, to_id: @me.id)&.from or refuse(:not_found)
     tx do
+      both(from)
       i = Invite.lock.find_by(id:, to_id: @me.id) or refuse(:not_found)
       refuse(:not_friends) unless @me.friend?(i.from) && i.from.in_circle?(i.circle) # CIR-010
       enter(i.circle, creature_id, i.from_id)
@@ -116,6 +123,7 @@ class Play
       close_requests(c.id) if was && was != circle&.id
       c.update!(place:, circle_id: circle&.id, listed: c.listed && was == circle&.id, walk_order: nil)
       walkers.each_with_index { |w, i| w.update!(walk_order: i) }
+      changed(was)
       settle(was, @me, leave:) if was && was != circle&.id
       c
     end
@@ -129,6 +137,7 @@ class Play
       refuse(:heirloom) if c.heirloom
       close_requests(c.id, wanted_only: true, kind: "trade") unless on
       c.update!(listed: on)
+      changed
       c
     end
   end
@@ -136,16 +145,31 @@ class Play
   # --- Asking to trade or breed ---
   def ask(kind, offered_id, wanted_id)
     refuse(:bad_kind) unless %w[trade breed].include?(kind)
+    owner = Creature.find_by(id: wanted_id)&.owner or refuse(:not_found)
+    refuse(:not_found) if owner.id == @me.id
     tx do
+      both(owner)
       ours, theirs = lock(offered_id, wanted_id)
-      refuse(:not_found) unless ours&.owner_id == @me.id && theirs&.place == "circle" && theirs.owner_id && theirs.owner_id != @me.id
+      refuse(:not_found) unless ours&.owner_id == @me.id && theirs&.place == "circle" && theirs.owner_id == owner.id
       circle = my_circle(theirs.circle_id)
-      refuse(:not_found) if @me.hidden_from?(theirs.owner)
+      refuse(:not_found) if @me.hidden_from?(owner)
       check(kind, ours, theirs, circle)
       Request.where(offered_id: ours.id, status: "open").where(expires_at: ..Time.current).update_all(status: "expired")
       refuse(:already_asking) if Request.where(offered_id: ours.id, status: "open").exists?
-      wait_turn(theirs.owner_id) if kind == "breed"
-      Request.create!(kind:, circle:, from: @me, to: theirs.owner, offered: ours, wanted: theirs, expires_at: REQUEST_LIFE.from_now)
+      wait_turn(owner.id) if kind == "breed"
+      Request.create!(kind:, circle:, from: @me, to: owner, offered: ours, wanted: theirs, expires_at: REQUEST_LIFE.from_now)
+    end
+  end
+
+  # Your own two, anywhere you keep them (ONB-002). One egg: the second belongs to a second player (BRD-008).
+  def breed_own(a_id, b_id)
+    tx do
+      @me.lock!
+      a, b = lock(a_id, b_id)
+      refuse(:not_found) unless a && b && a.id != b.id && [ a, b ].all? { |c| c.owner_id == @me.id && c.place != "wild" }
+      check_breed(a, b)
+      close_requests([ a.id, b.id ], kind: "breed")
+      hatchlings(a, b, a.circle_id == b.circle_id ? a.circle : nil, parents: [ a ])
     end
   end
 
@@ -153,8 +177,11 @@ class Play
   def decline(id) = Request.live.where(id:, to_id: @me.id).update_all(status: "declined")
 
   def accept(id)
+    from = Request.live.find_by(id:, to_id: @me.id)&.from or refuse(:not_found)
     tx do
+      both(from)
       r = Request.live.lock.find_by(id:, to_id: @me.id) or refuse(:not_found)
+      refuse(:not_found) if @me.hidden_from?(from)
       ours, theirs = lock(r.wanted_id, r.offered_id)
       refuse(:changed) unless ours.owner_id == @me.id && theirs.owner_id == r.from_id && ours.circle_id == r.circle_id && r.from.in_circle?(r.circle) && @me.in_circle?(r.circle)
       check(r.kind, theirs, ours, r.circle)
@@ -165,11 +192,13 @@ class Play
 
   # Only to friends or circle members who share a circle, once a week per creature (TRD-004, TRD-005).
   def give(id, to_id, leave: false)
+    to = Player.find_by(id: to_id) or refuse(:not_found)
+    refuse(:not_found) if to.id == @me.id
     tx do
+      both(to)
       c = mine(id)
-      to = Player.find_by(id: to_id)
       refuse(:not_in_circle) unless c.place == "circle" && @me.in_circle?(c.circle)
-      refuse(:not_found) unless to && to.id != @me.id && to.in_circle?(c.circle) && !@me.hidden_from?(to)
+      refuse(:not_found) unless to.in_circle?(c.circle) && !@me.hidden_from?(to)
       refuse(:heirloom) if c.heirloom
       refuse(:gifted_lately) if c.gifted_at && c.gifted_at > GIFT_WAIT.ago
       close_requests(c.id)
@@ -190,6 +219,7 @@ class Play
       was = c.circle_id
       close_requests(c.id)
       c.update!(owner: nil, released_at: Time.current, place: "home", circle_id: nil, listed: false, walk_order: nil)
+      changed(was)
       settle(was, @me, leave:) if was
     end
   end
@@ -197,6 +227,8 @@ class Play
   # Erases the player. Creatures stay in family histories as released (REL-003).
   def erase
     tx do
+      @me.lock!
+      changed
       ids = @me.creatures.pluck(:id)
       Request.where(from_id: @me.id).or(Request.where(to_id: @me.id)).delete_all
       Invite.where(from_id: @me.id).or(Invite.where(to_id: @me.id)).delete_all
@@ -214,6 +246,8 @@ class Play
   def tx(&) = ApplicationRecord.transaction(&)
   def refuse(code) = raise(Refused, code)
   def verifier = Rails.application.message_verifier(:play)
+  def sealer = @sealer ||= ActiveSupport::MessageEncryptor.new(Rails.application.key_generator.generate_key("friend code", 32), cipher: "aes-256-gcm")
+  def unseal(token) = sealer.decrypt_and_verify(token.to_s, purpose: :friend) rescue nil
   def my_circle(id) = @me.circles.find_by(id:) || refuse(:not_found)
   def note(circle, kind, creature = nil) = Event.create!(circle:, kind:, player: @me, species: creature&.species, created_at: Time.current).tap { circle.touch }
 
@@ -222,6 +256,17 @@ class Play
     refuse(:not_found) unless c && (place ? c.place == place : c.place != "wild")
     c
   end
+
+  # Both players' own locks, always in the same order. Blocks, friendships and memberships can't change while they're held.
+  def both(other)
+    Player.where(id: [ @me.id, other.id ]).order(:id).lock.load
+    [ @me, other ].each(&:reload)
+  rescue ActiveRecord::RecordNotFound
+    refuse(:not_found)
+  end
+
+  # Tells every circle that can see this player that something is different.
+  def changed(*also) = Circle.where(id: @me.memberships.select(:circle_id)).or(Circle.where(id: also.compact)).order(:id).lock.touch_all
 
   # Always locks in the same order, so two trades can't wait on each other.
   def lock(*ids)
@@ -268,6 +313,11 @@ class Play
     refuse(:not_hatched) unless a.hatched? && b.hatched?
     return (refuse(:heirloom) if a.heirloom || b.heirloom) if kind == "trade" # TRD-008
     refuse(:not_in_circle) unless a.circle_id == circle.id && b.circle_id == circle.id # CIR-003
+    check_breed(a, b)
+  end
+
+  def check_breed(a, b)
+    refuse(:not_hatched) unless a.hatched? && b.hatched?
     refuse(:different_family) unless a.genus == b.genus # BRD-001
     refuse(:resting) if a.cooling? || b.cooling?
     refuse(:related) if a.related?(b)
@@ -295,17 +345,17 @@ class Play
   end
 
   # Both players get an egg, rolled separately (BRD-008). It starts life where that player's parent lives (CIR-034).
-  def hatchlings(a, b, circle)
+  def hatchlings(a, b, circle, parents: [ a, b ])
     novel = !a.bred_with?(b)
-    eggs = [ a, b ].map do |parent|
+    eggs = parents.map do |parent|
       seed = Genetics.seed
       child = Genetics.breed(a.slots, b.slots, a.species, b.species, seed, novel:)
       Creature.create!(owner_id: parent.owner_id, genus: a.genus, species: child[:species], slots: child[:slots], mutated: child[:mutated], seed:, version: Genetics::VERSION, novel:,
-        parent_a: a, parent_b: b, generation: [ a.generation, b.generation ].max + 1, hatches_at: INCUBATION.from_now, place: parent.place, circle_id: parent.circle_id)
+        parent_a: a, parent_b: b, generation: [ a.generation, b.generation ].max + 1, hatches_at: INCUBATION.from_now, place: parent.place == "walk" ? "home" : parent.place, circle_id: parent.circle_id)
     end
-    [ a, b ].each { |c| c.update!(breeds: c.breeds + 1, ready_at: (4 + 3 * c.breeds).hours.from_now) } # BRD-002
-    note(circle, "bred", a)
-    CountDescendantsJob.perform_later(a.id, b.id, eggs.size)
+    [ a, b ].each { |c| c.update!(ready_at: (4 + 3 * c.breeds).hours.from_now, breeds: c.breeds + 1) } # BRD-002
+    note(circle, "bred", a) if circle
+    CountDescendantsJob.perform_later(eggs.map(&:id))
     eggs.select { |e| e.owner_id == @me.id }
   end
 end

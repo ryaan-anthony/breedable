@@ -1,7 +1,7 @@
 # Build from the repository root: docker build -f server/Dockerfile -t breedable-server .
 FROM ruby:3.3.14-slim AS base
 WORKDIR /game/server
-ENV RAILS_ENV=production BUNDLE_DEPLOYMENT=1 BUNDLE_WITHOUT=development:test
+ENV RAILS_ENV=production BUNDLE_DEPLOYMENT=1 BUNDLE_PATH=/usr/local/bundle BUNDLE_WITHOUT=development:test
 RUN apt-get update -qq && apt-get install -y --no-install-recommends libpq5 libjemalloc2 && rm -rf /var/lib/apt/lists/*
 
 FROM base AS build

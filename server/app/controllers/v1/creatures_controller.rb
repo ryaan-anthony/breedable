@@ -1,6 +1,7 @@
 module V1
   class CreaturesController < ApplicationController
-    def update = one(play.move(id, params.require(:place).to_s, circle_id: params[:circle_id] && id(:circle_id), leave:, order: params[:order]))
+    def update = one(play.move(id, params.require(:place).to_s, circle_id: params[:circle_id] && id(:circle_id), leave:, order: params[:order].is_a?(Integer) ? params[:order] : nil))
+    def breed = render(json: { creatures: play.breed_own(id, id(:partner_id)).map(&:as_mine) }, status: :created)
     def take = one(play.take_wild(id))
     def list = one(play.list(id, true))
     def unlist = one(play.list(id, false))
