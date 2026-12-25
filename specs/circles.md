@@ -1,10 +1,11 @@
 # Circles
-Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023–CIR-026, CIR-031, CIR-032 and CIR-036 Agreed. Names and chat: PRV-006, PRV-007.
+Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023–CIR-026, CIR-031, CIR-032, CIR-036 and CIR-037 Agreed. Names and chat: PRV-006, PRV-007.
 
 - CIR-001 MUST: Circles are opt-in and never required. In-room friend-encounter breeding and trading always works without a circle.
 - CIR-002 Agreed: Friends are made only in person (ENC-003, ENC-004). A member can invite a friend (CIR-010) without being in the same room. Friends of friends can meet this way, and every link in the chain began in person. Members who haven't met are not friends and can't invite each other elsewhere until they do.
 - CIR-036 Agreed: Nobody owns a circle. Whoever started it is a member like any other, and every member can invite.
 - CIR-003 Agreed: Circle members can trade and breed with each other remotely, without being in the same room. Breeding: BRD-006. Trading: TRD-003.
+- CIR-037 Agreed: Players leave creatures in a circle when they go. Other members find them there and request a trade or a breed (TRD-006, BRD-009). The circle's place grows with its members and creatures, with no ceiling.
 - CIR-004 Agreed: Circles can grow large, including a whole school. No hard size cap.
 - CIR-005 Agreed: A player can be in multiple circles. Each creature is a citizen of one circle at a time. Creatures can move between circles.
 - CIR-006 Agreed: A player cannot remain in a circle with no creature in it. Moving, trading, or gifting away the last creature in a circle removes the player from it.
