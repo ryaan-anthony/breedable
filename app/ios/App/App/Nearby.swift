@@ -15,6 +15,11 @@ public class Nearby: CAPPlugin, CAPBridgedPlugin, CBCentralManagerDelegate {
     private var radio: CBCentralManager?
     private var waiting: [CAPPluginCall] = []
 
+    // The prompt pauses the app, so coming back means it was answered.
+    override public func load() {
+        NotificationCenter.default.addObserver(self, selector: #selector(settleSoon), name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
     // Reading the answer must never show the prompt, so nothing is started until the player has been asked.
     @objc func state(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
@@ -46,6 +51,7 @@ public class Nearby: CAPPlugin, CAPBridgedPlugin, CBCentralManagerDelegate {
     private func start(_ call: CAPPluginCall, alert: Bool) {
         waiting.append(call)
         radio = CBCentralManager(delegate: self, queue: .main, options: [CBCentralManagerOptionShowPowerAlertKey: alert])
+        settleSoon()
     }
 
     public func centralManagerDidUpdateState(_ central: CBCentralManager) {
@@ -58,8 +64,24 @@ public class Nearby: CAPPlugin, CAPBridgedPlugin, CBCentralManagerDelegate {
         case .unsupported: state = "none"
         default: return
         }
+        answer(state)
+    }
+
+    private func answer(_ state: String) {
         waiting.forEach { $0.resolve(["state": state]) }
         waiting = []
+    }
+
+    // The radio may never report back. With no prompt on screen, answer from what the phone allows, so the game is never left waiting.
+    @objc private func settleSoon() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+            guard let self, !self.waiting.isEmpty, UIApplication.shared.applicationState == .active else { return }
+            switch CBManager.authorization {
+            case .notDetermined: self.answer("ask")
+            case .allowedAlways: self.answer("off")
+            default: self.answer("no")
+            }
+        }
     }
 }
 
