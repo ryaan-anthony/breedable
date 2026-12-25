@@ -2,7 +2,7 @@
 Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023–CIR-026, CIR-031, CIR-032 and CIR-036 Agreed. Names and chat: PRV-006, PRV-007.
 
 - CIR-001 MUST: Circles are opt-in and never required. In-room friend-encounter breeding and trading always works without a circle.
-- CIR-002 Agreed: Friends are made only in person (ENC-003, ENC-004). From the friends list, any member can invite a friend to a circle, from anywhere. So friends of friends can meet in a circle, and every link in that chain began in person. Members who haven't met are not friends and can't invite each other elsewhere until they do.
+- CIR-002 Agreed: Friends are made only in person (ENC-003, ENC-004). A member can invite a friend (CIR-010) without being in the same room. Friends of friends can meet this way, and every link in the chain began in person. Members who haven't met are not friends and can't invite each other elsewhere until they do.
 - CIR-036 Agreed: Nobody owns a circle. Whoever started it is a member like any other, and every member can invite.
 - CIR-003 Agreed: Circle members can trade and breed with each other remotely, without being in the same room. Breeding: BRD-006. Trading: TRD-003.
 - CIR-004 Agreed: Circles can grow large, including a whole school. No hard size cap.
@@ -26,7 +26,7 @@ Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023�
 - CIR-031 Agreed: A creature's descendant count feeds the rarity pool (CIR-019) and does not count toward gene diversity (CIR-018).
 - CIR-020 MUST: Activity = breeds, trades, and hatches over the last 7 days.
 - CIR-021 MUST: Size vs the group-size-curve sweet spot (CIR-013).
-- CIR-022 Proposed: Egg luck follows how active the circle was in the last 7 days (CIR-020). It raises mutation odds (GEN-006) in five steps, up to double, and never drops them below normal. Both parents must live in the circle and have done so for 3 days, so creatures don't hop to the busiest one.
+- CIR-022 Proposed: Egg luck follows activity alone (CIR-020), counted against a goal: 4 in 7 days, or three quarters of the member count if higher, so big circles get no head start. It raises mutation odds (GEN-006) in five steps, up to double, and never below normal. With the new-partner bonus (BRD-011), only the larger applies. The step is stored on the offspring (GEN-012). Diversity and rarity (CIR-018, CIR-019) grow the place, not the luck. Both parents must live in the circle and have done so for 3 days, so creatures don't hop to the busiest one.
 - CIR-032 Agreed: A circle quest pictures one creature that needs genes from several members' families. When anyone hatches it, it joins the circle's mural with the current circle members whose creatures are in its lineage, and nobody else. The reward is the mural, never an egg (ONB-008).
 ## Community
 - CIR-023 Agreed: Incentivize inviting new people.

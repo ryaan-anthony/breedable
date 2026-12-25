@@ -55,6 +55,6 @@ Order: see ROADMAP.md.
 - Crowds: notification limits per hour? Room mode and room size cap?
 - Friend list cap? Nearby list cap (ENC-009)?
 - Circles: sweet-spot size, multi-circle bonus, and how spreading creatures across circles should work?
-- Circles: grace period or confirm before the last creature leaves?
-- Circles: health formulas and visibility? Vote-out quorum, cost, rejoin, and abuse safeguards?
+- Wander: which spec defines the meadow, and what fills it when nobody is near? Does Bluetooth move earlier than M4?
+- Circles: grace period or confirm before the last creature leaves? Health formulas and visibility? Vote-out quorum, cost, rejoin, and abuse safeguards?
 - Are quests (CIR-032) weekly, and how many people should one need? Playtest first.

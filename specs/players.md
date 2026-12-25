@@ -11,7 +11,7 @@ Status: Proposed. Who the game is for, from Claude's judgment, not research. Tes
 ## What that means
 - PLY-010 A no is quiet. An unanswered request fades. Nobody is told they were turned down.
 - PLY-011 Coming back feels like a welcome. The game never says a creature was sad, or shows what was missed.
-- PLY-012 A creature's family is a story that travels. Players hear when a descendant of theirs turns up in someone else's hands.
+- PLY-012 A creature's family is a story that travels. Players hear when a new descendant of theirs hatches, never who has it (COL-010).
 - PLY-013 Meeting a circle member in person for the first time is one of the biggest moments in the game.
 - PLY-014 Nobody is last. No follower counts, no member rankings (CIR-016), no way to see who has the fewest friends.
 - PLY-015 It is easy to stop. No streaks, no countdowns that punish leaving, no spending pressure.

@@ -1,5 +1,5 @@
 # Trading
-Status: Proposed, except TRD-002–TRD-008 Agreed.
+Status: Proposed, except TRD-002–TRD-009 Agreed.
 
 - TRD-001 MUST: A trade is a two-sided lock-and-confirm atomic swap.
 - TRD-002 Agreed: Trades are creature-for-creature, one for one.
@@ -10,4 +10,4 @@ Status: Proposed, except TRD-002–TRD-008 Agreed.
 - TRD-007 Agreed: Notifications fire instantly on creation (push if permitted, plus in-app). No quiet hours or scheduling. The expiry clock starts at creation.
 - TRD-008 Agreed: A player's own heirloom starter can't be traded, gifted or released.
 - TRD-009 Agreed: Every circle has a Swap Table (TRD-003).
-- TRD-010 Proposed: Two ways to use it. Live: drag a creature onto one its owner would give for it. Left out: leave a creature with a look you'd like, and members add offers while you're away. The owner picks one or takes it back. One left out per player per circle.
+- TRD-010 Proposed: Two ways to use it. Live: drag a creature onto one its owner would give for it. Left out: leave a creature with a look you'd like, and members add offers while you're away. The owner picks one or takes it back. One left out per player per circle. Each counts as that creature's one open request, except that it stays until taken back instead of expiring (TRD-006). Every swap still locks and confirms (TRD-001).
