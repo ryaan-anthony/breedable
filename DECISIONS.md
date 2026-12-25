@@ -90,3 +90,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-24: Whoever starts a circle has no special privileges (CIR-036). Who: Ryan. Why: everybody is a member.
 - 2026-12-24: Creatures live at a physical home, where all of them hang around, or are left in circles so people can find them and request trades or breeding (COL-013, CIR-037). Who: Ryan. Why: TBD (Ryan).
 - 2026-12-24: Home and circles grow bigger with how many creatures are in them, and can become massive. Who: Ryan. Why: TBD (Ryan).
+- 2026-12-24: The Swap Table shows what people are willing to trade; others look, offer, and the owner agrees or declines, also while away (TRD-010). It no longer asks for traits. Who: Ryan. Why: asking for traits was hard to follow.
