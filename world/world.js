@@ -176,7 +176,7 @@ Kit.games = { world: K => {
     scan() { pretend = true; show(null); const p = someone(); put(p, me.x + 110, me.y + 10); if (here === meadow) meadow.folk.push(p); p.sx = K.W / 2 + 60; p.sy = K.H / 2; befriend(p); },
     wave() { const p = near; if (!p) return; if (p.waved) return back(p); hello(me); p.hail = K.t + FADE; bar();
       if (p.guide) return K.after(900, () => { hello(p); K.puff(p.sx, p.sy - S, 'heart', 8); K.after(700, () => next('egg')); });
-      K.after(rand(1500, 3600), () => { if (meadow.folk.includes(p) && !p.going && Math.random() < .85) befriend(p); }); },   // pretend: they wave back, or they don't
+      const yes = Math.random() < .85, reply = () => { if (!yes || p.friend || !meadow.folk.includes(p) || p.going) return; here === meadow && !busy ? befriend(p) : K.after(700, reply); }; K.after(rand(1500, 3600), reply); },   // pretend: they wave back, or they don't
     greet(name) { const p = waves().find(p => p.name === name); show(null); if (p) back(p); },
     ask(kind) { const { v, p } = sel; deal = { p, mode: kind, o: v, ask: true }; deal.a = kind === 'egg' ? mine().filter(c => c.g.genus === v.g.genus).sort((q, r) => here.res.includes(r) - here.res.includes(q))[0] : mine()[0]; bar(); },
     along() { const { v } = sel, h = homeOf(v); if (h !== den && h.res.length < 2 && !h.table.some(t => t.mine)) return K.toast(`Your last one in ${h.name} stays, or you'd leave`); h.res.splice(h.res.indexOf(v), 1); if (me.team.length >= WALK) { const o = me.team.pop(); den.res.push(o); o.px = here === den ? me.x + 90 : undefined; o.py = me.y; K.toast(`${o.g.species} stays home`); } me.team.splice(1, 0, v); v.wx = v.px; v.wy = v.py; wentHome = true; sel = { v }; K.cheer(v); K.sfx.yes(); goal(); bar(); },

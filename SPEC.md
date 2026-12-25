@@ -52,7 +52,7 @@ Order: see ROADMAP.md.
 - Topknots and Bigtails: how do crest and tail genes show (CAST-030)?
 - Lawyer review of specs/privacy.md before launch.
 - Pending bonuses (ONB-008): which badges exist, and can any repeat? Suggestions only: first circle joined, first trade, first gift.
-- Crowds: notification limits per hour? Room mode and room size cap?
+- Crowds: notification limits per hour? How soon can someone wave again after no answer (ENC-003)? Room mode and room size cap?
 - Friend list cap? Nearby list cap (ENC-009)?
 - Circles: multi-circle bonus (CIR-030), inviter rewards (CIR-027) and giver standing (CIR-028)?
 - Circles: vote-out quorum, cost, rejoin and abuse safeguards (CIR-029)?
