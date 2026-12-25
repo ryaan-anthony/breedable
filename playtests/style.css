@@ -42,3 +42,4 @@ header button{pointer-events:auto;padding:0;width:48px;flex:none;line-height:0;d
 @keyframes knock{25%{transform:rotate(-9deg) scale(1.04)}60%{transform:rotate(8deg)}}
 @media (max-height:760px) and (max-width:500px){.pics canvas{width:54px}.v{padding:6px 14px 12px}.v b{font-size:24px}#menu h1{font-size:36px}#menu p{font-size:16px}#menu{gap:9px!important;padding-top:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pick{gap:22px}.pick>div{display:flex;justify-content:center;width:min(560px,100%)}.pick .eggb{flex:1;width:auto;display:grid;justify-items:center;gap:2px;color:var(--ink)}.pick canvas{width:150%;margin:-14% -25% -6%}.pick b{font:800 18px/1.2 var(--f)}.pick button:nth-child(2){transform:translateY(-14px)}

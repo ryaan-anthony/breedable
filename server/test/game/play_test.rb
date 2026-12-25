@@ -1,12 +1,43 @@
 require "test_helper"
 
 class PlayTest < ActiveSupport::TestCase
-  test "starting gives an heirloom and a partner, once (ONB-001, ONB-002, GEN-016)" do
+  test "starting gives one heirloom, once (ONB-001, GEN-016)" do
     p = player
-    first, second = Play.new(p).start("Peeper")
-    assert first.heirloom && !second.heirloom && first.genus == second.genus && !first.related?(second)
+    first, *rest = Play.new(p).start("Peeper")
+    assert first.heirloom && rest.empty? && first.hatched?
     assert Genetics::HEIRLOOMS.any? { |s, g| first.slots[s] == [ g, g ] }
     refused(:already_started) { Play.new(p).start("Bobbin") }
+  end
+
+  test "the guide gives a second creature, once, then is gone (ONB-002, ONB-010)" do
+    p = player
+    refused(:no_guide) { Play.new(p).guide_egg }
+    first, = Play.new(p).start("Bobbin")
+    guide = p.reload.guide
+    assert guide.owner_id.nil? && guide.genus == "Bobbin" && guide.species != first.species && !guide.related?(first)
+    second = perform_enqueued_jobs { Play.new(p).guide_egg }
+    assert second.hatched? && second.place == "walk" && second.generation == 1 && second.related?(first)
+    slot = Genetics::HEIRLOOMS.map(&:first).find { |s| first.slots[s].uniq.size == 1 && Genetics::HEIRLOOMS.include?([ s, first.slots[s][0] ]) }
+    assert second.slots[slot].include?(first.slots[slot][0]) || second.mutated.any?
+    assert_equal [ 2, nil, 1 ], [ p.creatures.count, p.reload.guide_id, first.reload.descendants ]
+    assert_not first.cooling?
+    assert_empty View.new(p).world[:friends]
+    refused(:no_guide) { Play.new(p).guide_egg }
+  end
+
+  test "a first friend can breed with a new player right away (ONB-002)" do
+    a, b, circle, x, y = shared_circle
+    Play.new(a).start("Peeper")
+    second = Play.new(a.reload).guide_egg
+    Play.new(a).move(second.id, "circle", circle_id: circle.id)
+    assert Play.new(a).ask("breed", second.id, y.id)
+  end
+
+  test "erasing works while the guide is still around (REL-003)" do
+    p = player
+    Play.new(p).start("Peeper")
+    Play.new(p.reload).erase
+    assert_not Player.exists?(p.id)
   end
 
   test "wild eggs wait up to three, with no penalty (ONB-009)" do
@@ -176,9 +207,9 @@ class PlayTest < ActiveSupport::TestCase
 end
 
 class ReviewTest < ActiveSupport::TestCase
-  test "your two starters can breed before you have a friend (ONB-002)" do
+  test "your own two can breed if they aren't family (BRD-004)" do
     p = player
-    a, b = Play.new(p).start("Earhand")
+    a, b = creature(p, place: "walk", walk_order: 0), creature(p)
     eggs = perform_enqueued_jobs { Play.new(p).breed_own(a.id, b.id) }
     assert_equal [ [ p.id, "home", 1 ] ], eggs.map { |e| [ e.owner_id, e.place, e.generation ] }
     refused(:resting) { Play.new(p).breed_own(a.id, b.id) }

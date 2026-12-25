@@ -96,3 +96,8 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-24: Home and circles grow bigger with how many creatures are in them, and can become massive. Who: Ryan. Why: TBD (Ryan).
 - 2026-12-24: The Swap Table shows what people are willing to trade; others look, offer, and the owner agrees or declines, also while away (TRD-010). It no longer asks for traits. Who: Ryan. Why: asking for traits was hard to follow.
 - 2026-12-24: Until launch the server runs on Ryan's own server, set up with his op-works console, Docker and Postgres (TEC-009). Who: Ryan. Why: TBD (Ryan).
+- 2026-12-25: A new player gets a first egg on their device, then learns from a computer guide and breeds a second creature with it. The guide can't create or join a circle and disappears after the lesson, leaving two creatures and no pretend people (ONB-002, ONB-010, ONB-011). Replaces the second starter egg. Who: Ryan. Why: to learn the game from, and to gain another egg.
+- 2026-12-25: The first egg is still a choice of three (ONB-001), and the guide is called Pip. Who: Claude. Why: the choice was already agreed.
+- 2026-12-25: Players can select one of their creatures and see it zoomed in and alone, orbit it to see it from all angles, and expand its details (CRE-016). Who: Ryan. Why: TBD (Ryan).
+- 2026-12-25: The button says "Look closer". The orbit is a light 3D shape wrapped in rendered pictures (CRE-017). Who: Claude. Why: the furry creatures have over a million strands, too many for a phone to draw live.
+- 2026-12-25: The guide stays in one place, and the player walks up to it to breed. It never follows (ONB-010). Who: Ryan. Why: TBD (Ryan).

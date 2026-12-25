@@ -43,13 +43,18 @@
     pc.putImageData(L, 0, 0); return pad;
   }
 
+  // What a genome puts on: colors, and which crest, tail and marking.
+  function parts(g) {
+    const see = k => G.shown(g, k), [a, b] = see('color'), colors = { main: hex(COLOR[a][0]), pale: hex(COLOR[a][1]), second: hex(b ? COLOR[b][0] : COLOR[a][2]), accent: hex(COLOR[b || a][3]), ink: hex(INK[see('ink')[0]]), iris: hex(IRIS[see('eyes')[0]]) };
+    return { colors, fade: !!b, crest: see('crest')[0], tail: see('tail')[0], mark: MARK.indexOf(see('pattern')[0]), size: { Little: .82, Medium: .91, Large: 1 }[see('size')[0]] * 1.06 };
+  }
   async function draw(g, face, S) {
-    const im = await sheet(g.species), see = k => G.shown(g, k), [a, b] = see('color'), P = { main: hex(COLOR[a][0]), pale: hex(COLOR[a][1]), second: hex(b ? COLOR[b][0] : COLOR[a][2]), accent: hex(COLOR[b || a][3]), ink: hex(INK[see('ink')[0]]), iris: hex(IRIS[see('eyes')[0]]) };
-    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), mk = MARK.indexOf(see('pattern')[0]);
-    const s = { Little: .82, Medium: .91, Large: 1 }[see('size')[0]] * 1.06; x.setTransform(s, 0, 0, s, S * (1 - s) / 2, S * (.93 - .9 * s));
+    const im = await sheet(g.species), see = k => G.shown(g, k), { colors: P, fade: b, mark: mk, size: s } = parts(g);
+    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+    x.setTransform(s, 0, 0, s, S * (1 - s) / 2, S * (.93 - .9 * s));
     aura(x, see('aura')[0], S, 0);
     x.drawImage(tint(im, 11 + TAIL.indexOf(see('tail')[0]), S, P), 0, 0);
-    x.drawImage(tint(im, FACE[face], S, P, mk >= 0 && { i: mk }, !!b), 0, 0);
+    x.drawImage(tint(im, FACE[face], S, P, mk >= 0 && { i: mk }, b), 0, 0);
     x.drawImage(tint(im, 4 + CREST.indexOf(see('crest')[0]), S, P), 0, 0);
     aura(x, see('aura')[0], S, 1); return c;
   }
@@ -98,7 +103,7 @@
   const label = g => { const s = k => G.shown(g, k).join(' and '); return `${s('color')} ${g.species}${s('pattern') === 'Plain' ? '' : `, ${s('ink')} ${s('pattern')}`}, ${s('crest')} crest, ${s('tail')} tail`; };
   const tag = (key, cls, S, face, text) => `<canvas class="${cls}" data-art="${key}" data-face="${face}" width="${S}" height="${S}" role="img" aria-label="${text}"></canvas>`;
   root.Art = {
-    a: w => (/^[AEIO]/.test(w) ? 'an ' : 'a ') + w, key: keyOf, draw, eggPic: egg,
+    a: w => (/^[AEIO]/.test(w) ? 'an ' : 'a ') + w, key: keyOf, draw, parts, aura, eggPic: egg,
     GENERA: SPECIES, COLOR: Object.fromEntries(Object.entries(COLOR).map(([k, [m, p, s]]) => [k, [m, s, p]])), label,
     creature(g, o = {}) { const k = keyOf(g); genomes.set(k, g); return tag(k, 'creature', o.still ? 200 : 400, o.face || 'still', label(g)); },
     egg(g, cracks = 0) { const k = 'egg' + G.shown(g, 'color').join('+'); genomes.set(k, g); return tag(k, 'egg', 400, cracks, 'Egg'); },
