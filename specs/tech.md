@@ -9,7 +9,7 @@ Status: Proposed. Identity and data limits: specs/privacy.md.
 - TEC-006 MUST: Server generates display names (PRV-006).
 - TEC-007 MUST: The client draws creatures from the genome (CRE-001). The server never stores or sends creature images.
 - TEC-008 Deferred: Client applies PRV-010. Out of scope.
-- TEC-009 MUST: Host on AWS. Small internal admin tool for support and data deletion.
+- TEC-009 MUST: Host on AWS for launch; until then on Ryan's own server (server/DEPLOY.md). Small internal admin tool for support and data deletion.
 - TEC-010 MUST: Crash reporting is privacy-safe only.
 - TEC-011 Agreed: Push notifications ship in the product.
 - TEC-012 Deferred: AI hybrid pipeline and optional parent account (PRV-012) are not in the product yet.

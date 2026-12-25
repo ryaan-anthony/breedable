@@ -1,0 +1,22 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: <%= ENV["PGHOST"] %>
+  port: <%= ENV["PGPORT"] || 5432 %>
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: breedable_development
+
+test:
+  <<: *default
+  database: breedable_test
+
+# Either DATABASE_URL, or PGHOST with the name, user and password on their own (Kamal).
+production:
+  <<: *default
+  database: <%= ENV.fetch("DATABASE_NAME", "breedable_production") %>
+  username: <%= ENV["DATABASE_USER"].to_json %>
+  password: <%= ENV["DATABASE_PASSWORD"].to_json %>
+  url: <%= ENV["DATABASE_URL"] %>

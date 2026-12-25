@@ -54,7 +54,7 @@ Order: see ROADMAP.md.
 - Pending bonuses (ONB-008): which badges exist, and can any repeat? Suggestions only: first circle joined, first trade, first gift.
 - Crowds: notification limits per hour? Room mode and room size cap?
 - Friend list cap? Nearby list cap (ENC-009)?
-- Circles: sweet-spot size, multi-circle bonus, and how spreading creatures across circles should work?
+- Circles: multi-circle bonus (CIR-030), inviter rewards (CIR-027) and giver standing (CIR-028)?
+- Circles: vote-out quorum, cost, rejoin and abuse safeguards (CIR-029)?
 - Wander: which spec defines the meadow, and what fills it when nobody is near? Does Bluetooth move earlier than M4?
-- Circles: grace period or confirm before the last creature leaves? Health formulas and visibility? Vote-out quorum, cost, rejoin, and abuse safeguards?
 - Are quests (CIR-032) weekly, and how many people should one need? Playtest first.

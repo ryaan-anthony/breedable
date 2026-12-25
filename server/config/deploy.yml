@@ -1,0 +1,51 @@
+# Kamal: runs the server on one instance beside its Postgres container. Use bin/deploy. See DEPLOY.md.
+<% need = ->(name) { v = ENV[name].to_s; v.empty? ? raise("set #{name} (bin/deploy does)") : v } %>
+service: breedable
+image: ryaan-anthony/breedable-server
+
+registry:
+  server: ghcr.io
+  username: <%= need.("REGISTRY_USERNAME").to_json %>
+  password: [ KAMAL_REGISTRY_PASSWORD ]
+
+builder:
+  arch: amd64
+
+ssh:
+  user: <%= need.("DEPLOY_USER").to_json %>
+
+servers:
+  web:
+    hosts: [ <%= need.("DEPLOY_HOST").to_json %> ]
+    options:
+      memory: 1g
+      cap-drop: ALL
+      security-opt: no-new-privileges
+      read-only: true
+      tmpfs: [ "/tmp:size=64m", "/game/server/tmp:size=64m,uid=1000,gid=1000", "/game/server/log:size=16m,uid=1000,gid=1000" ]
+
+# Plain HTTP on purpose: the Cloudflare tunnel runs on this same instance, so nothing unencrypted leaves it.
+proxy:
+  host: <%= need.("APP_HOST").to_json %>
+  app_port: 3000
+  ssl: false
+  forward_headers: true
+  healthcheck: { path: /up, interval: 2, timeout: 5 }
+  # It would write every visitor's address in its log (PRV-003), so it keeps none. The server's own log has no addresses.
+  run:
+    log_max_size: ""
+    options: { log-driver: none }
+
+# The first boot sets up the database.
+deploy_timeout: 120
+
+logging:
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
+
+env:
+  clear:
+    PGHOST: postgres
+    DATABASE_NAME: <%= ENV.fetch("DATABASE_NAME", "breedable_production").to_json %>
+    DATABASE_USER: <%= ENV.fetch("DATABASE_USER", "breedable").to_json %>
+  secret: [ SECRET_KEY_BASE, DATABASE_PASSWORD ]

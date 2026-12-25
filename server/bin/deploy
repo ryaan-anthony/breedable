@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Puts a built commit of main on the server: bin/deploy [commit]. An older commit is a rollback. See DEPLOY.md.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+settings="${BREEDABLE_DEPLOY_ENV:-$HOME/.config/breedable/deploy.env}"
+if [ ! -f "$settings" ]; then
+  mkdir -p "$(dirname "$settings")"
+  (umask 077; cat > "$settings" <<EOF
+# Only on this computer. Values go inside the single quotes.
+DEPLOY_HOST=''
+DEPLOY_USER='engineer'
+APP_HOST=''
+DATABASE_PASSWORD=''
+SECRET_KEY_BASE='$(openssl rand -hex 64)'
+# A GitHub token (classic) that can only read packages. It is on the server while a deploy runs, so never use a wider one.
+REGISTRY_USERNAME='ryaan-anthony'
+KAMAL_REGISTRY_PASSWORD=''
+EOF
+  )
+  echo "Made $settings. Fill in the empty values, then run this again."
+  exit 1
+fi
+set -a; . "$settings"; set +a
+for name in DEPLOY_HOST DEPLOY_USER APP_HOST DATABASE_PASSWORD SECRET_KEY_BASE REGISTRY_USERNAME KAMAL_REGISTRY_PASSWORD; do
+  [ -n "${!name:-}" ] || { echo "Set $name in $settings"; exit 1; }
+done
+command -v kamal > /dev/null || { echo "Install Kamal first: gem install kamal -v 2.13.0"; exit 1; }
+# The newest commit whose checks passed and whose image was kept.
+newest() {
+  curl -fsS "https://api.github.com/repos/ryaan-anthony/breedable/actions/workflows/server.yml/runs?branch=main&event=push&status=success&per_page=1" |
+    ruby -rjson -e 'puts JSON.parse($stdin.read).dig("workflow_runs", 0, "head_sha")'
+}
+commit="${1:-$(newest)}"
+[[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "No built commit on main yet, or not a full 40-character commit"; exit 1; }
+trap 'kamal registry logout --skip-local > /dev/null 2>&1 || true' EXIT # takes the token off the server
+echo "Deploying ${commit:0:12} to $DEPLOY_HOST"
+kamal deploy --skip-push --version "$commit"

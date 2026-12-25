@@ -1,0 +1,8 @@
+# Breedable server
+Rails and Postgres. Owns every creature, egg, trade, friendship and circle. Rules: ../specs.
+
+- `app/game/play.rb`: everything a player can do. `genetics.rb`: the gene engine. `view.rb`: what a player may see.
+- Run: `bin/rails db:prepare && bin/rails server`. Test: `bin/rails test`.
+- Production needs `DATABASE_URL` and `SECRET_KEY_BASE`. `bin/start` sets up the database and serves.
+- Putting it on a machine: DEPLOY.md.
+- `test/fixtures/genetics.json` holds results from ../prototype/genetics.js. If the gene rules change, change both engines and regenerate it.

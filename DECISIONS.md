@@ -84,6 +84,10 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-24: Pebby, Cloudy and Ferny are dropped. Launch is twelve from Ryan's picks (CAST-002). Who: Ryan dropped the three; Claude proposed the twelve. Why: nine are ones whose design and skin he both loved; Mimbo, Dorbit and Flopsom complete the families of four.
 - 2026-12-24: All 71 of Ryan's picks join the game over time, documented so each can be built to spec (CAST-001). Who: Ryan. Why: he likes every one of them.
 - 2026-12-24: After launch, the seven whose design and skin Ryan loved come first (CAST-003). Family signs are set in CAST-010 and CAST-011. Who: Claude. Why: his strongest picks lead, and a small launch keeps breeding partners easy to find.
+- 2026-12-24: Circles are the most important social feature. Who: Ryan. Why: TBD (Ryan).
+- 2026-12-24: A circle is a place where members' creatures live, not a list or a score. Who: Claude. Why: a child can see a community; numbers alone feel like homework, and a shared home gives a reason to visit.
+- 2026-12-24: Liveliness counts four things, each capped, so no member can drag it down and size stops mattering after 8. Who: Claude. Why: keeps newcomers welcome and small groups viable, as Ryan's size curve asks.
+- 2026-12-24: Quests are built from pairings that already exist in the circle. Who: Claude. Why: an impossible quest would blame the group; this one is always a puzzle they can solve.
 - 2026-12-24: The core game is Wander: walk among people near you, make friends, join circles. The Swap Table lives inside circles. Egg Relay is not used. Who: Ryan (Wander, circles, Swap Table), Claude (leaving out Egg Relay). Why: TBD (Ryan).
 - 2026-12-24: People interact only locally, by Bluetooth or QR, unless they share a circle. Friends can invite friends to circles, and that can cascade. Who: Ryan. Why: TBD (Ryan).
 - 2026-12-24: An invited friend can join a circle without being in the same room (CIR-002, which said in person). Who: Claude, reading the decision above. Why: a cascade can't travel if every join needs a meeting.
@@ -91,3 +95,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-24: Creatures live at a physical home, where all of them hang around, or are left in circles so people can find them and request trades or breeding (COL-013, CIR-037). Who: Ryan. Why: TBD (Ryan).
 - 2026-12-24: Home and circles grow bigger with how many creatures are in them, and can become massive. Who: Ryan. Why: TBD (Ryan).
 - 2026-12-24: The Swap Table shows what people are willing to trade; others look, offer, and the owner agrees or declines, also while away (TRD-010). It no longer asks for traits. Who: Ryan. Why: asking for traits was hard to follow.
+- 2026-12-24: Until launch the server runs on Ryan's own server, set up with his op-works console, Docker and Postgres (TEC-009). Who: Ryan. Why: TBD (Ryan).

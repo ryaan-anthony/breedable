@@ -12,7 +12,7 @@ Status: Agreed. Server authority: TEC-002. Genome fixed after hatch: COL-003. Sa
 - GEN-009 Agreed: A creature is as rare as the rarest gene you can see on it.
 - GEN-010 Agreed: Same-species parents produce that species.
 - GEN-011 Agreed: Cross-species parents (same genus, BRD-001) produce an offspring of one parent's species, chosen 50/50. Hybrids deferred to specs/hybrids.md.
-- GEN-012 Agreed: Offspring genome = f(parent genomes, seed, algorithm version, new-partner bonus on or off). Store seed, version and bonus flag on the offspring. Same inputs reproduce the same genome.
+- GEN-012 Agreed: Offspring genome = f(parent genomes, seed, algorithm version, new-partner bonus on or off, circle boost). Store seed, version, bonus flag and boost on the offspring. Same inputs reproduce the same genome.
 - GEN-013 Agreed: Every visible gene has a visible effect. Drawing rules: specs/creatures.md.
 - GEN-014 Agreed: Unit tests and statistical tests cover inheritance ratios and mutation rates (QLT-009, QLT-010).
 - GEN-015 Agreed: A creature's hidden gene shows as "?" to players until an offspring shows it. The hatch screen shows which parent each look came from and marks hidden genes and mutations.

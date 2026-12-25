@@ -1,0 +1,12 @@
+.git
+**/node_modules
+app
+figures
+prototype
+playtests
+world
+server/log
+server/tmp
+**/.env*
+**/*.key
+**/*.pem

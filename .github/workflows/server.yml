@@ -1,0 +1,63 @@
+name: server
+on:
+  push:
+    paths: ["server/**", "data/names/**", "prototype/genetics.js", ".github/workflows/server.yml"]
+  pull_request:
+    paths: ["server/**", "data/names/**", "prototype/genetics.js", ".github/workflows/server.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env: { PGHOST: localhost, PGUSER: postgres, RAILS_ENV: test }
+    defaults: { run: { working-directory: server } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with: { working-directory: server, bundler-cache: true }
+      - run: bin/rails db:create db:schema:load test
+      - run: bundle exec brakeman -q --no-pager
+      - run: bundle exec bundler-audit check --update
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    env: { IMAGE: "ghcr.io/ryaan-anthony/breedable-server:${{ github.sha }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f server/Dockerfile --label service=breedable --label org.opencontainers.image.source=https://github.com/ryaan-anthony/breedable -t "$IMAGE" .
+      - name: Start it as the server does, with an ordinary database user
+        run: |
+          docker network create game
+          docker run -d --name postgres --network game -e POSTGRES_PASSWORD=root postgres:17
+          for i in $(seq 30); do docker exec postgres pg_isready -h 127.0.0.1 -U postgres && break; sleep 1; done
+          docker exec postgres psql -U postgres -c "CREATE ROLE breedable LOGIN PASSWORD 'p@ss/w:rd#1'" -c "CREATE DATABASE breedable_production OWNER breedable"
+          docker run -d --name server --network game -p 3000:3000 --memory 1g --cap-drop ALL --security-opt no-new-privileges --read-only \
+            --tmpfs /tmp:size=64m --tmpfs /game/server/tmp:size=64m,uid=1000,gid=1000 --tmpfs /game/server/log:size=16m,uid=1000,gid=1000 \
+            -e PGHOST=postgres -e DATABASE_USER=breedable -e DATABASE_PASSWORD='p@ss/w:rd#1' -e SECRET_KEY_BASE=$(openssl rand -hex 32) "$IMAGE"
+          for i in $(seq 45); do curl -fsS http://localhost:3000/up > /dev/null 2>&1 && break; sleep 2; done
+          docker logs server 2>&1 | tail -40
+          curl -fsS http://localhost:3000/up > /dev/null
+          curl -fsS -H "Content-Type: application/json" -d "{\"key\":\"$(openssl rand -hex 32)\"}" http://localhost:3000/v1/players > /dev/null
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save "$IMAGE" | gzip -1 > image.tar.gz
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with: { name: image, path: image.tar.gz, retention-days: 1 }
+  keep: # main's image, for bin/deploy
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { packages: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: image }
+      - run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker load < image.tar.gz
+          docker push "ghcr.io/ryaan-anthony/breedable-server:${{ github.sha }}"

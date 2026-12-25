@@ -1,0 +1,89 @@
+{
+ "color": {
+  "codominant": true,
+  "alleles": [
+   ["Clay", 0],
+   ["Fern", 0],
+   ["Sky", 0],
+   ["Honey", 0],
+   ["Plum", 1],
+   ["Coral", 1],
+   ["Frost", 2],
+   ["Midnight", 3],
+   ["Sunrise", 4]
+  ]
+ },
+ "pattern": {
+  "codominant": false,
+  "alleles": [
+   ["Plain", 0],
+   ["Spots", 0],
+   ["Stripes", 1],
+   ["Patches", 1],
+   ["Swirls", 2],
+   ["Rings", 2],
+   ["Stars", 3]
+  ]
+ },
+ "ink": {
+  "codominant": false,
+  "alleles": [
+   ["Cream", 0],
+   ["Cocoa", 0],
+   ["Berry", 1],
+   ["Mint", 1],
+   ["Gold", 2],
+   ["Glow", 3]
+  ]
+ },
+ "eyes": {
+  "codominant": false,
+  "alleles": [
+   ["Hazel", 0],
+   ["Blue", 0],
+   ["Violet", 1],
+   ["Green", 2],
+   ["Silver", 3]
+  ]
+ },
+ "crest": {
+  "codominant": false,
+  "alleles": [
+   ["Tuft", 0],
+   ["Nubs", 0],
+   ["Feelers", 1],
+   ["Curls", 1],
+   ["Antlers", 2],
+   ["Spire", 3],
+   ["Plumes", 4]
+  ]
+ },
+ "tail": {
+  "codominant": false,
+  "alleles": [
+   ["Stub", 0],
+   ["Puff", 0],
+   ["Fan", 1],
+   ["Ribbon", 2],
+   ["Lantern", 3]
+  ]
+ },
+ "size": {
+  "codominant": false,
+  "alleles": [
+   ["Medium", 0],
+   ["Little", 0],
+   ["Large", 1]
+  ]
+ },
+ "aura": {
+  "codominant": false,
+  "alleles": [
+   ["None", 0],
+   ["Sparks", 1],
+   ["Bubbles", 2],
+   ["Fireflies", 3],
+   ["Aurora", 4]
+  ]
+ }
+}

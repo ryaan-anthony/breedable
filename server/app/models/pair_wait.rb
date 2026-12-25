@@ -1,0 +1,2 @@
+class PairWait < ApplicationRecord
+end
