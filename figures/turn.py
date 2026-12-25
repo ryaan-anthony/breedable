@@ -31,20 +31,27 @@ def seen_from(P, a, h):
     a, h = math.radians(a), math.radians(h); C_ = A(0, 0, 1.36) + 13.7 * A(-math.sin(a) * math.cos(h), -math.cos(a) * math.cos(h), math.sin(h)); R_ = A(math.cos(a), -math.sin(a), 0); F_ = (A(0, 0, 1.36) - C_) / 13.7; U_ = np.cross(R_, F_); Q = P - C_; d = Q @ F_
     return np.stack([.5 + (Q @ R_) / d * 135 / 36, .5 - (Q @ U_) / d * 135 / 36], 1)
 
-def shape(k, hull, alphas, fine=False):
-    """A light shell around the layer, puffed out until it covers what the pictures show."""
+def remesh(P, F, vox, goal=None):
+    """The same shape as one closed skin: points, triangles and which way each point faces."""
+    me = bpy.data.meshes.new('h'); me.from_pydata(P.tolist(), [], F.tolist()); o = bpy.data.objects.new('h', me); bpy.context.scene.collection.objects.link(o); m = o.modifiers.new('m', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = vox; ev = lambda: (bpy.context.view_layer.update(), o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh())[1]
+    if goal: n = len(ev().polygons) * 2; m = o.modifiers.new('m', 'DECIMATE'); m.ratio = min(1, goal / max(n, 1))
+    e = ev(); n = np.empty(len(e.vertices) * 3); e.vertices.foreach_get('normal', n); P, F = solid_of([o]); bpy.data.objects.remove(o); return P, F, n.reshape(-1, 3)
+
+def shape(k, hull, alphas, fine=False, face=None):
+    """A light shell around the layer, puffed out where there is fur until it covers what the pictures show. The face stays where it is."""
     from PIL import ImageDraw
-    vox = .05 if k == 'body' else .03; goal = 5200 if k == 'body' else 1300
+    vox, goal = (.05, 5200) if k == 'body' else (.03, 1300)
     if fine: vox, goal = .02, 44000 if k == 'body' else 5000   # spikes need their real shape
-    for puff in (.02, .045, .07, .1, .14):
-        me = bpy.data.meshes.new('h'); me.from_pydata(hull[0].tolist(), [], hull[1].tolist()); o = bpy.data.objects.new('h', me); bpy.context.scene.collection.objects.link(o)
-        for t, q in (('REMESH', dict(mode='VOXEL', voxel_size=vox)), ('DISPLACE', dict(strength=puff, mid_level=0)), ('REMESH', dict(mode='VOXEL', voxel_size=vox))): md = o.modifiers.new('m', t); [setattr(md, a, b) for a, b in q.items()]
-        bpy.context.view_layer.update(); n = len(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh().polygons) * 2; md = o.modifiers.new('m', 'DECIMATE'); md.ratio = min(1, goal / max(n, 1)); bpy.context.view_layer.update(); P, F = solid_of([o]); bpy.data.objects.remove(o); miss = 0
+    P0, F0, N0 = remesh(*hull, vox); away = np.ones(len(P0)) if face is None else np.clip((cKDTree(face[0]).query(P0)[0] - .04) / .16, 0, 1); best = None
+    for puff in (.02, .04, .06, .08, .1, .125, .15, *([] if k == 'body' else [.18, .21])):
+        Q = P0 + N0 * (.012 + (puff - .012) * away)[:, None]; F1 = F0
+        if face is not None: F1 = np.concatenate([F0, face[1] + len(Q)]); Q = np.concatenate([Q, face[0]])
+        P, F, _ = remesh(Q, F1, vox, goal); lost = whole = 0
         for f, al in alphas.items():
-            if (al > 128).sum() < 60: continue
-            q = seen_from(P, VIEWS[f][0] + AZ, VIEWS[f][1]) * CELL; im = Image.new('L', (CELL, CELL)); dr = ImageDraw.Draw(im); [dr.polygon([tuple(q[i]) for i in t], fill=1) for t in F]; miss = max(miss, ((al > 128) & (np.asarray(im) == 0)).sum() / (al > 128).sum())
-        if miss < .004: break
-    print('shape', k, len(P), len(F), 'puff', puff, 'missed', round(miss, 4), flush=True); return dict(p=(P * 1000).round().astype(int).ravel().tolist(), f=F.ravel().tolist())
+            q = seen_from(P, VIEWS[f][0] + AZ, VIEWS[f][1]) * CELL; im = Image.new('L', (CELL, CELL)); dr = ImageDraw.Draw(im); [dr.polygon([tuple(q[i]) for i in t], fill=1) for t in F]; lost += ((al > 128) & (np.asarray(im) == 0)).sum(); whole += (al > 128).sum()
+        miss = lost / max(whole, 1); best = P, F
+        if miss < (.03 if k == 'body' else .012): break
+    print('shape', k, len(P), len(F), 'puff', puff, 'missed', round(miss, 4), flush=True); return dict(p=(best[0] * 1000).round().astype(int).ravel().tolist(), f=best[1].ravel().tolist())
 
 def window(keys, pad=.035):
     """Only render where these layers are."""
@@ -75,7 +82,7 @@ def shoot(name, out, frames):
     reset(); L._m.clear(); H._m.clear() if hasattr(H, '_m') else 0; SEEN.clear(); TAGS.clear(); SEEN.update(bpy.context.scene.objects); t = time.time(); w = sculpt(name); bpy.context.view_layer.update(); coded(); e = rig(); bpy.context.scene.cycles.samples = L.SPP * 2 // 3 if any(o.type == 'CURVES' for o in TAGS['body']) else L.SPP;   # fur hides grain
     d = f'{out}/{name}'; os.makedirs(d, exist_ok=True); tmp = f'{d}/tmp.exr'
     for k in TAGS: TAGS[k] = [o for o in TAGS[k] if o.name in bpy.context.scene.objects]
-    r = bpy.context.scene.render; meta = {}; T = V((0, 0, 1.36)); cam = bpy.context.scene.camera; hulls = {k: solid_of(TAGS[k] + (TAGS['face-still'] if k == 'body' else [])) for k in TAGS if k[:4] != 'face'}; kept = lambda f: f'{d}/side-{f}.npz'   # each side is kept on disk until all are done
+    r = bpy.context.scene.render; meta = {}; T = V((0, 0, 1.36)); cam = bpy.context.scene.camera; hulls = {k: solid_of(TAGS[k]) for k in TAGS if k[:4] != 'face'}; face = solid_of(TAGS['face-still']); kept = lambda f: f'{d}/side-{f}.npz'   # each side is kept on disk until all are done
     for f in frames:
         if os.path.exists(kept(f)): continue
         got = {}; put = lambda k, c: got.update({f'{k}.{n}': x for n, x in zip('lce', c) if x is not None})
@@ -94,7 +101,7 @@ def shoot(name, out, frames):
         if k[:5] != 'marks': Image.fromarray(A_).save(f'{d}/{k}-light.webp', quality=fur, method=5, alpha_quality=80)
         else: B_ = B_[:, :B_.shape[1] // 2]
         Image.fromarray(B_).save(f'{d}/{k}-code.webp', quality=76, method=5); meta[k] = dict(box=box, cols=cols, frames=F) if len(F) < len(frames) else dict(box=box, cols=cols)
-    meta['views'] = [[VIEWS[f][0] + AZ, VIEWS[f][1]] for f in frames]; meta['shape'] = {k: shape(k, L_, {f: sides[f][f'{k}.l'][..., 3] for f in frames}, w.kind[0] in ('spikes', 'quills')) for k, L_ in hulls.items()}
+    meta['views'] = [[VIEWS[f][0] + AZ, VIEWS[f][1]] for f in frames]; meta['shape'] = {k: shape(k, L_, {f: sides[f][f'{k}.l'][..., 3] for f in frames}, w.kind[0] in ('spikes', 'quills'), face if k == 'body' else None) for k, L_ in hulls.items()}
     [os.remove(kept(f)) for f in frames]; os.path.exists(tmp) and os.remove(tmp); json.dump(meta, open(f'{d}/turn.json', 'w'), separators=(',', ':')); print('DONE', name, round(time.time() - t), flush=True)
 
 if __name__ == '__main__':
