@@ -12,3 +12,4 @@ Non-functional requirements. Status: Proposed. Numeric targets TBD.
 - QLT-009 MUST: Unit tests, plus statistical tests for genetics.
 - QLT-010 MUST: Tests reference requirement IDs.
 - QLT-011 MUST: Data backups and restore. Frequency and restore time TBD.
+- QLT-012 Proposed: Before each wider release, a load test with simulated players at ten times the expected peak, including a school-lunch rush and one circle of 1,000. Peak TBD.
