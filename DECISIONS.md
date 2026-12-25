@@ -105,4 +105,5 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-25: The close-up button says "Inspect" (CRE-016). Giving a present moved inside the swap panel as "Just give". Who: Ryan (Inspect), Claude (Just give). Why: Ryan's word; four options on a friend is enough.
 - 2026-12-25: No waving at home (ENC-003). Who: Ryan. Why: everyone there is your own creature.
 - 2026-12-25: The meadow is the only place to meet someone nearby, and passing encounters disappear from it within a few hours (ENC-001, ENC-002). Replaces the 24-hour encounters list. Scanning a code still works. Who: Ryan. Why: waving captures the encounter flow.
-- 2026-12-25: Players will get privacy choices based on their preferences. The choices are still open (PRV-014 to PRV-017 Proposed). Who: Ryan. Why: TBD (Ryan).
+- 2026-12-25: Players will get privacy choices based on their preferences. The choices are still open (PRV-014, PRV-016 and PRV-017 Proposed). Who: Ryan. Why: TBD (Ryan).
+- 2026-12-25: Pip asks if you want to discover others nearby, and yes brings up the phone's Bluetooth prompt. There are other ways to start it for players who ignore Pip (ENC-037, PRV-015). Who: Ryan. Why: some players will just ignore Pip.
