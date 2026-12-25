@@ -10,7 +10,7 @@ class Play
 
   def initialize(player) = @me = player
 
-  # The first egg holds an heirloom; an unrelated friend of the same genus follows (ONB-001, ONB-002, GEN-016).
+  # The first egg holds an heirloom. The guide brings an unrelated creature of the same genus (ONB-001, ONB-010, GEN-016).
   def start(genus)
     species = Genetics::SPECIES[genus] or refuse(:unknown_genus)
     tx do
@@ -18,8 +18,24 @@ class Play
       refuse(:already_started) if @me.last_wild_on
       slot, gene = Genetics::HEIRLOOMS.sample(random: SecureRandom)
       first = egg(genus:, species: species.sample, place: "walk", walk_order: 0, heirloom: true) { |s| s.merge(slot => [ gene, gene ]) }
-      @me.update!(last_wild_on: Date.current)
-      [ first, egg(genus:, species: species.sample, place: "walk", walk_order: 1) ]
+      guide = egg(genus:, species: (species - [ first.species ]).sample, owner: nil, released_at: Time.current)
+      @me.update!(last_wild_on: Date.current, guide:)
+      [ first ]
+    end
+  end
+
+  # The second egg, bred with the guide, once. It hatches at once and nobody has to rest, so a first friend can breed right away (ONB-002).
+  def guide_egg
+    tx do
+      @me.lock!
+      guide = @me.guide or refuse(:no_guide)
+      first = @me.creatures.where(heirloom: true).order(:created_at).first!
+      walkers = @me.creatures.where(place: "walk").count
+      room = walkers < Creature::WALKERS
+      child = offspring(first, guide, @me.id, novel: true, hatches_at: Time.current, place: room ? "walk" : "home", walk_order: room ? walkers : nil)
+      @me.update!(guide: nil)
+      CountDescendantsJob.perform_later([ child.id ])
+      child
     end
   end
 
@@ -161,7 +177,7 @@ class Play
     end
   end
 
-  # Your own two, anywhere you keep them (ONB-002). One egg: the second belongs to a second player (BRD-008).
+  # Your own two, anywhere you keep them. One egg: the second belongs to a second player (BRD-008).
   def breed_own(a_id, b_id)
     tx do
       @me.lock!
@@ -345,14 +361,18 @@ class Play
     [ a ]
   end
 
+  def offspring(a, b, owner_id, novel:, **rest)
+    seed = Genetics.seed
+    child = Genetics.breed(a.slots, b.slots, a.species, b.species, seed, novel:)
+    Creature.create!(owner_id:, genus: a.genus, species: child[:species], slots: child[:slots], mutated: child[:mutated], seed:, version: Genetics::VERSION, novel:,
+      parent_a: a, parent_b: b, generation: [ a.generation, b.generation ].max + 1, **rest)
+  end
+
   # Both players get an egg, rolled separately (BRD-008). It starts life where that player's parent lives (CIR-034).
   def hatchlings(a, b, circle, parents: [ a, b ])
     novel = !a.bred_with?(b)
     eggs = parents.map do |parent|
-      seed = Genetics.seed
-      child = Genetics.breed(a.slots, b.slots, a.species, b.species, seed, novel:)
-      Creature.create!(owner_id: parent.owner_id, genus: a.genus, species: child[:species], slots: child[:slots], mutated: child[:mutated], seed:, version: Genetics::VERSION, novel:,
-        parent_a: a, parent_b: b, generation: [ a.generation, b.generation ].max + 1, hatches_at: INCUBATION.from_now, place: parent.place == "walk" ? "home" : parent.place, circle_id: parent.circle_id)
+      offspring(a, b, parent.owner_id, novel:, hatches_at: INCUBATION.from_now, place: parent.place == "walk" ? "home" : parent.place, circle_id: parent.circle_id)
     end
     [ a, b ].each { |c| c.update!(ready_at: (4 + 3 * c.breeds).hours.from_now, breeds: c.breeds + 1) } # BRD-002
     changed(a.circle_id, b.circle_id)

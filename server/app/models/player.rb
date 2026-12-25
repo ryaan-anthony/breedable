@@ -1,5 +1,6 @@
 class Player < ApplicationRecord
   has_many :creatures, foreign_key: :owner_id
+  belongs_to :guide, class_name: "Creature", optional: true
   has_many :memberships
   has_many :circles, through: :memberships
 

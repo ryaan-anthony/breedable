@@ -21,3 +21,6 @@
 .big{display:grid;justify-items:center;gap:4px;width:100%}.big canvas{width:min(170px,40vw);display:block}
 .stats{list-style:none;margin:4px 0 0;padding:0;width:min(320px,100%);display:grid;gap:5px}.stats li{display:grid;grid-template-columns:76px 1fr auto;gap:8px;text-align:left;background:#f1eaff;border-radius:12px;padding:7px 12px;font-size:15px}.stats span{color:#5f5080}.stats b{font-weight:800}.stats em{font-style:normal;font-weight:800}.story{font-weight:700;color:#5f5080;font-size:14px;margin-top:3px}
 .versus{display:grid;gap:8px;width:100%;justify-items:center}.for{display:flex;align-items:center;gap:8px;font-weight:800;background:#ffe9f1;border-radius:18px;padding:4px 16px 4px 14px}.for canvas{width:58px;display:block}.row em{align-self:center;font-style:normal;font-weight:800;color:#5f5080}
+
+.bar.guide{background:#fffaf4;border-radius:26px;padding:14px 18px 16px;width:min(440px,100%);box-shadow:0 8px 30px #2a1a4a44;text-align:center}.bar.guide p{margin:0;font-weight:800;font-size:18px}.bar.guide>div:empty{display:none}.bar.guide>b{background:#ffd84d;color:var(--ink)}
+.row.test button{font-size:15px;background:#f1eaff}

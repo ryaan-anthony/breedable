@@ -108,11 +108,17 @@ const Kit = (() => {
   K.html = s => { if (ui.dataset.h !== s) { ui.innerHTML = s; ui.dataset.h = s; } }; K.clear = () => K.html('');
   ui.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { K.sfx.pop(); const [f, ...a] = b.dataset.a.split(':'); K.game?.on?.[f]?.(...a); } });
   // Everyone taps in time to hatch an egg. The same small ritual in every version.
-  K.hatch = (g, title, who) => new Promise(done => {
-    let k = 0; const o = document.createElement('div'); o.className = 'hatch'; document.body.append(o); const pic_ = c => `<canvas width="400" height="400"></canvas>`; o.innerHTML = `<h2>${title}</h2><button type="button" class="eggb" aria-label="Tap the egg">${pic_()}</button><div class="with">${who.map(w => `<span>${w}</span>`).join('')}</div><p>Tap together</p>`;
+  K.hatch = (g, title, who, say = {}) => new Promise(done => {
+    let k = 0; const o = document.createElement('div'); o.className = 'hatch'; document.body.append(o); const pic_ = c => `<canvas width="400" height="400"></canvas>`; o.innerHTML = `<h2>${title}</h2><button type="button" class="eggb" aria-label="Tap the egg">${pic_()}</button><div class="with">${who.map(w => `<span>${w}</span>`).join('')}</div><p>${say.tap || 'Tap together'}</p>`;
     const cx = o.querySelector('canvas').getContext('2d'), paint = p => { cx.clearRect(0, 0, 400, 400); cx.drawImage(p, 0, 0, 400, 400); }; Art.eggPic(g, 0, 400).then(paint); const b = o.querySelector('button'); b.focus({ preventScroll: true });
     b.onclick = async () => { if (k > 2) return; k++; K.sfx.beat(k); b.classList.remove('k'); void b.offsetWidth; b.classList.add('k'); o.querySelectorAll('.with span').forEach((s, i) => setTimeout(() => { s.classList.remove('k'); void s.offsetWidth; s.classList.add('k'); }, 60 + i * 50));
-      if (k < 3) return paint(await Art.eggPic(g, k, 400)); paint(await Art.draw(g, 'happy', 400)); K.sfx.win(); o.classList.add('born'); o.querySelector('h2').textContent = g.species; o.querySelector('p').textContent = who.length > 2 ? 'Everyone got one' : 'You both got one'; setTimeout(() => { o.classList.add('bye'); setTimeout(() => { o.remove(); done(); }, 260); }, 1500); };
+      if (k < 3) return paint(await Art.eggPic(g, k, 400)); paint(await Art.draw(g, 'happy', 400)); K.sfx.win(); o.classList.add('born'); o.querySelector('h2').textContent = g.species; o.querySelector('p').textContent = say.born || (who.length > 2 ? 'Everyone got one' : 'You both got one'); setTimeout(() => { o.classList.add('bye'); setTimeout(() => { o.remove(); done(); }, 260); }, 1500); };
+  });
+
+  // A few eggs to pick from. Answers with the one that was tapped.
+  K.choose = (eggs, title) => new Promise(done => {
+    const o = document.createElement('div'); o.className = 'hatch pick'; o.innerHTML = `<h2>${title}</h2><div>${eggs.map(g => `<button type="button" class="eggb" aria-label="${g.genus} egg"><canvas width="300" height="300"></canvas><b>${g.genus}</b></button>`).join('')}</div>`; document.body.append(o);
+    o.querySelectorAll('button').forEach((e, i) => { Art.eggPic(eggs[i], 0, 300).then(p => e.firstChild.getContext('2d').drawImage(p, 0, 0, 300, 300)); e.onclick = () => { if (o.classList.contains('bye')) return; K.sfx.yes(); o.classList.add('bye'); setTimeout(() => { o.remove(); done(i); }, 260); }; });
   });
 
   /* Loop */

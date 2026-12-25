@@ -15,7 +15,13 @@ class ApiTest < ActionDispatch::IntegrationTest
   test "two phones play the whole loop" do
     a, a_me = join
     b, = join
-    [ a, b ].each { |k| call(k, :post, "me/start", genus: "Peeper"); assert_response :created }
+    [ a, b ].each do |k|
+      guide = call(k, :post, "me/start", genus: "Peeper")["guide"]
+      assert_response :created
+      assert_equal guide["id"], call(k, :get, "me").dig("me", "guide", "id")
+      call(k, :post, "me/guide_egg"); assert_response :created
+      assert_nil call(k, :get, "me").dig("me", "guide")
+    end
     r = call(b, :post, "code/scan", code: call(a, :post, "code")["code"])
     assert_equal a_me["name"], r["friend"]["name"]
     extra = ->(k) { call(k, :get, "me")["creatures"].find { |c| c["place"] == "home" }["id"] }

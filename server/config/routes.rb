@@ -4,6 +4,7 @@ Rails.application.routes.draw do
     resource :me, controller: "players", only: %i[show destroy]
     post "players" => "players#create"
     post "me/start" => "players#start"
+    post "me/guide_egg" => "players#guide_egg"
     post "code" => "friends#code"
     post "code/scan" => "friends#scan"
     resources :friends, only: :destroy

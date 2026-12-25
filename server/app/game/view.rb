@@ -8,7 +8,7 @@ class View
 
   def world
     friends = Player.where(id: @me.friend_ids).order(:name)
-    { me: { id: @me.id, name: @me.name, started: @me.last_wild_on.present? }, creatures: @me.creatures.order(:walk_order, :created_at).map(&:as_mine), friends: friends.map { |p| person(p) },
+    { me: { id: @me.id, name: @me.name, started: @me.last_wild_on.present?, guide: @me.guide&.as_seen }, creatures: @me.creatures.order(:walk_order, :created_at).map(&:as_mine), friends: friends.map { |p| person(p) },
       circles: @me.circles.order(:created_at).map { |c| brief(c) }, invites: Invite.where(to: @me).includes(:circle, :from).map { |i| { id: i.id, circle: brief(i.circle), from: person(i.from) } },
       requests: Request.live.where(from: @me).or(Request.live.where(to: @me)).includes(:from, :to, :offered, :wanted).order(:created_at).map { |r| ask(r) },
       blocked: Block.where(player: @me).includes(:blocked).map { |b| person(b.blocked) } }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -62,7 +62,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000002) do
     t.index ["parent_b_id"], name: "index_creatures_on_parent_b_id"
     t.check_constraint "(place::text = 'circle'::text) = (circle_id IS NOT NULL)", name: "creature_circle"
     t.check_constraint "NOT listed OR place::text = 'circle'::text", name: "creature_listed"
-    t.check_constraint "place::text = ANY (ARRAY['wild'::character varying, 'home'::character varying, 'walk'::character varying, 'circle'::character varying]::text[])", name: "creature_place"
+    t.check_constraint "place::text = ANY (ARRAY['wild'::character varying::text, 'home'::character varying::text, 'walk'::character varying::text, 'circle'::character varying::text])", name: "creature_place"
   end
 
   create_table "events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -127,6 +127,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000002) do
     t.datetime "seen_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "guide_id"
+    t.index ["guide_id"], name: "index_players_on_guide_id"
     t.index ["key_digest"], name: "index_players_on_key_digest", unique: true
     t.index ["name"], name: "index_players_on_name", unique: true
   end
@@ -328,6 +330,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000002) do
   add_foreign_key "memberships", "players", column: "invited_by_id"
   add_foreign_key "pair_waits", "players", column: "high_id"
   add_foreign_key "pair_waits", "players", column: "low_id"
+  add_foreign_key "players", "creatures", column: "guide_id"
   add_foreign_key "requests", "circles"
   add_foreign_key "requests", "creatures", column: "offered_id"
   add_foreign_key "requests", "creatures", column: "wanted_id"
