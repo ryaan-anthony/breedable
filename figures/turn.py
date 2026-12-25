@@ -31,10 +31,11 @@ def seen_from(P, a, h):
     a, h = math.radians(a), math.radians(h); C_ = A(0, 0, 1.36) + 13.7 * A(-math.sin(a) * math.cos(h), -math.cos(a) * math.cos(h), math.sin(h)); R_ = A(math.cos(a), -math.sin(a), 0); F_ = (A(0, 0, 1.36) - C_) / 13.7; U_ = np.cross(R_, F_); Q = P - C_; d = Q @ F_
     return np.stack([.5 + (Q @ R_) / d * 135 / 36, .5 - (Q @ U_) / d * 135 / 36], 1)
 
-def shape(k, hull, alphas):
+def shape(k, hull, alphas, fine=False):
     """A light shell around the layer, puffed out until it covers what the pictures show."""
     from PIL import ImageDraw
     vox = .05 if k == 'body' else .03; goal = 5200 if k == 'body' else 1300
+    if fine: vox, goal = .02, 44000 if k == 'body' else 5000   # spikes need their real shape
     for puff in (.02, .045, .07, .1, .14):
         me = bpy.data.meshes.new('h'); me.from_pydata(hull[0].tolist(), [], hull[1].tolist()); o = bpy.data.objects.new('h', me); bpy.context.scene.collection.objects.link(o)
         for t, q in (('REMESH', dict(mode='VOXEL', voxel_size=vox)), ('DISPLACE', dict(strength=puff, mid_level=0)), ('REMESH', dict(mode='VOXEL', voxel_size=vox))): md = o.modifiers.new('m', t); [setattr(md, a, b) for a, b in q.items()]
@@ -93,7 +94,7 @@ def shoot(name, out, frames):
         if k[:5] != 'marks': Image.fromarray(A_).save(f'{d}/{k}-light.webp', quality=fur, method=5, alpha_quality=80)
         else: B_ = B_[:, :B_.shape[1] // 2]
         Image.fromarray(B_).save(f'{d}/{k}-code.webp', quality=76, method=5); meta[k] = dict(box=box, cols=cols, frames=F) if len(F) < len(frames) else dict(box=box, cols=cols)
-    meta['views'] = [[VIEWS[f][0] + AZ, VIEWS[f][1]] for f in frames]; meta['shape'] = {k: shape(k, L_, {f: sides[f][f'{k}.l'][..., 3] for f in frames}) for k, L_ in hulls.items()}
+    meta['views'] = [[VIEWS[f][0] + AZ, VIEWS[f][1]] for f in frames]; meta['shape'] = {k: shape(k, L_, {f: sides[f][f'{k}.l'][..., 3] for f in frames}, w.kind[0] in ('spikes', 'quills')) for k, L_ in hulls.items()}
     [os.remove(kept(f)) for f in frames]; os.path.exists(tmp) and os.remove(tmp); json.dump(meta, open(f'{d}/turn.json', 'w'), separators=(',', ':')); print('DONE', name, round(time.time() - t), flush=True)
 
 if __name__ == '__main__':
