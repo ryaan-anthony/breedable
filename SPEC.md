@@ -40,7 +40,7 @@ Order: see ROADMAP.md.
 - specs/cast.md: every chosen creature, its family, release and build steps
 - specs/collection.md: collection grid, creature detail, age, lineage
 - specs/breeding.md: pairing rules and offspring
-- specs/encounters.md: encounters list, friend requests, QR friendship, friends list
+- specs/encounters.md: encounters list, waves, QR friendship, friends list
 - specs/trading.md: trades, gifts, and economy
 - specs/circles.md: opt-in circles, remote circle trade and breed, gifts
 - specs/releasing.md: releasing a creature into the wild
