@@ -266,7 +266,7 @@ class Play
   end
 
   # Tells every circle that can see this player that something is different.
-  def changed(*also) = Circle.where(id: @me.memberships.select(:circle_id)).or(Circle.where(id: also.compact)).order(:id).lock.touch_all
+  def changed(*also) = Circle.where(id: @me.memberships.select(:circle_id)).or(Circle.where(id: also.compact)).touch_all
 
   # Always locks in the same order, so two trades can't wait on each other.
   def lock(*ids)
@@ -340,6 +340,7 @@ class Play
     was_a, was_b = a.attributes.slice(*keep), b.attributes.slice(*keep)
     a.update!(**was_b, listed: false)
     b.update!(**was_a, listed: false)
+    changed(was_a["circle_id"], was_b["circle_id"])
     note(circle, "traded", a)
     [ a ]
   end
@@ -354,6 +355,7 @@ class Play
         parent_a: a, parent_b: b, generation: [ a.generation, b.generation ].max + 1, hatches_at: INCUBATION.from_now, place: parent.place == "walk" ? "home" : parent.place, circle_id: parent.circle_id)
     end
     [ a, b ].each { |c| c.update!(ready_at: (4 + 3 * c.breeds).hours.from_now, breeds: c.breeds + 1) } # BRD-002
+    changed(a.circle_id, b.circle_id)
     note(circle, "bred", a) if circle
     CountDescendantsJob.perform_later(eggs.map(&:id))
     eggs.select { |e| e.owner_id == @me.id }

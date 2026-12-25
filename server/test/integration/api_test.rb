@@ -85,6 +85,16 @@ class RaceTest < ActiveSupport::TestCase
   end
 end
 
+class BlockedPageTest < ActionDispatch::IntegrationTest
+  test "a block holds however the ID is written (ENC-034)" do
+    a, b, circle, = shared_circle
+    key = SecureRandom.urlsafe_base64(32)
+    b.update!(key_digest: Player.digest(key))
+    Play.new(a).block(b.id)
+    [ a.id, a.id.upcase ].each { |id| get "/v1/circles/#{circle.id}/members/#{id}", headers: { "Authorization" => "Bearer #{key}" }; assert_response :not_found }
+  end
+end
+
 class FreshnessTest < ActionDispatch::IntegrationTest
   test "a circle is fresh after every change someone could notice (TEC-014)" do
     a, b, circle, x, y = shared_circle

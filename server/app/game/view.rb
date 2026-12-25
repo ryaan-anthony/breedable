@@ -38,7 +38,7 @@ class View
     { **brief(circle), more: everyone.count > after + members.size,
       members: members.map { |m| person(m.player).merge(friend: friends.include?(m.player_id), here: m.player.seen_at.to_i > 6.minutes.ago.to_i, brought_by: names[m.invited_by_id], showcase: (walkers[m.player_id] || []).map(&:as_seen)) },
       residents: few_each(circle, ids).map { |c| c.as_seen.merge(owner_id: c.owner_id) },
-      table: table(circle)[:creatures], table_more: table(circle)[:more],
+      **table(circle).then { |t| { table: t[:creatures], table_more: t[:more] } },
       lately: Event.where(circle:).where("player_id is null or player_id not in (?)", hidden.presence || [ SecureRandom.uuid ]).includes(:player).order(created_at: :desc).limit(20).map { |e| { kind: e.kind, who: e.player&.name, species: e.species, at: e.created_at } } }
   end
 

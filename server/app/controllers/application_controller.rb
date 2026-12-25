@@ -21,6 +21,6 @@ class ApplicationController < ActionController::API
   def after = params[:after].is_a?(String) ? params[:after].to_i.clamp(0, 100_000) : 0
   def play = @play ||= Play.new(@me)
   def render_code(code, status) = render(json: { error: code }, status:)
-  def id(name = :id) = params.require(name).to_s.then { |v| v.match?(/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/) ? v : raise(Refused, :not_found) }
+  def id(name = :id) = params.require(name).to_s.downcase.then { |v| v.match?(/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/) ? v : raise(Refused, :not_found) }
   def leave = params[:leave] == true
 end
