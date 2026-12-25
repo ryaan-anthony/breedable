@@ -103,3 +103,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-25: The guide stays in one place, and the player walks up to it to breed. It never follows (ONB-010). Who: Ryan. Why: TBD (Ryan).
 - 2026-12-25: Tapping a creature brings up its options. Waving replaces Wave, Play and hearts: you're notified of a wave, and waving back makes you friends. Friends' creatures can be tapped to swap, make an egg or invite to a circle, and you're notified when a friend asks (ENC-003, ENC-035, ENC-036). Replaces the 2026-12-23 rule that invites exist only on the friends list. Who: Ryan. Why: likes tapping creatures to bring up options.
 - 2026-12-25: The close-up button says "Inspect" (CRE-016). Giving a present moved inside the swap panel as "Just give". Who: Ryan (Inspect), Claude (Just give). Why: Ryan's word; four options on a friend is enough.
+- 2026-12-25: No waving at home (ENC-003). Who: Ryan. Why: everyone there is your own creature.

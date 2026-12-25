@@ -50,7 +50,7 @@ Kit.games = { world: K => {
   }
   const b = (a, t, c = '', d = '') => `<button type="button" data-a="${a}" class="${c}" ${d}>${t}</button>`, th = (c, a, on) => `<button type="button" data-a="${a}" aria-pressed="${!!on}" aria-label="${c.g.species}" class="th">${Art.creature(c.g, { still: 1 })}${need(c) ? '<i>★</i>' : ''}</button>`;
   /* Tap any creature to see what you can do with it: your leader, a follower, a stranger, a friend, or one left in a circle (ENC-035). */
-  const waves = () => meadow.folk.filter(p => p.waved && !p.friend), rooms = p => circles.filter(c => !c.members.includes(p));
+  const waves = () => here === meadow ? meadow.folk.filter(p => p.waved && !p.friend) : [], rooms = p => circles.filter(c => !c.members.includes(p));
   function pick(q) { sel = q; near = q?.here ? q.p : null; if (q) { q.v.face = 'happy'; q.v.mood = 1.6; } goal(); bar(); }
   function options() {
     const { v, p } = sel, looks = K.looks(v).map(K.say).slice(0, 3).join(', '), out = (title, sub, acts) => K.html(`<div class="bar"><b>${title}${sub ? ` <small>${sub}</small>` : ''}</b><div>${acts}</div></div>`), see = b('closer', 'Inspect');
@@ -72,7 +72,8 @@ Kit.games = { world: K => {
   const card = document.getElementById('note') || Object.assign(document.createElement('div'), { id: 'note' }); card.setAttribute('role', 'status'); document.body.append(card); card.innerHTML = '';
   card.onclick = e => { const t = e.target.closest('[data-n]'); if (!t) return; const n = notes[0]; notes.shift(); K.sfx.pop(); if (t.dataset.n === 'go') n?.go(); tell(); };
   function tell(n) {
-    if (n) { notes = notes.filter(q => q.p !== n.p); notes.unshift(n); n.t = 9; } const q = notes[0], show_ = q && !busy && !sheet && !deal; card.classList.toggle('on', !!show_); document.body.classList.toggle('noted', !!show_);
+    if (n) { notes = notes.filter(q => q.p !== n.p); notes.unshift(n); n.t = 9; } const q = notes[0], show_ = q && here === meadow && !busy && !sheet && !deal;   // home is only yours, so cards from others wait outside
+    card.classList.toggle('on', !!show_); document.body.classList.toggle('noted', !!show_);
     if (q && card.dataset.k !== q.say) { card.dataset.k = q.say; card.innerHTML = `${Art.creature(q.p.team[0].g, { still: 1 })}<span>${q.say}</span><button type="button" data-n="go" class="go">${q.act}</button><button type="button" data-n="no" class="no" aria-label="Close">×</button>`; } if (!q) card.dataset.k = '';
   }
   // Someone waves first. Waving back makes you friends; doing nothing is fine, and nobody is told.
@@ -293,8 +294,9 @@ Kit.games = { world: K => {
       const Q = inside() ? here.R * 1.1 : 0, lo = inside() ? 650 - Q : 0, hi = inside() ? 650 + Q : M, fit = (v, w, a, z) => z - a < w ? (a + z) / 2 : clamp(v, a + w / 2, z - w / 2); cam.x = lerp(cam.x, fit(me.x, K.W, lo, hi), 1 - Math.exp(-dt * 5)); cam.y = lerp(cam.y, fit(me.y + (near || deal ? 40 : 0), K.H, inside() ? 650 - Q * .72 - 210 : 0, inside() ? 650 + Q * .72 + 190 : M + K.H * .12), 1 - Math.exp(-dt * 5)); if (busy || sheet) return;
       const sp = inside() && here !== den && dist(me, { x: here.tx, y: here.ty + 20 }) < 135 ? 'table' : null; if (sp !== spot) { spot = sp; bar(); }
       if (sel && (sel.here ? !folk().includes(sel.p) && !(inside() && here.members.includes(sel.p)) || !sel.p.team.includes(sel.v) : sel.p ? !sel.p.left.includes(sel.v) : !owned(sel.v))) pick(null);
+      if (here !== meadow) for (const p of meadow.folk) { if (p.waved) p.waved += dt; if (p.hail) p.hail += dt; }
       for (const p of meadow.folk) if ((p.waved && p.waved < K.t) || (p.hail && p.hail < K.t)) { p.waved = p.hail = 0; notes = notes.filter(n => n.p !== p || n.act !== 'Wave back'); goal(); bar(); }
-      if (notes.length && (notes[0].t -= dt) < 0) { notes.shift(); tell(); }
+      if (here === meadow && notes.length && (notes[0].t -= dt) < 0) { notes.shift(); tell(); }
       if (here === meadow) for (const p of meadow.folk) if (!p.friend && !p.met && mateOf(p).length && dist(p, me) < REACH * 1.6) { p.met = true; p.waved = K.t + FADE; hello(p); tell({ p, say: `<b>${p.name}</b> from ${mateOf(p)[0].name} is here!`, act: 'Wave back', go: () => { if (meadow.folk.includes(p)) back(p); } }); bar(); }
       if (clock.probe < 0) { clock.probe = .8; save(); places().forEach(c => grow(c, c === here ? 900 : 0)); check(); goal(); } if (inside()) { if (dist(me, { x: 650, y: 650 + here.R * .72 * .9 }) < 46) go(meadow); } else { const c = places().find(c => c.pop > .9 && Math.hypot(me.x - c.x, (me.y - c.y) * 1.5) < 52); if (c) go(c); }
     },
