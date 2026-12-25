@@ -1,0 +1,13 @@
+#pals{position:relative}#pals .l,#pals.back .h,#pals.back #n{display:none}#pals.back .l{display:block}
+#n{position:absolute;right:-5px;top:-5px;background:#33234f;color:#fff;font:800 13px/22px var(--f);min-width:22px;height:22px;border-radius:11px;padding:0 5px}#n:empty{display:none}
+#sheet{position:fixed;inset:0;z-index:4;display:grid;place-items:end center;background:#2a1a4a55;padding:12px 10px max(14px,env(safe-area-inset-bottom))}#sheet[hidden]{display:none}
+#sheet>div{background:#fffaf4;border-radius:28px;width:min(520px,100%);max-height:84vh;overflow:auto;padding:18px 14px 16px;display:grid;gap:12px;justify-items:center;text-align:center;box-shadow:0 8px 30px #2a1a4a66;animation:rise .28s cubic-bezier(.2,1.5,.4,1)}
+#sheet h2{font:800 26px/1.1 var(--f);margin:0}#sheet p{margin:0;font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pal{display:grid;grid-template-columns:58px 1fr;gap:4px 10px;align-items:center;width:100%;text-align:left;background:#f1eaff;border-radius:20px;padding:8px 12px 10px 8px;font-weight:800}.pal>div{grid-row:span 3}.pal canvas{width:58px;display:block}.pal small{display:block;font-weight:600;color:#5f5080}.pal button{font-size:15px;min-height:44px;padding:8px 14px;justify-self:start}.pal em{font-style:normal;color:#5f5080}
+.qr{position:relative;width:min(240px,66vw);color:#33234f}.qr svg{display:block;width:100%}.qr>div{position:absolute;inset:27%}.qr canvas{width:100%;display:block}
+.names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.names button{background:#f1eaff;box-shadow:none}.names button[aria-pressed=true]{background:#ffd9e7;box-shadow:inset 0 0 0 4px var(--pink)}
+.face{width:72px;flex:none}.face canvas{width:100%;display:block}
+.look{height:104px;width:84px}.look canvas{width:74px}.look u{width:44px;height:44px;border-radius:50%;margin:14px}
+#sheet .strip{width:100%}
+.strip.wrap{flex-wrap:wrap;gap:8px}.lives{width:84px;display:grid;justify-items:center;gap:3px}.lives small{font-weight:700;font-size:13px;line-height:1.15;color:#5f5080}
