@@ -58,7 +58,6 @@
     const from = document.activeElement, rest = [...document.body.children].filter(c => !c.inert); rest.forEach(c => c.inert = true); document.body.append(o); const stage = o.firstChild, [back, flat, front] = o.querySelectorAll('canvas'), shade = o.querySelector('.shade'), more = o.querySelector('.more');
     for (const [c, f] of [[back, 0], [front, 1]]) { c.width = c.height = 800; Art.aura(c.getContext('2d'), G.shown(g, 'aura')[0], 800, f); }
     Art.draw(g, 'still', 800).then(p => { flat.width = flat.height = 800; flat.getContext('2d').drawImage(p, 0, 0); });
-    if (gl || setup()) { flat.before(cv); cv.className = 'gl'; load().catch(e => { if (gone) return; console.warn('Only the front', e); plain(); }); } else plain();
     const live = () => !gone && !broken; let broken = false;
     function plain() { ready = false; broken = true; drop(); o.classList.remove('ready'); az = HOME[0]; el = HOME[1]; }
 
@@ -120,6 +119,7 @@
     more.onpointerdown = e => { sy = e.clientY; slid = false; }; more.onpointermove = e => { if (sy !== null && Math.abs(e.clientY - sy) > 18) { expand(e.clientY < sy); sy = null; slid = true; } }; more.onpointerup = more.onpointercancel = () => { sy = null; }; more.onclick = () => { if (!slid) expand(!wide); slid = false; };
     const key = e => { const k = e.key, t = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k]; if (t && ready) { va = t[0] * 90 || va; ve = t[1] * 70 || ve; } else if (k === '+' || k === '=') zoomTo = clamp(zoomTo * 1.3, 1, 3); else if (k === '-') zoomTo = clamp(zoomTo / 1.3, 1, 3); else if ((k === 'Enter' || k === ' ') && document.activeElement === stage && !e.repeat) love(W / 2, H * .4); else return; e.preventDefault(); };
     function close() { if (gone) return; gone = true; open = null; cancelAnimationFrame(raf); drop(); removeEventListener('resize', size); removeEventListener('keydown', key); o.classList.add('bye'); rest.forEach(c => c.inert = false); setTimeout(() => o.remove(), 240); done(); (from?.isConnected && from !== document.body ? from : document.getElementById('pals'))?.focus({ preventScroll: true }); }
+    if (gl || setup()) { flat.before(cv); cv.className = 'gl'; load().catch(e => { if (gone) return; console.warn('Only the front', e); plain(); }); } else plain();
     o.querySelector('.x').onclick = close; addEventListener('resize', size); addEventListener('keydown', key); size(); raf = requestAnimationFrame(frame); stage.focus({ preventScroll: true });
     open = { close, plain, peek: () => ({ az, el, zoom, wide, ready, faces: Object.keys(faces) }), set: q => { stop(); reveal = 0; if ('az' in q) az = q.az; if ('el' in q) el = q.el; if ('zoom' in q) zoom = zoomTo = q.zoom; } };
   }
