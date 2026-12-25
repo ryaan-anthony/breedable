@@ -1,9 +1,11 @@
 # Encounters and friends
-Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030–ENC-034 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
+Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030–ENC-036 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
 
 - ENC-001 Agreed: BLE proximity in the same room adds people to a time-limited encounters list. Entries drop off after 24 hours.
 - ENC-002 Agreed: The encounters list shows only generated name, showcase creature, and coarse time. No location or distance.
-- ENC-003 Agreed: The only way forward from an encounter is a friend request from that list. The other player accepts, and they become friends. BLE plus mutual Confirm means request and accept from the encounters list.
+- ENC-003 Agreed: The only way forward from an encounter is a wave. The other player is notified, and waving back makes them friends. A wave with no answer fades quietly, and nobody is told.
+- ENC-035 Agreed: Tapping any creature brings up what can be done with it. Your follower: take the lead, inspect, send home. Your leader: inspect. A stranger's: inspect, wave. A friend's in the same room: swap, make an egg, inspect, invite to a circle (one they aren't in, or a new one).
+- ENC-036 Agreed: A player is notified when a friend in the same room asks to swap or make an egg. Both must say yes (BRD-006, TRD-003). The notice leaves by itself, and the request stays on the Friends screen.
 - ENC-034 Agreed: One tap blocks a player from the encounters list, a request, or the friends list. It is silent and mutual: neither sees the other, in circles too. Only the player who blocked can undo it, from a blocked list.
 - ENC-004 Agreed: A QR scan skips the encounters list and makes the two players friends directly. Mutual and in person. Scan is on-device; frames are not stored.
 - ENC-033 Agreed: No invite codes or links. First-friend payout uses the in-person QR flow (ENC-004, ONB-004).
@@ -21,10 +23,10 @@ Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030�
 ## Friends
 - ENC-030 Agreed: A player can unfriend anytime, silently.
 - ENC-031 Agreed: The friends list does not show creatures remotely. Friends in the same room can see each other's creatures as if in a circle, including creatures not placed in any circle. Breeding: BRD-006. Trading: TRD-003.
-- ENC-032 Agreed: Invite to a circle exists only on the friends list, per friend. Circle invites can only be sent to an existing friend. Joining a circle requires an existing friendship with the inviter. The friends list has no vote-out.
+- ENC-032 Agreed: Invite to a circle is per friend: on the friends list, or by tapping their creature. Circle invites can only be sent to an existing friend. Joining a circle requires an existing friendship with the inviter. The friends list has no vote-out.
 
 ## Crowds (e.g. school)
-- ENC-021 Agreed: No Confirm All that broadcasts requests to everyone nearby. Sending a friend request is one person at a time.
-- ENC-022 Agreed: Bulk applies only to incoming requests. Accept all pending.
+- ENC-021 Agreed: No Confirm All that broadcasts requests to everyone nearby. A wave goes to one person at a time.
+- ENC-022 Agreed: Bulk applies only to incoming waves. Wave back to all.
 - ENC-023 MUST: No push notification per nearby player. One quiet Nearby list, collapsed into a count. Passes arrive as a batched digest.
 - ENC-024 MUST: Nearby filters: friends first, players with a genus you need, people seen before.
