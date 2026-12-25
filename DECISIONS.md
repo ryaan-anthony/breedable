@@ -100,3 +100,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-25: The first egg is still a choice of three (ONB-001), and the guide is called Pip. Who: Claude. Why: the choice was already agreed.
 - 2026-12-25: Players can select one of their creatures and see it zoomed in and alone, orbit it to see it from all angles, and expand its details (CRE-016). Who: Ryan. Why: TBD (Ryan).
 - 2026-12-25: The button says "Look closer". The orbit is a light 3D shape wrapped in rendered pictures (CRE-017). Who: Claude. Why: the furry creatures have over a million strands, too many for a phone to draw live.
+- 2026-12-25: The guide stays in one place, and the player walks up to it to breed. It never follows (ONB-010). Who: Ryan. Why: TBD (Ryan).
