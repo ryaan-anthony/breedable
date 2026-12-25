@@ -1,0 +1,20 @@
+{
+  "name": "breedable-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "web": "node build-web.js",
+    "sync": "node build-web.js && cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "@fontsource/grandstander": "^5.3.1",
+    "@fontsource/nunito-sans": "^5.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "typescript": "^7.1.2"
+  }
+}
