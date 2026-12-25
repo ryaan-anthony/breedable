@@ -27,7 +27,6 @@ jobs:
   image:
     needs: test
     runs-on: ubuntu-latest
-    permissions: { contents: read, packages: write }
     env: { IMAGE: "ghcr.io/ryaan-anthony/breedable-server:${{ github.sha }}" }
     steps:
       - uses: actions/checkout@v4
@@ -45,8 +44,20 @@ jobs:
           docker logs server 2>&1 | tail -40
           curl -fsS http://localhost:3000/up > /dev/null
           curl -fsS -H "Content-Type: application/json" -d "{\"key\":\"$(openssl rand -hex 32)\"}" http://localhost:3000/v1/players > /dev/null
-      - name: Keep main's image for bin/deploy
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save "$IMAGE" | gzip -1 > image.tar.gz
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with: { name: image, path: image.tar.gz, retention-days: 1 }
+  keep: # main's image, for bin/deploy
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { packages: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: image }
+      - run: |
           echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker push "$IMAGE"
+          docker load < image.tar.gz
+          docker push "ghcr.io/ryaan-anthony/breedable-server:${{ github.sha }}"

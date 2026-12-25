@@ -31,6 +31,10 @@ proxy:
   ssl: false
   forward_headers: true
   healthcheck: { path: /up, interval: 2, timeout: 5 }
+  # It would write every visitor's address in its log (PRV-003), so it keeps none. The server's own log has no addresses.
+  run:
+    log_max_size: ""
+    options: { log-driver: none }
 
 # The first boot sets up the database.
 deploy_timeout: 120

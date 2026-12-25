@@ -13,7 +13,7 @@ test:
   <<: *default
   database: breedable_test
 
-# Either DATABASE_URL, or PGHOST with the name, user and password on their own (Kamal: a password may hold any character).
+# Either DATABASE_URL, or PGHOST with the name, user and password on their own (Kamal).
 production:
   <<: *default
   database: <%= ENV.fetch("DATABASE_NAME", "breedable_production") %>

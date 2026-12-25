@@ -6,19 +6,20 @@ The server is one container beside a Postgres container on one instance, made wi
 2. **Request instance**: tenant and name `breedable`, 2 vCPU, 4 GB memory, 40 GB disk. Add a volume `data`, 20 GB.
 3. **Docker**: leave on the system disk.
 4. **PostgreSQL**:
-   - Application user `breedable`, database `breedable_production`, and a new password. Keep the password for step 2.
+   - First save a new password in Settings, Service secrets, named `BREEDABLE_DB_PASSWORD`. Letters and numbers only (`openssl rand -hex 24`). Keep it for part 2.
+   - Application user `breedable`, database `breedable_production`, password `BREEDABLE_DB_PASSWORD` (the name, not the password).
    - Kamal network `kamal`, subnet `172.30.11.0/24`. Without these two the server can't find the database.
    - Data directory on `data`. This can't be changed later.
-   - Backups: pg_dump, daily, database `breedable_production`, tables to count `players, creatures`.
+   - Backups: pg_dump, daily, database `breedable_production`. Needs the Backup bucket integration. Later, in the PostgreSQL tab's backup settings, count the tables `players, creatures`.
 5. **Access** tab of the tenant: outbound to the alias `Cloudflare`, port 7844, once for TCP and once for UDP. Apply before the tunnel.
 6. **Cloudflare Tunnel** on the instance, name `breedable`. Add a route: a hostname, instance `breedable`, port `80`, origin **HTTP**.
    The hostname can't be `breedable`: the instance already has that DNS record. Use `breedable-api`, for example.
    Don't put Cloudflare Access in front of it: phones can't sign in there.
 
 ## 2. From your computer
-Needs Ruby, `gem install kamal -v 2.13.0`, and `gh` signed in with `gh auth refresh -s read:packages`. Your computer must reach the instance by SSH; Kamal follows `~/.ssh/config`, a `ProxyJump` included.
+Needs Ruby, `gem install kamal -v 2.13.0`, and a GitHub token (classic) with only `read:packages`. Your computer must reach the instance by SSH; Kamal follows `~/.ssh/config`, a `ProxyJump` included.
 1. `server/bin/deploy` makes `~/.config/breedable/deploy.env` and stops.
-2. Fill in `DEPLOY_HOST` (the instance's name), `APP_HOST` (the tunnel's hostname) and `DATABASE_PASSWORD`.
+2. Fill in `DEPLOY_HOST` (the instance's full DNS name), `APP_HOST` (the tunnel's hostname), `DATABASE_PASSWORD` and `KAMAL_REGISTRY_PASSWORD` (the token).
 3. `server/bin/deploy` again. It runs the newest commit of main that passed GitHub's `server` checks.
 4. Check: `https://<APP_HOST>/up` shows a green page.
 
