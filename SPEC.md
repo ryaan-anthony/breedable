@@ -30,6 +30,7 @@ Initial release goes to a limited invited group, not a public store launch. No p
 
 ## Specs (planned)
 Order: see ROADMAP.md.
+- specs/players.md: who the game is for and how it should make them feel
 - specs/tech.md: stack, architecture, data model
 - specs/privacy.md: identity, child privacy, data limits
 - specs/quality.md: non-functional requirements
@@ -55,4 +56,5 @@ Order: see ROADMAP.md.
 - Friend list cap? Nearby list cap (ENC-009)?
 - Circles: multi-circle bonus (CIR-030), inviter rewards (CIR-027) and giver standing (CIR-028)?
 - Circles: vote-out quorum, cost, rejoin and abuse safeguards (CIR-029)?
+- Wander: which spec defines the meadow, and what fills it when nobody is near? Does Bluetooth move earlier than M4?
 - Are quests (CIR-032) weekly, and how many people should one need? Playtest first.

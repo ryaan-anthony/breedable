@@ -1,5 +1,5 @@
 # Collection
-Status: Proposed, except COL-003–COL-012 Agreed.
+Status: Proposed, except COL-003–COL-013 Agreed.
 
 - COL-001 MUST: Collection grid filters by genus, species and rarity.
 - COL-002 MUST: Detail page shows the model, traits with tiers, 2-generation lineage, and origin (who and when, never where).
@@ -13,3 +13,5 @@ Status: Proposed, except COL-003–COL-012 Agreed.
 - COL-010 Agreed: Lineage shows counts and species, never who owns descendants.
 - COL-011 Agreed: The gene book lists every gene. Each is unknown, spotted on someone else's creature, or found on your own. It never lists who has it.
 - COL-012 Agreed: Home is a meadow where your creatures live and move, under a sky that follows the time of day. The grid (COL-001) sits below it.
+- COL-013 Agreed: Home is a place the player walks into. Every creature that isn't walking with them or living in a circle is there, visible and hanging around. It grows with the number of creatures, with no ceiling.
+- COL-014 Proposed: Home is an outdoor garden with a small house. Three creatures walk with the player, and those three are the showcase (ENC-006). Calling a family, color or look brings the matching ones running. No limit on how many a player keeps.
