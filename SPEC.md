@@ -30,6 +30,7 @@ Initial release goes to a limited invited group, not a public store launch. No p
 
 ## Specs (planned)
 Order: see ROADMAP.md.
+- specs/players.md: who the game is for and how it should make them feel
 - specs/tech.md: stack, architecture, data model
 - specs/privacy.md: identity, child privacy, data limits
 - specs/quality.md: non-functional requirements
@@ -54,6 +55,6 @@ Order: see ROADMAP.md.
 - Crowds: notification limits per hour? Room mode and room size cap?
 - Friend list cap? Nearby list cap (ENC-009)?
 - Circles: sweet-spot size, multi-circle bonus, and how spreading creatures across circles should work?
-- Circles: grace period or confirm before the last creature leaves? Does an invite still need an in-person join (CIR-002)?
+- Circles: grace period or confirm before the last creature leaves?
 - Circles: health formulas and visibility? Vote-out quorum, cost, rejoin, and abuse safeguards?
 - Are quests (CIR-032) weekly, and how many people should one need? Playtest first.

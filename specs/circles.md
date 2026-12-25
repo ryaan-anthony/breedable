@@ -1,8 +1,9 @@
 # Circles
-Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023–CIR-026, CIR-031 and CIR-032 Agreed. Names and chat: PRV-006, PRV-007.
+Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023–CIR-026, CIR-031, CIR-032 and CIR-036 Agreed. Names and chat: PRV-006, PRV-007.
 
 - CIR-001 MUST: Circles are opt-in and never required. In-room friend-encounter breeding and trading always works without a circle.
-- CIR-002 Agreed: Join a circle only in person, via a friend encounter with a member (BLE+Confirm or QR).
+- CIR-002 Agreed: Friends are made only in person (ENC-003, ENC-004). From the friends list, any member can invite a friend to a circle, from anywhere. So friends of friends can meet in a circle, and every link in that chain began in person. Members who haven't met are not friends and can't invite each other elsewhere until they do.
+- CIR-036 Agreed: Nobody owns a circle. Whoever started it is a member like any other, and every member can invite.
 - CIR-003 Agreed: Circle members can trade and breed with each other remotely, without being in the same room. Breeding: BRD-006. Trading: TRD-003.
 - CIR-004 Agreed: Circles can grow large, including a whole school. No hard size cap.
 - CIR-005 Agreed: A player can be in multiple circles. Each creature is a citizen of one circle at a time. Creatures can move between circles.
@@ -10,7 +11,6 @@ Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023�
 - CIR-010 Agreed: Circle UI shows a member list and which circles a member is in. Invite to a circle exists only on the friends list, per friend. Circle invites can only be sent to an existing friend. Joining a circle requires an existing friendship with the inviter. The member list has no invite.
 - CIR-011 MUST: Member list shows generated names and showcase creatures. No member stats. No chat. No PII.
 - CIR-012 MUST: Gifts follow TRD-004 and TRD-005.
-
 ## Group size curve
 - CIR-013 Agreed: A circle benefits from each added member up to a point, then benefits level off. Every new member, new or experienced, adds value until the circle passes its sweet spot. Size TBD.
 - CIR-007 Agreed: Benefits rise with each added member up to the sweet spot, then level off. Big circles still keep reach.
@@ -18,7 +18,6 @@ Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023�
 - CIR-030 MUST: Players active in many circles are eligible for a multi-circle activity bonus. Thresholds TBD.
 - CIR-014 MUST: Circle perks, standing, and health never use averages of member collections, rarity, or experience.
 - CIR-016 MUST: No public circle ranking by member strength.
-
 ## Circle health
 - CIR-015 Agreed: Incentivize players to place their best creatures in circles and to keep regular activity.
 - CIR-017 MUST: Circle health is scored on the circle's creature pool, using counts never averages. Adding a member's creatures cannot lower gene diversity or the rarity pool. Removing rares lowers those counts. Size vs the sweet spot is CIR-021.
@@ -27,9 +26,8 @@ Status: Proposed, except CIR-002–CIR-007, CIR-010, CIR-013, CIR-015, CIR-023�
 - CIR-031 Agreed: A creature's descendant count feeds the rarity pool (CIR-019) and does not count toward gene diversity (CIR-018).
 - CIR-020 MUST: Activity = breeds, trades, and hatches over the last 7 days.
 - CIR-021 MUST: Size vs the group-size-curve sweet spot (CIR-013).
-- CIR-022 MUST: Diversity and rarity pool can improve breeding outcomes inside the circle (example: mutation or rare-trait odds). Tuning TBD.
+- CIR-022 Proposed: Egg luck follows how active the circle was in the last 7 days (CIR-020). It raises mutation odds (GEN-006) in five steps, up to double, and never drops them below normal. Both parents must live in the circle and have done so for 3 days, so creatures don't hop to the busiest one.
 - CIR-032 Agreed: A circle quest pictures one creature that needs genes from several members' families. When anyone hatches it, it joins the circle's mural with the current circle members whose creatures are in its lineage, and nobody else. The reward is the mural, never an egg (ONB-008).
-
 ## Community
 - CIR-023 Agreed: Incentivize inviting new people.
 - CIR-024 Agreed: Incentivize selfless play, including gifts and helping others breed.

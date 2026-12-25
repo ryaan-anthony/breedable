@@ -9,3 +9,5 @@ Status: Proposed, except TRD-002–TRD-008 Agreed.
 - TRD-006 Agreed: Each creature can have only one open outgoing request at a time, either one trade or one breeding request. The sender can revoke it anytime before acceptance. Requests expire 24 hours after creation if not accepted.
 - TRD-007 Agreed: Notifications fire instantly on creation (push if permitted, plus in-app). No quiet hours or scheduling. The expiry clock starts at creation.
 - TRD-008 Agreed: A player's own heirloom starter can't be traded, gifted or released.
+- TRD-009 Agreed: Every circle has a Swap Table (TRD-003).
+- TRD-010 Proposed: Two ways to use it. Live: drag a creature onto one its owner would give for it. Left out: leave a creature with a look you'd like, and members add offers while you're away. The owner picks one or takes it back. One left out per player per circle.

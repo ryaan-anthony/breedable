@@ -84,3 +84,6 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-24: Pebby, Cloudy and Ferny are dropped. Launch is twelve from Ryan's picks (CAST-002). Who: Ryan dropped the three; Claude proposed the twelve. Why: nine are ones whose design and skin he both loved; Mimbo, Dorbit and Flopsom complete the families of four.
 - 2026-12-24: All 71 of Ryan's picks join the game over time, documented so each can be built to spec (CAST-001). Who: Ryan. Why: he likes every one of them.
 - 2026-12-24: After launch, the seven whose design and skin Ryan loved come first (CAST-003). Family signs are set in CAST-010 and CAST-011. Who: Claude. Why: his strongest picks lead, and a small launch keeps breeding partners easy to find.
+- 2026-12-24: The core game is Wander: walk among people near you, make friends, join circles. The Swap Table lives inside circles. Egg Relay is not used. Who: Ryan (Wander, circles, Swap Table), Claude (leaving out Egg Relay). Why: TBD (Ryan).
+- 2026-12-24: People interact only locally, by Bluetooth or QR, unless they share a circle. Friends can invite friends to circles, and that can cascade (CIR-002, replacing join in person). Who: Ryan. Why: TBD (Ryan).
+- 2026-12-24: Whoever starts a circle has no special privileges (CIR-036). Who: Ryan. Why: everybody is a member.
