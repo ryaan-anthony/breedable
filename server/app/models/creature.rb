@@ -1,0 +1,28 @@
+class Creature < ApplicationRecord
+  WALKERS = 3 # the showcase (ENC-006)
+  belongs_to :owner, class_name: "Player", optional: true
+  belongs_to :circle, optional: true
+  belongs_to :parent_a, class_name: "Creature", optional: true
+  belongs_to :parent_b, class_name: "Creature", optional: true
+
+  def hatched? = hatches_at <= Time.current && place != "wild"
+  def parent_ids = [ parent_a_id, parent_b_id ].compact
+  def cooling? = ready_at.present? && ready_at > Time.current
+
+  # Blocked within two generations: parent, grandparent, full or half sibling (BRD-004).
+  def related?(other)
+    up = ->(c) { c.parent_ids + Creature.where(id: c.parent_ids).pluck(:parent_a_id, :parent_b_id).flatten.compact }
+    id == other.id || up[self].include?(other.id) || up[other].include?(id) || (parent_ids & other.parent_ids).any? || (litter.present? && litter == other.litter)
+  end
+
+  def bred_with?(other) = Creature.where(parent_a_id: id, parent_b_id: other.id).or(Creature.where(parent_a_id: other.id, parent_b_id: id)).exists?
+
+  # Hidden genes are never sent, only that something is hidden (GEN-015).
+  def as_seen
+    { id:, genus:, species:, generation:, descendants:, heirloom:, place:, circle_id:, listed:, hatched: hatched?, hatches_at:, born_on: hatches_at.to_date, rarity: Genetics.rarity(slots),
+      looks: Genetics::KEYS.to_h { |k| [ k, Genetics.shown(slots, k) ] }, hides: Genetics::KEYS.select { |k| Genetics.hides?(slots, k) } }
+      .then { |h| hatched? ? h : h.slice(:id, :genus, :place, :circle_id, :hatched, :hatches_at, :heirloom).merge(looks: h[:looks].slice("color")) } # CRE-007
+  end
+
+  def as_mine = as_seen.merge(ready_at: cooling? ? ready_at : nil, giftable_at: gifted_at && gifted_at + 7.days, walk_order:)
+end

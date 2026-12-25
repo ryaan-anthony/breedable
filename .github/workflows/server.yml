@@ -1,0 +1,40 @@
+name: server
+on:
+  push:
+    paths: ["server/**", "data/names/**", "prototype/genetics.js", ".github/workflows/server.yml"]
+  pull_request:
+    paths: ["server/**", "data/names/**", "prototype/genetics.js", ".github/workflows/server.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env: { PGHOST: localhost, PGUSER: postgres, RAILS_ENV: test }
+    defaults: { run: { working-directory: server } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with: { working-directory: server, bundler-cache: true }
+      - run: bin/rails db:create db:schema:load test
+      - run: bundle exec brakeman -q --no-pager
+      - run: bundle exec bundler-audit check --update
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f server/Dockerfile -t breedable-server .
+      - run: |
+          docker network create game
+          docker run -d --name db --network game -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16
+          sleep 6
+          docker run -d --name server --network game -p 3000:3000 -e DATABASE_URL=postgres://postgres@db/game -e SECRET_KEY_BASE=$(openssl rand -hex 32) breedable-server
+          sleep 20
+          docker logs server
+          curl -fsS -H "X-Forwarded-Proto: https" http://localhost:3000/up
+          curl -fsS -H "X-Forwarded-Proto: https" -H "Content-Type: application/json" -d "{\"key\":\"$(openssl rand -hex 32)\"}" http://localhost:3000/v1/players

@@ -1,0 +1,176 @@
+require "test_helper"
+
+class PlayTest < ActiveSupport::TestCase
+  test "starting gives an heirloom and a partner, once (ONB-001, ONB-002, GEN-016)" do
+    p = player
+    first, second = Play.new(p).start("Peeper")
+    assert first.heirloom && !second.heirloom && first.genus == second.genus && !first.related?(second)
+    assert Genetics::HEIRLOOMS.any? { |s, g| first.slots[s] == [ g, g ] }
+    refused(:already_started) { Play.new(p).start("Bobbin") }
+  end
+
+  test "wild eggs wait up to three, with no penalty (ONB-009)" do
+    p = player
+    Play.new(p).start("Peeper")
+    travel 1.day do Play.new(p).wild_eggs; Play.new(p).wild_eggs; assert_equal 1, p.creatures.where(place: "wild").count end
+    travel 30.days do
+      Play.new(p).wild_eggs
+      eggs = p.creatures.where(place: "wild")
+      assert_equal 3, eggs.count
+      assert Play.new(p).take_wild(eggs.first.id).hatched?
+    end
+  end
+
+  test "friends are made by a fresh code, and both new players get sibling eggs (ENC-004, ENC-008, ONB-004, ONB-006)" do
+    a, b, c = player, player, player
+    refused(:own_code) { Play.new(a).scan(Play.new(a).code) }
+    code = Play.new(a).code
+    assert_not_includes code, a.id
+    eggs = Play.new(b).scan(code)[:eggs]
+    assert_equal [ a.id, b.id ].sort, eggs.map(&:owner_id).sort
+    assert eggs[0].species == eggs[1].species && eggs[0].related?(eggs[1]) && eggs.all?(&:hatched?)
+    assert_empty befriend(a, b)[:eggs]
+    assert_equal [ c.id ], befriend(a, c)[:eggs].map(&:owner_id)
+    old = Play.new(a).code
+    travel(31.seconds) { refused(:code_expired) { Play.new(player).scan(old) } }
+  end
+
+  test "blocking is silent, mutual and only undone by the one who blocked (ENC-034)" do
+    a, b, circle, = shared_circle
+    Play.new(a).block(b.id)
+    assert_not a.friend?(b)
+    refused(:code_expired) { befriend(a, b) }
+    [ [ a, b ], [ b, a ] ].each { |me, other| assert_not_includes View.new(me).circle(circle).to_json, other.name }
+    Play.new(b).unblock(a.id)
+    assert a.hidden_from?(b)
+    Play.new(a).unblock(b.id)
+    assert_not a.hidden_from?(b)
+  end
+
+  test "invitations spread only through friends, and nobody owns a circle (CIR-002, CIR-010, CIR-036)" do
+    a, b, circle, = shared_circle
+    c = player
+    refused(:not_friends) { Play.new(a).invite(circle.id, c.id) }
+    befriend(b, c)
+    refused(:not_found) { Play.new(c).invite(circle.id, b.id) }
+    i = Play.new(b).invite(circle.id, c.id)
+    refused(:not_found) { Play.new(a).accept_invite(i.id, a.creatures.first.id) }
+    Play.new(c).accept_invite(i.id, creature(c).id)
+    assert_equal b.name, View.new(a).circle(circle)[:members].find { |m| m[:id] == c.id }[:brought_by]
+    assert_not a.friend?(c)
+    refused(:already_member) { Play.new(b).invite(circle.id, a.id) if befriend(a, b) }
+  end
+
+  test "a circle's name can't be made up (CIR-033)" do
+    a = player
+    ticket = Play.new(player).circle_names.first[:ticket]
+    [ "x", ticket ].each { |t| refused(:name_expired) { Play.new(a).start_circle(t, creature(a).id) } }
+  end
+
+  test "a creature lives in one place, and the last one out leaves the circle only when asked (CIR-005, CIR-006, CIR-034)" do
+    a, _, circle, x, = shared_circle
+    refused(:last_in_circle) { Play.new(a).move(x.id, "home") }
+    assert_equal circle.id, x.reload.circle_id
+    second = Play.new(a).start_circle(Play.new(a).circle_names.first[:ticket], creature(a).id)
+    refused(:last_in_circle) { Play.new(a).move(x.id, "circle", circle_id: second.id) }
+    Play.new(a).move(x.id, "home", leave: true)
+    assert_not a.in_circle?(circle)
+  end
+
+  test "three walk with you, one always does, and you pick who leads (ENC-006)" do
+    p = player
+    four = Array.new(4) { creature(p) }
+    four.each { |c| Play.new(p).move(c.id, "walk") }
+    assert_equal [ four[0], four[1], four[3] ], p.showcase.to_a
+    Play.new(p).move(four[3].id, "walk", order: 0)
+    assert_equal [ four[3], four[0], four[1] ], p.showcase.to_a
+    [ four[3], four[0] ].each { |c| Play.new(p).move(c.id, "home") }
+    refused(:last_walker) { Play.new(p).move(four[1].id, "home") }
+  end
+
+  test "a trade swaps owners and places, and cancels other asks (TRD-001, TRD-002, TRD-006, TRD-008, TRD-010)" do
+    a, b, circle, x, y = shared_circle
+    mine = b.showcase.first
+    Play.new(a).list(x.id, true)
+    r = Play.new(b).ask("trade", mine.id, x.id)
+    refused(:already_asking) { Play.new(b).ask("trade", mine.id, x.id) }
+    other = Play.new(b).ask("trade", y.id, x.id)
+    refused(:not_found) { Play.new(b).accept(r.id) }
+    Play.new(a).accept(r.id)
+    assert_equal [ b.id, "walk", nil, false ], x.reload.values_at(:owner_id, :place, :circle_id, :listed)
+    assert_equal [ a.id, "circle", circle.id ], mine.reload.values_at(:owner_id, :place, :circle_id)
+    assert_equal "revoked", other.reload.status
+    refused(:not_found) { Play.new(a).accept(r.id) }
+    h = creature(a, heirloom: true)
+    refused(:heirloom) { Play.new(a).ask("trade", h.id, y.id) }
+  end
+
+  test "asks expire and can be declined or revoked (TRD-006, BRD-009)" do
+    a, b, _, x, y = shared_circle
+    r = Play.new(b).ask("trade", y.id, x.id)
+    travel(25.hours) { refused(:not_found) { Play.new(a).accept(r.id) }; assert Play.new(b).ask("trade", y.id, x.id) }
+    Request.live.each { |q| Play.new(a).decline(q.id) }
+    r = Play.new(b).ask("trade", y.id, x.id)
+    Play.new(a).revoke(r.id)
+    assert_equal "open", r.reload.status
+    Play.new(b).revoke(r.id)
+    assert_equal "revoked", r.reload.status
+  end
+
+  test "breeding gives each player their own egg and follows every rule (BRD-001 to BRD-011, CIR-034)" do
+    a, b, circle, x, y = shared_circle
+    r = Play.new(a).ask("breed", x.id, y.id)
+    perform_enqueued_jobs { assert_equal 1, Play.new(b).accept(r.id).size }
+    eggs = Creature.where(parent_a: x)
+    assert_equal [ a.id, b.id ].sort, eggs.map(&:owner_id).sort
+    assert eggs.all? { |e| e.novel && e.generation == 1 && e.circle_id == circle.id && !e.hatched? }
+    assert_not_equal eggs[0].seed, eggs[1].seed
+    assert_equal 2, x.reload.descendants
+    e = eggs.first
+    assert_equal e.slots, Genetics.breed(x.slots, y.slots, x.species, y.species, e.seed, novel: true)[:slots]
+    assert_in_delta 4.hours.from_now, x.ready_at, 5
+    refused(:resting) { Play.new(a).ask("breed", x.id, y.id) }
+    travel 6.minutes do assert eggs.reload.all?(&:hatched?); refused(:related) { Play.new(a).ask("breed", *eggs.sort_by { |g| g.owner_id == a.id ? 0 : 1 }.map(&:id)) } end
+    travel 5.hours do
+      r = Play.new(a).ask("breed", x.id, y.id)
+      Play.new(b).accept(r.id)
+      assert_not Creature.order(:created_at).last.novel
+      assert_in_delta 7.hours.from_now, x.reload.ready_at, 5
+    end
+    z = creature(a, place: "circle", circle_id: circle.id, genus: "Bobbin", species: "Mimbo")
+    refused(:different_family) { Play.new(a).ask("breed", z.id, creature(b, place: "circle", circle_id: circle.id).id) }
+    refused(:not_in_circle) { Play.new(a).ask("breed", a.showcase.first.id, creature(b, place: "circle", circle_id: circle.id).id) }
+  end
+
+  test "breeding requests between the same two players wait longer each time (BRD-005)" do
+    a, b, circle, = shared_circle
+    ask = -> { Play.new(a).ask("breed", creature(a, place: "circle", circle_id: circle.id).id, creature(b, place: "circle", circle_id: circle.id).id) }
+    ask.call
+    t = Time.current
+    travel_to(t + 29.minutes) { refused(:too_soon) { ask.call } }
+    travel_to(t + 31.minutes) { ask.call }
+    travel_to(t + 80.minutes) { refused(:too_soon) { ask.call } }
+    travel_to(t + 95.minutes) { ask.call }
+    travel_to(t + 5.days) { ask.call }
+    travel_to(t + 5.days + 31.minutes) { ask.call }
+  end
+
+  test "gifts stay in the circle and wait a week (TRD-004, TRD-005, TRD-008)" do
+    a, b, circle, x, = shared_circle
+    refused(:last_in_circle) { Play.new(a).give(x.id, b.id) }
+    extra = creature(a, place: "circle", circle_id: circle.id)
+    refused(:not_found) { Play.new(a).give(extra.id, player.id) }
+    Play.new(a).give(extra.id, b.id)
+    assert_equal [ b.id, circle.id ], extra.reload.values_at(:owner_id, :circle_id)
+    refused(:gifted_lately) { Play.new(b).give(extra.id, a.id) }
+  end
+
+  test "erasing a player removes them and keeps family history (REL-003)" do
+    a, b, circle, x, y = shared_circle
+    Play.new(b).accept(Play.new(a).ask("breed", x.id, y.id).id)
+    Play.new(a).erase
+    assert_not Player.exists?(a.id)
+    assert x.reload.released_at && x.owner_id.nil?
+    assert_equal [ b.id ], View.new(b).circle(circle)[:members].pluck(:id)
+  end
+end

@@ -1,0 +1,6 @@
+/log/*
+/tmp/*
+/.bundle
+/storage/*
+*.key
+.env*

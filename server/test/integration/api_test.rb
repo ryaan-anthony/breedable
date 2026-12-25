@@ -1,0 +1,86 @@
+require "test_helper"
+
+class ApiTest < ActionDispatch::IntegrationTest
+  def join
+    key = SecureRandom.urlsafe_base64(32)
+    post "/v1/players", params: { key: }, as: :json
+    assert_response :created
+    [ key, response.parsed_body["me"] ]
+  end
+  def call(key, verb, path, **params)
+    send(verb, "/v1/#{path}", params: params.presence, as: :json, headers: { "Authorization" => "Bearer #{key}" })
+    response.body.presence && response.parsed_body
+  end
+
+  test "two phones play the whole loop" do
+    a, a_me = join
+    b, = join
+    [ a, b ].each { |k| call(k, :post, "me/start", genus: "Peeper"); assert_response :created }
+    r = call(b, :post, "code/scan", code: call(a, :post, "code")["code"])
+    assert_equal a_me["name"], r["friend"]["name"]
+    extra = ->(k) { call(k, :get, "me")["creatures"].find { |c| c["place"] == "home" }["id"] }
+    circle = call(a, :post, "circles", ticket: call(a, :get, "circle_names")["names"][0]["ticket"], creature_id: extra[a])
+    assert_response :created
+    call(a, :post, "circles/#{circle['id']}/invites", player_id: call(a, :get, "me")["friends"][0]["id"])
+    call(b, :post, "invites/#{call(b, :get, 'me')['invites'][0]['id']}/accept", creature_id: extra[b])
+    seen = call(b, :get, "circles/#{circle['id']}")
+    assert_equal 2, seen["people"]
+    theirs = seen["residents"].find { |c| c["owner_id"] == a_me["id"] }
+    call(a, :post, "creatures/#{theirs['id']}/table")
+    assert_equal [ theirs["id"] ], call(b, :get, "circles/#{circle['id']}")["table"].pluck("id")
+    mine = call(b, :get, "me")["creatures"].find { |c| c["place"] == "walk" && !c["heirloom"] }
+    ask = call(b, :post, "requests", kind: "trade", offered_id: mine["id"], wanted_id: theirs["id"])
+    call(a, :post, "requests/#{ask['id']}/accept")
+    assert_response :ok
+    assert_includes call(b, :get, "me")["creatures"].pluck("id"), theirs["id"]
+    call(a, :delete, "me")
+    assert_response :no_content
+    call(a, :get, "me")
+    assert_response :unauthorized
+  end
+
+  test "hidden genes, keys and family owners never leave the server (GEN-015, COL-010, PRV-004)" do
+    a, b, circle, x, y = shared_circle
+    x.update!(slots: x.slots.merge("tail" => %w[Stub Lantern], "aura" => %w[None Aurora]))
+    out = [ View.new(b).circle(circle), View.new(a).world ].to_json
+    assert_not_includes out, "Lantern"
+    assert_includes View.new(b).circle(circle)[:residents].find { |c| c[:id] == x.id }[:hides], "tail"
+    %w[key_digest seed parent slots mutated seen_at].each { |w| assert_not_includes out, "\"#{w}" }
+  end
+
+  test "every door needs a key, and bad input is refused (QLT-003, QLT-005)" do
+    Rails.application.routes.routes.filter_map { |r| [ r.verb.downcase, r.path.spec.to_s.sub("(.:format)", "").gsub(/:\w*id/, SecureRandom.uuid) ] if r.path.spec.to_s.start_with?("/v1") }.reject { |_, p| p == "/v1/players" }.each do |verb, path|
+      send(verb, path, as: :json)
+      assert_response :unauthorized, "#{verb} #{path}"
+    end
+    post "/v1/players", params: { key: "short" }, as: :json
+    assert_response :unprocessable_entity
+    a, = join
+    call(a, :post, "requests/1;drop/accept"); assert_response :not_found
+    call(a, :post, "me/start", genus: { "$ne" => 1 }); assert_response :unprocessable_entity
+    call(a, :post, "requests"); assert_response :bad_request
+  end
+
+  test "an unchanged circle costs nothing to check again (TEC-014)" do
+    key, me = join
+    p = Player.find(me["id"])
+    creature(p, place: "walk", walk_order: 0)
+    c = Play.new(p).start_circle(Play.new(p).circle_names.first[:ticket], creature(p).id)
+    call(key, :get, "circles/#{c.id}")
+    get "/v1/circles/#{c.id}", headers: { "Authorization" => "Bearer #{key}", "If-None-Match" => response.headers["ETag"] }
+    assert_response :not_modified
+  end
+end
+
+class RaceTest < ActiveSupport::TestCase
+  self.use_transactional_tests = false
+  teardown { ApplicationRecord.connection.execute("truncate players, circles cascade") }
+
+  test "accepting twice at once trades only once (QLT-003, TRD-001)" do
+    a, b, _, x, y = shared_circle
+    r = Play.new(b).ask("trade", y.id, x.id)
+    results = Array.new(4) { Thread.new { ApplicationRecord.connection_pool.with_connection { Play.new(Player.find(a.id)).accept(r.id); :ok } rescue $!.class.name } }.map(&:value)
+    assert_equal 1, results.count(:ok), results.inspect
+    assert_equal [ b.id, a.id ], [ x.reload.owner_id, y.reload.owner_id ]
+  end
+end
