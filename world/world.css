@@ -24,3 +24,13 @@
 
 .bar.guide{background:#fffaf4;border-radius:26px;padding:14px 18px 16px;width:min(440px,100%);box-shadow:0 8px 30px #2a1a4a44;text-align:center}.bar.guide p{margin:0;font-weight:800;font-size:18px}.bar.guide>div:empty{display:none}.bar.guide>b{background:#ffd84d;color:var(--ink)}
 .row.test button{font-size:15px;background:#f1eaff}
+
+.look{position:fixed;inset:0;z-index:20;overflow:hidden;background:radial-gradient(circle at 50% 40%,#fffdf8 0,#fff3e6 38%,color-mix(in srgb,var(--c) 42%,#f3e6ff) 130%);animation:lookin .26s ease-out}.look.bye{opacity:0;transition:opacity .22s}@keyframes lookin{from{opacity:0;transform:scale(1.06)}}
+.stage{position:absolute;inset:0;touch-action:none;cursor:grab;outline:0}.stage:active{cursor:grabbing}.stage>*{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}.stage .gl{width:100%;height:100%;opacity:0;transition:opacity .25s}.ready .stage .gl{opacity:1}.stage .flat{transition:opacity .25s .1s}.ready .stage .flat{opacity:0}.shade{border-radius:50%;background:radial-gradient(closest-side,#33234f40,#33234f00)}
+.stage:focus-visible{box-shadow:inset 0 0 0 4px var(--ink)}
+.look .x{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top));width:52px;min-height:52px;padding:0;display:grid;place-items:center;border-radius:50%}
+.look section{position:absolute;left:50%;bottom:0;translate:-50% 0;width:min(520px,100%);background:#fffaf4;border-radius:30px 30px 0 0;box-shadow:0 -6px 30px #2a1a4a2e;padding:0 18px env(safe-area-inset-bottom);text-align:center}
+.more{width:100%;background:none;box-shadow:none;padding:10px 0 16px;display:grid;justify-items:center;gap:1px;touch-action:none}.more i{width:46px;height:6px;border-radius:3px;background:#cdbbe6;margin-bottom:8px}.more b{font:800 26px/1.1 var(--f)}.more span{font:600 15px/1.2 'Nunito Sans',sans-serif;color:#5f5080}
+.rest{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.3,1),visibility .3s;visibility:hidden}.rest>div{overflow:hidden auto;min-height:0;max-height:46vh;display:grid;justify-items:center}.wide .rest{grid-template-rows:1fr;visibility:visible}.rest .story{margin:10px 0 20px}.rest .stats{width:min(360px,100%)}
+.love{position:absolute;font:800 34px/1 var(--f);color:var(--pink);translate:-50% -50%;pointer-events:none;animation:love .9s ease-out forwards}@keyframes love{to{transform:translateY(-90px) scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.look,.love{animation-duration:.01s}.rest{transition:none}}

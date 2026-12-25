@@ -15,3 +15,5 @@ Status: Agreed. Names: specs/names.md. Genes: specs/genetics.md.
 - CRE-012 Agreed: Every species wears one skin from a shared set, such as shag, scales or lumps. Two species in a genus never share one. Faces and bellies stay clean.
 - CRE-014 Agreed: Creatures are fictional, in the spirit of a toy-shop monster. None should read as a real animal.
 - CRE-015 Agreed: A color gene brings a full outfit of four matching colors. With two color genes, the body takes one, and the other colors the hands and feet and fades up from the bottom of the body.
+- CRE-016 Agreed: Look closer. A player can open any of their creatures on its own, orbit it to see every side, top and bottom included, zoom in, and pull up its details. It keeps blinking and changing mood, and a tap pets it.
+- CRE-017 Agreed: For CRE-016 each species is also photographed from 30 directions in the same layers, with a light 3D shape to wrap them around (figures/turn.py), so every gene shows from every side. If a phone can't draw them, it shows the front.
