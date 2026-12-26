@@ -111,7 +111,7 @@ class W:
         if teeth:
             kind, xs = teeth; m = mat('#fffaf0', rough=.2, coat=.5, sss=.2)
             for x in xs:
-                t = (x - cx) / wd; zz = z + lift * t * t - wave * abs(math.sin(t * pi)); p, k = w.S.ray((x, -5, zz), (0, 1, 0))
+                t = (x - cx) / wd; zz = z + lift * t * t - wave * abs(math.sin(t * pi)) - (open * max(0, 1 - abs(t) ** 2.4) ** .6 if kind == 'tusk' else 0); p, k = w.S.ray((x, -5, zz), (0, 1, 0))
                 if not p: continue
                 if kind == 'buck': o = ball(p + V((0, -.012 - w.over, -th * .75)), (th * .55, th * .3, th), m, 4)
                 else: s = -1 if kind == 'fang' else 1; t_ = W('#fff'); t_.p('a', [p + V((0, -.012 - w.over, 0)), p + V((0, -.03 - w.over, s * th * .8)), p + V((0, -.028 - w.over, s * th * 1.5))], th * .5, .01); fuse([q[1] for q in t_.parts], .006, 2, m)
@@ -190,7 +190,7 @@ class W:
             if kind == 'beads': c = c * (.72 + .28 * step(0, .4, q))[:, None]
             push(o, h * q, c); return base()
         if kind == 'wrinkle': C, n = scatter(o, k.get('sp', .12), rs); j, d, e = cells(P * A(*k.get('s', (1, 1, 1))), C * A(*k.get('s', (1, 1, 1)))); t = step(0, .02, e); q = keep(P); push(o, .013 * t * q, f(P) * (1 - .2 * (1 - t) * q)[:, None]); return base(rough=.55, coat=.1)
-        if kind == 'bands': d = P @ A(*k.get('d', (0, 0, 1))) * k.get('f', 6.); fr = d % 1; q = keep(P); push(o, k.get('h', .035) * np.sin(fr * pi) ** .6 * q, f(P) * (1 - .3 * step(.1, 0, np.minimum(fr, 1 - fr)) * q)[:, None]); return base()
+        if kind == 'bands': d = P @ A(*k.get('d', (0, 0, 1))) * k.get('f', 6.); fr = d % 1; q = keep(P) * step(.2, .36, P[:, 2]); push(o, k.get('h', .035) * np.sin(fr * pi) ** .6 * q, f(P) * (1 - .3 * step(.1, 0, np.minimum(fr, 1 - fr)) * q)[:, None]); return base()
         if kind in ('spikes', 'quills'):
             push(o, z0(), f(P)); base(); p, n = seeds(k.get('sp', .16)); q = p[:, 2] > k.get('above', -9); p, n = p[q], n[q]; d = down(p, n); L, r = k.get('L', .16), k.get('r', .035); q = rs.uniform(.8, 1.15, len(p)); nu, na = 9, 9; b = np.cross(n, d); X, C = [], []; tip = A(*lin(w.hex.get(k.get('tip', 'w'), k.get('tip', 'w')))); c0 = f(p)
             for i in range(nu):

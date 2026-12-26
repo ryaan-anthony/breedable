@@ -58,7 +58,7 @@ def pack(src, dst):
     J, L = read(src); body = b''; J['packs'] = []; ks = list(L)
     for g in [['body'], [k for k in ks if k[:4] == 'face']] + [[k] for k in ks if k[:4] in ('cres', 'tail')]:
         Q = []
-        for k in g: m, D = layer(*L[k]); o = J['layers'][k]; J['layers'][k] = {**m, 'hard': o['hard'], 'soft': o['soft'], **({'eyes': o['eyes']} if 'eyes' in o else {})}; Q.append(D)
+        for k in g: m, D = layer(*L[k]); o = J['layers'][k]; J['layers'][k] = {**m, 'hard': o['hard'], 'soft': o['soft'], **{q: o[q] for q in ('eyes', 'cells') if q in o}}; Q.append(D)
         raw = b''.join(D[i].tobytes() for i in range(len(Q[0])) for D in Q); c = zlib.compressobj(9, zlib.DEFLATED, 15, 9); z = c.compress(raw) + c.flush(); J['packs'].append(dict(at=len(body), size=len(z), raw=len(raw), layers=g)); body += z
     c = zlib.compressobj(9, zlib.DEFLATED, 15, 9); h = c.compress(json.dumps(J, separators=(',', ':')).encode()) + c.flush(); open(dst, 'wb').write(struct.pack('<II', 0x50334252, len(h)) + h + body); return os.path.getsize(src), os.path.getsize(dst), {q['layers'][0]: q['size'] for q in J['packs']}
 
