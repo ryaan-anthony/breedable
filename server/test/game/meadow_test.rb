@@ -53,7 +53,15 @@ class MeadowTest < ActiveSupport::TestCase
     assert a.friend?(r)
     assert_empty Wave.all
     refused(:already_friends) { Play.new(a).wave(r.id) }
-    assert_not a.reload.first_friend_paid, "only a scan pays (ONB-004)"
+  end
+
+  test "a wave can make a first friend too, between players, residents or both (ONB-004, RES-006)" do
+    a, r, s = started, resident, resident
+    wave = ->(x, y) { Wave.create!(from: x, to: y, sent_at: Time.current); Play.new(y).wave(x.id) }
+    wave.(a, r)
+    assert_equal [ 2, 2 ], [ a, r ].map { |p| p.creatures.count }
+    wave.(r, s)
+    assert_equal [ 2, 2 ], [ r, s ].map { |p| p.creatures.count }, "r had a first friend already"
   end
 
   test "a wave fades, and nobody can keep waving (ENC-003)" do

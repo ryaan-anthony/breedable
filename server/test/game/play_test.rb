@@ -53,18 +53,37 @@ class PlayTest < ActiveSupport::TestCase
     end
   end
 
-  test "friends are made by a fresh code, and both new players get sibling eggs (ENC-004, ENC-008, ONB-004, ONB-006)" do
+  test "friends are made by a fresh code, and never by an old or your own one (ENC-004, ENC-008)" do
     a, b, c = player, player, player
     refused(:own_code) { Play.new(a).scan(Play.new(a).code) }
     code = Play.new(a).code
     assert_not_includes code + Base64.decode64(code) + code.split("--").map { |x| Base64.decode64(x) }.join, a.id
-    eggs = Play.new(b).scan(code)[:eggs]
-    assert_equal [ a.id, b.id ].sort, eggs.map(&:owner_id).sort
-    assert eggs[0].species == eggs[1].species && eggs[0].related?(eggs[1]) && eggs.all?(&:hatched?)
-    assert_empty befriend(a, b)[:eggs]
-    assert_equal [ c.id ], befriend(a, c)[:eggs].map(&:owner_id)
+    assert_equal a, Play.new(b).scan(code)[:friend]
+    assert a.friend?(b)
     old = Play.new(a).code
     travel(31.seconds) { refused(:code_expired) { Play.new(player).scan(old) } }
+  end
+
+  test "a first friend brings an egg like one of theirs, only to whoever is new to having friends (ONB-004, ONB-006, ONB-007)" do
+    old, pal, fresh, later = Array.new(4) { player }
+    creature(old, genus: "Bobbin", species: "Snozzle"); creature(old, genus: "Bobbin", species: "Mimbo", place: "wild"); creature(pal, genus: "Bobbin", species: "Snozzle")
+    creature(old, species: "Glimpy", hatches_at: 1.minute.from_now); creature(old, species: "Ogglet", opened: false)
+    befriend(old, pal)
+    egg, = eggs = befriend(old, fresh)[:eggs]
+    assert_equal [ [ fresh.id, "Snozzle", 0, "home", false ] ], eggs.map { |e| [ e.owner_id, e.species, e.generation, e.place, e.opened ] }
+    assert egg.hatched? && old.creatures.none? { |c| c.related?(egg) }
+    assert_empty befriend(pal, fresh)[:eggs], "once per player"
+    Play.new(fresh).unfriend(old.id)
+    assert_empty befriend(old, fresh)[:eggs], "not again by starting over with a friend"
+    assert_equal [ later.id ], befriend(fresh, later)[:eggs].map(&:owner_id)
+  end
+
+  test "two players who are each other's first friend both get one, and nobody loses theirs to an empty home (ONB-004)" do
+    a, b, empty = player, player, player
+    creature(a, species: "Quizzle"); creature(b, genus: "Bobbin", species: "Snozzle")
+    assert_equal [ empty.id ], befriend(empty, a)[:eggs].map(&:owner_id)
+    assert_not a.reload.first_friend_paid
+    assert_equal({ a.id => "Snozzle", b.id => "Quizzle" }, befriend(a, b)[:eggs].to_h { |e| [ e.owner_id, e.species ] })
   end
 
   test "blocking is silent, mutual and only undone by the one who blocked (ENC-034)" do

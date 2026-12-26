@@ -9,7 +9,7 @@ Status: Proposed, except ENC-001â€“ENC-007, ENC-019, ENC-021, ENC-022, ENC-030â€
 - ENC-037 Agreed: Discovering people nearby is off until the player chooses it. The guide asks (ONB-010), and yes brings up the phone's own Bluetooth prompt. A player who ignores the guide can start it from the meadow or the Friends screen. The prompt never appears by itself.
 - ENC-034 Agreed: One tap blocks a player from the meadow, a request, or the friends list. It is silent and mutual: neither sees the other, in circles too. Only the player who blocked can undo it, from a blocked list.
 - ENC-004 Agreed: A QR scan skips the meadow and makes the two players friends directly. Mutual and in person. Scan is on-device; frames are not stored.
-- ENC-033 Agreed: No invite codes or links. First-friend payout uses the in-person QR flow (ENC-004, ONB-004).
+- ENC-033 Agreed: No invite codes or links. The first-friend egg (ONB-004) comes with a scan (ENC-004) or a wave (ENC-003).
 - ENC-005 Agreed: No physical phone-to-phone NFC tap.
 - ENC-006 Agreed: Each player shows a 3-creature showcase. The heirloom starter is first by default.
 - ENC-007 Agreed: Passing someone marks the genes on their showcase as spotted in your gene book (COL-011). That is the whole reward. Friendship uses ENC-003 or ENC-004 only.
