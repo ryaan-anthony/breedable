@@ -23,7 +23,7 @@ Rails.application.routes.draw do
     post "invites/:id/accept" => "circles#accept"
     delete "invites/:id" => "circles#decline"
     resources :creatures, only: :update do
-      member { post :take; post :breed; post :table, action: :list; delete :table, action: :unlist; post :give; post :release }
+      member { post :open; post :take; post :breed; post :table, action: :list; delete :table, action: :unlist; post :give; post :release }
     end
     resources :requests, only: %i[create destroy] do
       member { post :accept; post :decline }

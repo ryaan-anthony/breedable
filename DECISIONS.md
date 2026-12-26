@@ -122,3 +122,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-26: In the first connected app, friends in the meadow can wave and be invited; swaps and eggs happen inside a circle. Meadow swaps and eggs (ENC-036) come next. Who: Claude. Why: the server only does them in circles so far.
 - 2026-12-26: The app asks the server for news every 10 to 20 seconds instead of keeping a live connection (TEC-004 later). Who: Claude. Why: simplest thing that works for the first testers.
 - 2026-12-26: The player's key is in the Keychain on iPhone and in the app's private storage on Android for now. Block Store, which survives reinstalling (PRV-002), comes before launch. Who: Claude. Why: first testers only.
+- 2026-12-26: The server remembers whether a player has watched each egg hatch, so an egg that hatches while the app is closed still waits for its moment. Who: Claude. Why: every hatch is a surprise.

@@ -56,6 +56,9 @@ class Play
     end
   end
 
+  # The player watched it hatch.
+  def open(id) = tx { mine(id).tap { |c| c.hatched? ? c.update!(opened: true) : refuse(:not_hatched) } }
+
   def take_wild(id) = tx { mine(id, place: "wild").tap { |c| c.update!(place: "home", hatches_at: Time.current) } }
 
   # --- Friends, only in person (ENC-003, ENC-004) ---
@@ -248,7 +251,7 @@ class Play
       refuse(:heirloom) if c.heirloom
       refuse(:gifted_lately) if c.gifted_at && c.gifted_at > GIFT_WAIT.ago
       close_requests(c.id)
-      c.update!(owner: to, gifted_at: Time.current, listed: false)
+      c.update!(owner: to, gifted_at: Time.current, listed: false, opened: true)
       note(c.circle, "gifted", c)
       settle(c.circle_id, @me, leave:)
       c
@@ -335,7 +338,7 @@ class Play
   def egg(genus:, species:, owner: @me, seed: Genetics.seed, hatches_at: Time.current, varied: false, **rest)
     slots = varied ? Genetics.varied(seed) : Genetics.wild(seed)
     slots = yield(slots) if block_given?
-    Creature.create!(owner:, genus:, species:, seed:, slots:, version: varied ? Genetics::VARIED : Genetics::VERSION, hatches_at:, **rest)
+    Creature.create!(owner:, genus:, species:, seed:, slots:, version: varied ? Genetics::VARIED : Genetics::VERSION, hatches_at:, opened: false, **rest)
   end
 
   # Each new player's first friend earns them an egg. Both are one species, and count as siblings (ONB-004, ONB-006, ONB-007).
@@ -396,8 +399,8 @@ class Play
     close_requests([ a.id, b.id ])
     keep = %w[owner_id place circle_id walk_order]
     was_a, was_b = a.attributes.slice(*keep), b.attributes.slice(*keep)
-    a.update!(**was_b, listed: false)
-    b.update!(**was_a, listed: false)
+    a.update!(**was_b, listed: false, opened: true)
+    b.update!(**was_a, listed: false, opened: true)
     changed(was_a["circle_id"], was_b["circle_id"])
     note(circle, "traded", a)
     [ a ]
@@ -407,7 +410,7 @@ class Play
     seed = Genetics.fresh(a.slots, b.slots, a.species, b.species, novel:, once:)
     child = Genetics.breed(a.slots, b.slots, a.species, b.species, seed, novel:)
     Creature.create!(owner_id:, genus: a.genus, species: child[:species], slots: child[:slots], mutated: child[:mutated], seed:, version: Genetics::VERSION, novel:,
-      parent_a: a, parent_b: b, generation: [ a.generation, b.generation ].max + 1, **rest)
+      parent_a: a, parent_b: b, generation: [ a.generation, b.generation ].max + 1, opened: false, **rest)
   end
 
   # Both players get an egg, rolled separately (BRD-008). It starts life where that player's parent lives (CIR-034).

@@ -252,4 +252,23 @@ class ReviewTest < ActiveSupport::TestCase
     assert seen[:table_more]
     refused(:not_found) { View.new(a).member(circle, player.id) }
   end
+
+  test "every egg waits to be opened by whoever it belongs to, and a swapped one is already open" do
+    a = player
+    Play.new(a).start(Play.new(a).first_eggs.first.genus)
+    first = a.creatures.sole
+    assert_not first.as_mine[:opened]
+    Play.new(a).open(first.id)
+    assert first.reload.as_mine[:opened]
+    child = Play.new(a.reload).guide_egg
+    assert_not child.opened
+    assert_not_includes first.as_seen.keys, :opened
+    raw = creature(a, hatches_at: 5.minutes.from_now)
+    assert_equal "not_hatched", assert_raises(Refused) { Play.new(a).open(raw.id) }.code.to_s
+    assert_equal "not_found", assert_raises(Refused) { Play.new(player).open(first.id) }.code.to_s
+    a, b, _, x, y = shared_circle
+    [ x, y ].each { |c| c.update!(opened: false) }
+    Play.new(b).accept(Play.new(a).ask("trade", x.id, y.id).id)
+    assert [ x, y ].all? { |c| c.reload.opened }
+  end
 end
