@@ -7,7 +7,7 @@ Players run by the game, so the world is alive before and between real people. A
 - RES-004 Agreed: Each has its own pace for wandering, trading and breeding. They don't always answer at once, but are generally active.
 - RES-005 Agreed: They play among themselves when no real player is around, and start their own circles.
 - RES-006 Agreed: They can wave, become friends, swap, make eggs, join a player's circle, and invite the player to theirs.
-- RES-007 Agreed: In the world they look, move and behave exactly as a real player does.
+- RES-007 Agreed: In the world they look, move and behave as a real player does. Whether and where a player can find out is RES-008.
 - RES-008 Open: Can a player find out that someone is a resident? Asked for: no way to tell. Advised against, because players include children under 13 (specs/privacy.md). Ryan decides before any resident meets someone outside the team.
 - RES-009 Proposed: Residents never use proximity, never claim to be near, and never ask a player for anything outside the game.
 - RES-010 Proposed: Residents don't count for the first-friend egg (ONB-004), and their creatures follow the same odds, so they can't flood the world with rares.
