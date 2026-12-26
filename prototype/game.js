@@ -46,7 +46,7 @@
     const H = mix(G.HEIRLOOMS), kinds = Object.keys(Art.GENERA), others = kinds.filter(x => x !== genus);
     NAMES.forEach((name, i) => {
       S.people.push({ name, friend: false, blocked: false, met: i < 3 ? 9 : -999, asked: false });
-      const gn = i < 3 ? genus : i < ROOM ? others[i - 3] : kinds[i % 3], h = i < 2 ? H[1] : H[i % H.length], sp = Art.GENERA[gn];
+      const gn = i < 3 ? genus : i < ROOM ? others[i - 3] : kinds[i % kinds.length], h = i < 2 ? H[1] : H[i % H.length], sp = Art.GENERA[gn];
       const f = add(G.starter(gn, sp[(i * 3 + 1) % 4], seed(), h), i, [], 'Starter'); f.heirloom = h; f.known = [h.slot];
       add(G.wild(gn, any(sp), seed()), i); const g2 = i < 2 ? genus : any(kinds); add(G.wild(g2, any(Art.GENERA[g2]), seed()), i);
     });

@@ -22,5 +22,6 @@ class ActiveSupport::TestCase
     Play.new(b).accept_invite(i.id, y.id)
     [ a, b, c, x.reload, y.reload ]
   end
+  def offered(player) = Play.new(player).first_eggs.first.genus
   def refused(code, &) = assert_equal(code.to_s, assert_raises(Refused, &).code)
 end

@@ -24,5 +24,5 @@ class Creature < ApplicationRecord
       .then { |h| hatched? ? h : h.slice(:id, :genus, :place, :circle_id, :hatched, :hatches_at, :heirloom).merge(looks: h[:looks].slice("color")) } # CRE-007
   end
 
-  def as_mine = as_seen.merge(ready_at: cooling? ? ready_at : nil, giftable_at: gifted_at && gifted_at + 7.days, walk_order:)
+  def as_mine = as_seen.merge(opened:, ready_at: cooling? ? ready_at : nil, giftable_at: gifted_at && gifted_at + 7.days, walk_order:)
 end

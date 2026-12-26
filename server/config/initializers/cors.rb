@@ -1,16 +1,13 @@
-# Be sure to restart your server when you modify this file.
+# The phone app's pages come from inside the app, so its calls count as coming from another site. Any site may ask, because every call needs the player's own key and no cookies are used.
+class PhoneApp
+  HEADERS = { "access-control-allow-origin" => "*", "access-control-allow-headers" => "authorization, content-type", "access-control-allow-methods" => "GET, POST, PATCH, DELETE", "access-control-max-age" => "7200" }.freeze
 
-# Avoid CORS issues when API is called from the frontend app.
-# Handle Cross-Origin Resource Sharing (CORS) in order to accept cross-origin Ajax requests.
+  def initialize(app) = @app = app
 
-# Read more: https://github.com/cyu/rack-cors
-
-# Rails.application.config.middleware.insert_before 0, Rack::Cors do
-#   allow do
-#     origins "example.com"
-#
-#     resource "*",
-#       headers: :any,
-#       methods: [:get, :post, :put, :patch, :delete, :options, :head]
-#   end
-# end
+  def call(env)
+    return [ 204, HEADERS.dup, [] ] if env["REQUEST_METHOD"] == "OPTIONS"
+    status, headers, body = @app.call(env)
+    [ status, headers.merge(HEADERS), body ]
+  end
+end
+Rails.application.config.middleware.insert_before 0, PhoneApp

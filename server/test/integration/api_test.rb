@@ -7,6 +7,7 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_response :created
     [ key, response.parsed_body["me"] ]
   end
+  def offer(key) = call(key, :get, "me/eggs")["eggs"].first["genus"]
   def call(key, verb, path, **params)
     send(verb, "/v1/#{path}", params: params.presence, as: :json, headers: { "Authorization" => "Bearer #{key}" })
     response.body.presence && response.parsed_body
@@ -16,7 +17,7 @@ class ApiTest < ActionDispatch::IntegrationTest
     a, a_me = join
     b, = join
     [ a, b ].each do |k|
-      guide = call(k, :post, "me/start", genus: "Peeper")["guide"]
+      guide = call(k, :post, "me/start", genus: offer(k))["guide"]
       assert_response :created
       assert_equal guide["id"], call(k, :get, "me").dig("me", "guide", "id")
       call(k, :post, "me/guide_egg"); assert_response :created
@@ -32,6 +33,7 @@ class ApiTest < ActionDispatch::IntegrationTest
     seen = call(b, :get, "circles/#{circle['id']}")
     assert_equal 2, seen["people"]
     theirs = seen["residents"].find { |c| c["owner_id"] == a_me["id"] }
+    call(a, :post, "creatures/#{theirs['id']}/open")
     call(a, :post, "creatures/#{theirs['id']}/table")
     assert_equal [ theirs["id"] ], call(b, :get, "circles/#{circle['id']}")["table"].pluck("id")
     mine = call(b, :get, "me")["creatures"].find { |c| c["place"] == "walk" && !c["heirloom"] }
@@ -43,6 +45,37 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     call(a, :get, "me")
     assert_response :unauthorized
+  end
+
+  test "the egg you pick is the one that hatches, however often you look (ONB-001, CRE-007)" do
+    key, = join
+    eggs = call(key, :get, "me/eggs")["eggs"]
+    assert_equal 3, eggs.pluck("genus").uniq.size
+    call(key, :post, "me/start", genus: (Genetics::SPECIES.keys - eggs.pluck("genus")).first); assert_response :unprocessable_entity
+    eggs.each { |e| assert_equal %w[genus looks], e.keys.sort; assert_equal %w[color], e["looks"].keys }
+    assert_equal eggs, call(key, :get, "me/eggs")["eggs"]
+    first = call(key, :post, "me/start", genus: eggs[1]["genus"])["creatures"][0]
+    assert_equal eggs[1]["looks"]["color"], first["looks"]["color"]
+    assert first["heirloom"]
+    assert_equal [], call(key, :get, "me/eggs")["eggs"]
+    others = Array.new(8) { call(join[0], :get, "me/eggs")["eggs"].to_s }
+    assert_operator others.uniq.size, :>, 4
+  end
+
+  test "the app can call from inside a phone, and everyone it hears about has a face" do
+    options "/v1/me", headers: { "Origin" => "capacitor://localhost", "Access-Control-Request-Headers" => "authorization" }
+    assert_response :no_content
+    assert_equal "*", response.headers["access-control-allow-origin"]
+    a, a_me = join
+    b, = join
+    [ a, b ].each { |k| call(k, :post, "me/start", genus: offer(k)); assert_equal "*", response.headers["access-control-allow-origin"] }
+    call(b, :post, "code/scan", code: call(a, :post, "code")["code"])
+    friend = call(b, :get, "me")["friends"][0]
+    assert_equal a_me["id"], friend["id"]
+    assert_equal call(a, :get, "me")["creatures"].find { |c| c["heirloom"] }["id"], friend["showcase"][0]["id"]
+    get "/v1/me"
+    assert_response :unauthorized
+    assert_equal "*", response.headers["access-control-allow-origin"], "so the app can read why"
   end
 
   test "one replaceable key plays every resident, and only that key (RES-002, RES-016)" do
@@ -67,7 +100,7 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_equal 401, as[key, nil, :get, "residents"]
     assert_equal 401, as[fresh, nil, :get, "me"]
     assert_not Player.find(me["id"]).resident?
-    as[key, nil, :post, "me/start", genus: "Bobbin"]
+    as[key, nil, :post, "me/start", genus: offer(key)]
     as[key, nil, :get, "meadow"]
     assert_equal({ "people" => [] }, response.parsed_body)
   ensure

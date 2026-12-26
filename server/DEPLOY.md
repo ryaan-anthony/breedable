@@ -32,3 +32,9 @@ The players run by the game (../residents) start with the server and need no set
 - Stop them: `docker stop` that container. Their creatures, friends and circles stay.
 
 This repository is public, so its GitHub workflows never get a runner on the home network.
+
+## The app
+The app plays on this server once it is built with its address. The address is in every copy of the app, so it isn't a secret.
+- Builds on GitHub: repo Settings → Secrets and variables → Actions → Variables → `SERVER_URL` = `https://` and your APP_HOST. The next build uses it.
+- Builds on a Mac: `cd app && SERVER_URL=https://your.host npm run sync`, then run it in Xcode.
+- Without an address the app is the self-contained game with pretend people. Creatures from there don't carry over.

@@ -18,7 +18,7 @@ Each family is a genus (CRE-002).
 - CAST-022 Agreed: Every species ships 18 pictures: 4 faces (still, happy, its own mood, closed), 7 crests, 5 tails, and 2 holding the 6 markings.
 - CAST-023 Agreed: Every species has its own mood, chosen to fit its line.
 - CAST-024 Agreed: Done when all 9 colors, 7 crests, 5 tails and 6 markings have been looked at on it, eyes stay clear (CRE-005), it reads at 80 px (CRE-004), and nothing is cut off at the edge.
-- CAST-026 Agreed: A picture shows the whole creature. Long legs, tall tops and wide arms make it smaller in the frame, never cut off.
+- CAST-026 Proposed: A picture shows the whole creature. Long legs, tall tops and wide arms make it smaller in the frame, never cut off.
 
 ## Open
 - CAST-030 Proposed: A Topknot keeps its own top and wears the crest gene as a small pair, one each side, where ears would be. A Bigtail keeps its own tail and grows the tail gene on the other side. Every gene stays visible.

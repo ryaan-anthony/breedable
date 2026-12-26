@@ -11,7 +11,9 @@
     "@capacitor/core": "9.2.0",
     "@capacitor/ios": "9.2.0",
     "@fontsource/grandstander": "^5.3.1",
-    "@fontsource/nunito-sans": "^5.3.1"
+    "@fontsource/nunito-sans": "^5.3.1",
+    "jsqr": "^1.4.0",
+    "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
     "@capacitor/cli": "9.2.0",
