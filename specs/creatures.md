@@ -16,4 +16,4 @@ Status: Agreed. Names: specs/names.md. Genes: specs/genetics.md.
 - CRE-014 Agreed: Creatures are fictional, in the spirit of a toy-shop monster. None should read as a real animal.
 - CRE-015 Agreed: A color gene brings a full outfit of four matching colors. With two color genes, the body takes one, and the other colors the hands and feet and fades up from the bottom of the body.
 - CRE-016 Agreed: Inspect. A player can open any creature they can tap on its own, orbit it to see every side, top and bottom included, zoom in, and pull up its details. It keeps blinking and changing mood, and a tap pets it.
-- CRE-017 Agreed: For CRE-016 each species is also photographed from 30 directions in the same layers, with a light 3D shape to wrap them around (figures/turn.py), so every gene shows from every side. If a phone can't draw them, it shows the front.
+- CRE-017 Agreed: Inspect draws a real 3D model, not pictures: every gene, mood and marking from every side, with texture that stays sharp at full zoom and nothing that tears or doubles as it turns. A slow phone draws less detail to stay smooth. A phone that can't draw it shows the front.

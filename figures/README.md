@@ -12,4 +12,4 @@ Recipe words: `mark: socks` is a colored top, `dip` is dipped feet, `mask` a pal
 Each species gives three sheets, 5 by 4 cells of 400 px. Light: the shading. Code: red main color, green pale, blue second; the last two cells hold the markings. Extra: red accent, green iris.
 Cell order: still, happy, own mood, closed; Tuft, Nubs, Feelers, Curls, Antlers, Spire, Plumes; Stub, Puff, Fan, Ribbon, Lantern; Spots, Stripes, Patches; Swirls, Rings, Stars.
 
-`turn.py`: the same layers from 30 directions, plus a light 3D shape, for the close-up. `python3 turn.py OUT Quizzle`, then copy OUT/Quizzle to prototype/turn/. About 9 minutes for smooth skins and 20 for furry ones on two cores. A new species needs this too.
+`model.py`: the same sculpts as 3D models for Inspect. `python3 model.py OUT Quizzle`, then copy OUT/Quizzle.bin to prototype/model/. About 20 seconds each. A new species needs this too, and a new kind of skin needs its look added to KINDS and the shader in world/look.js.
