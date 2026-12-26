@@ -184,11 +184,12 @@ def sculpt(name):
         [w.look(*x, view) for x in w.sockets(ey)]; had = set(bpy.context.scene.objects); [f() for f in L]; [o.__setitem__('mouth', 1) for o in set(bpy.context.scene.objects) - had]; tag('face-' + ('own' if m == own else m))
     ct = tz - (.1 if q['body'] == 'lobes' else .04); w.slim = q['body'] in ('cone', 'drop') and q['body']; col = 'b' if q['mark'] == 'socks' else 'd'
     for n, t in CREST.items():
-        if first: piece(w.kind, lambda p: H.top(p, t, ct, hw, random.Random(3)))
+        lost = first and (n == 'Nubs' and q['skin'][0] in ('fur', 'wool', 'down', 'fluff', 'shag', 'scales') or n == 'Antlers' and name in ('Snozzle', 'Lookalo'))   # placed by hand these sank out of sight
+        if first and not lost: piece(w.kind, lambda p: H.top(p, t, ct, hw, random.Random(3)))
         elif fam == 'Topknots':
             k_ = .9 if fur > .15 or q['top'] == 'fan' else .72
             for s_ in (1, -1): x = XS[q['body']] * s_; o_, nn = seat(w, x, .02); tilt = min(46, .85 * math.degrees(math.acos(min(1, max(-1, nn[2]))))) * s_; moved(lambda: piece(w.kind, lambda p: sided(p, n, col)), Matrix.Translation(o_ + nn * w.lift_ * 1.1) @ Matrix.Rotation(math.radians(tilt), 4, 'Y') @ Matrix.Diagonal((k_ * s_, k_, k_, 1)))
-        else: piece(w.kind, lambda p: crest(w, p, n, q['top'], LEAN.get(q['body'], 0.), w.lift_, col))
+        else: piece(w.kind, lambda p: crest(w, p, n, 'spiky' if q['eyes'] == 'stalks' else q['top'], LEAN.get(q['body'], 0.), w.lift_ + .12 * (q['eyes'] == 'bump' and n == 'Nubs'), col))
         tag('crest-' + n)
     dx = sx - .62
     def tails(p, t):
@@ -217,7 +218,7 @@ def fit(w, floor, fur):
             M = np.array(o.matrix_world); X = verts(o)[::7] if o.type == 'MESH' else np.array([c[:] for c in o.bound_box]); P.append(X @ M[:3, :3].T + M[:3, 3])
     P = np.concatenate(P); low = verts(w.body)[:, 2].min(); low = low if abs(low + .02) > .06 or floor else 0.; a, e = math.radians(AZ), math.radians(EL); D = A(-math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)); R = A(math.cos(a), -math.sin(a), 0); U = np.cross(R, -D)
     for s in np.arange(1., .5, -.01):
-        dz = floor - low * s if low else floor; Q = P * s + A(0, 0, dz - 1.36) ; d = 13.7 - Q @ D; m = fur * s * .75; x = (np.abs(Q @ R) + m) / d * 3.75; y = (Q @ U + m) / d * 3.75; f = (Q @ U - m) / d * 3.75
+        dz = floor - low * s if low else floor; Q = P * s + A(0, 0, dz - 1.36) ; d = 13.7 - Q @ D; m = fur * s * 1.35; x = (np.abs(Q @ R) + m) / d * 3.75; y = (Q @ U + m) / d * 3.75; f = (Q @ U - m) / d * 3.75
         if x.max() < .466 and y.max() < .47 and f.min() > -.462: break
     return round(float(s), 3), round(float(dz), 4)
 
