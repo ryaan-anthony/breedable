@@ -344,9 +344,12 @@ class Play
   # With no creature to go by yet, the egg waits for the next friend.
   def befriend(other)
     Friendship.create!(Pair.of(@me.id, other.id))
-    kinds = [ [ @me, other ], [ other, @me ] ].to_h { |p, friend| [ p, p.first_friend_paid ? nil : friend.creatures.select(&:hatched?).sample(random: SecureRandom) ] }.compact
+    kinds = [ [ @me, other ], [ other, @me ] ].to_h { |p, friend| [ p, p.first_friend_paid ? nil : like(friend) ] }.compact
     kinds.map { |p, like| p.update!(first_friend_paid: true); egg(genus: like.genus, species: like.species, owner: p, place: "home") }
   end
+
+  # One they've already met, if they can, so the egg doesn't spoil a hatching.
+  def like(friend) = friend.creatures.select(&:hatched?).then { |l| l.select(&:opened).presence || l }.sample(random: SecureRandom)
 
   def enter(circle, creature_id, invited_by_id)
     Membership.create_or_find_by!(circle:, player: @me) { |m| m.invited_by_id = invited_by_id }

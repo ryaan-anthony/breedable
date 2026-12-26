@@ -67,7 +67,7 @@ class PlayTest < ActiveSupport::TestCase
   test "a first friend brings an egg like one of theirs, only to whoever is new to having friends (ONB-004, ONB-006, ONB-007)" do
     old, pal, fresh, later = Array.new(4) { player }
     creature(old, genus: "Bobbin", species: "Snozzle"); creature(old, genus: "Bobbin", species: "Mimbo", place: "wild"); creature(pal, genus: "Bobbin", species: "Snozzle")
-    creature(old, species: "Glimpy", hatches_at: 1.minute.from_now)
+    creature(old, species: "Glimpy", hatches_at: 1.minute.from_now); creature(old, species: "Ogglet", opened: false)
     befriend(old, pal)
     egg, = eggs = befriend(old, fresh)[:eggs]
     assert_equal [ [ fresh.id, "Snozzle", 0, "home", false ] ], eggs.map { |e| [ e.owner_id, e.species, e.generation, e.place, e.opened ] }
