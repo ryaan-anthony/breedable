@@ -148,13 +148,12 @@ def under(w, k):
 
 FY = {'ball': .74, 'egg': .6, 'pear': .47, 'loaf': .63, 'square': .64, 'lobes': .58, 'nut': .57, 'dome': .77, 'drop': .73, 'tall': .52, 'cone': .64, 'stack': .47, 'lean': .5, 'bell': .55}
 def order(name):
-    """What to make: a species in its own skin (Mimbo), or its body in the skin of another in its family (Mimbo.scales)."""
+    """What to make: a species in its own skin (Mimbo), its body in the skin of another in its family (Mimbo.scales), or bare for the phone to dress (Mimbo.body)."""
     name, _, skin = name.partition('.'); i = H.ORDER.index(name); q = H.recipe(i); f = i // 10 * 10
-    if skin == 'body': q['skin'] = ('skin', {}, 'Bare, for the phone to dress')
-    elif skin: q['skin'] = next(H.recipe(j)['skin'] for j in range(f, f + 10) if H.ORDER[j] in CAST and H.recipe(j)['skin'][0] == skin)
-    return name, i, q, not skin and name in FIRST
+    if skin and skin != 'body': q['skin'] = next(H.recipe(j)['skin'] for j in range(f, f + 10) if H.ORDER[j] in CAST and H.recipe(j)['skin'][0] == skin)
+    return name, i, q, skin in ('', 'body') and name in FIRST
 def sculpt(name):
-    name, i, q, first = order(name); own = CAST[name]; r = random.Random(q['seed'] * 97 + 5); w = C(); parts, (fz, hw, tz, sx, sz, yb) = H.BODY[q['body']]; w.tz = tz; fam = H.FAM[i // 10]; w.trunk = len(parts); fur = q['skin'][1].get('L', .09) if q['skin'][0] in ('fuzz', 'down', 'fur', 'fluff', 'shag', 'wool') else 0.; w.lift_ = fur * .45
+    bare_ = name.endswith('.body'); name, i, q, first = order(name); own = CAST[name]; r = random.Random(q['seed'] * 97 + 5); w = C(); parts, (fz, hw, tz, sx, sz, yb) = H.BODY[q['body']]; w.tz = tz; fam = H.FAM[i // 10]; w.trunk = len(parts); fur = q['skin'][1].get('L', .09) if q['skin'][0] in ('fuzz', 'down', 'fur', 'fluff', 'shag', 'wool') else 0.; w.lift_ = fur * .45
     for t in parts: w.p('a', t[1], t[2]) if t[0] == 'p' else w.e(*t)
     w.fy = FY[q['body']]; r.choice([0, 1, 2]); H.arms(w, q['arms'], sx, sz, r); H.feet(w, q['feet'], sx, r)
     if fam == 'Bigtails': bigtail(w, q['tail'], yb)
@@ -176,7 +175,7 @@ def sculpt(name):
     H.eyes(w, q['eyes'], fz, hw, 'code', q['pupil'], r); w.sm = 45 if q['body'] == 'square' else 14; k = q['mouth']; not first and fur > .06 and q['eyes'] == 'tiny' and [e.update(R=.108, emb=.08) for e in w.eyes]; mz = fz if q['eyes'] not in ('stalks', 'bump') else fz + .12   # small eyes must not drown in fur
     if k == 'snoot': w.e('c', (0, -w.fy * .96, mz - .22), (.2, .16, .15))
     low = 'b' if r.random() < .5 else None; M = {m: mouths(w, k, m, mz, hw, low) for m in ('still', 'happy', own, 'closed')}
-    w.kind = (q['skin'][0], q['skin'][1]); w.solid(); tag('body'); a, e_ = math.radians(AZ), math.radians(EL); view = V((-math.sin(a) * math.cos(e_), -math.cos(a) * math.cos(e_), math.sin(e_))) * 11 + V((0, 0, 1.2))
+    w.kind = ('skin', {}) if bare_ else (q['skin'][0], q['skin'][1]); w.solid(); tag('body'); a, e_ = math.radians(AZ), math.radians(EL); view = V((-math.sin(a) * math.cos(e_), -math.cos(a) * math.cos(e_), math.sin(e_))) * 11 + V((0, 0, 1.2))
     for m, L in M.items():
         ey = [dict(e) if m == 'still' else {**e, 'upL': None, 'upR': None, **{a_: b_ for a_, b_ in LIDS[m].items() if a_ != 'k' or e['iris'] < .92}} for e in w.eyes]
         if m == 'wink' and not w.eyes[0]['m'] and len(ey) > 1: ey[1].update(up=-.42, upL=None, upR=None); ey[0].update(up=.9, upL=None, upR=None)

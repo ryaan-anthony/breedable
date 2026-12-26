@@ -1,6 +1,7 @@
 """Saves the cast as real 3D models for Inspect (CRE-016, CRE-017).
 One file per species: body, moods, crests and tails as triangles, eyes as measurements, fur as a length on the skin, markings as points on the body. The phone draws the rest (world/look.js). OUT/raw keeps the plain version, OUT the packed one (pack.py).
-Run: python3 model.py OUT [species ...]"""
+The phone puts the skin on (world/dress.js), so the game ships bare bodies: `Mimbo.body`. Plain `Mimbo` is the same creature with its skin sculpted, to compare with.
+Run: python3 model.py OUT [species.body ...]"""
 import sys, os, json, time, struct; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import launch as L, pack
 from launch import *
@@ -104,7 +105,7 @@ def pieces(w, k, objs, goal):
         if len(Q) < len(P): D, j = cKDTree(P).query(Q, k=4); q = 1 / (D + 1e-4); q /= q.sum(1)[:, None]; mix = lambda a: (a[j] * q[..., None]).sum(1); N = mix(N); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9; at = {a: mix(b) for a, b in at.items()}
         if big and w.kind[0] not in ('lumps', 'scales', 'bigscales', 'plume', 'spikes', 'bumps', 'bands'):       # soften the seams between the balls a body is made of, but not the face or thin arms
             c = np.cumsum([len(x[0]) for _, x in w.parts[:w.trunk]])[-1]; X_ = np.concatenate([x[0] for _, x in w.parts]); limb = cKDTree(X_[c:]).query(Q)[0] if len(X_) > c else np.full(len(Q), 9.); go = (step(.5, 1., w.clear(Q)) * step(.06, .2, limb))[:, None]; Q = relax(Q, G, go, 40 if w.level else 26); N = facing(Q, G)
-            if w.kind[0] in ('wet', 'glass', 'jelly', 'pearl'): N = relax(N, G, .2 + .8 * go, 10); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9   # a mirror shows every wobble
+            if w.bare_ or w.kind[0] in ('wet', 'glass', 'jelly', 'pearl'): N = relax(N, G, .2 + .8 * go, 10); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9   # a mirror shows every wobble
         elif k[:4] == 'face' and len(P) > 12000: Q = relax(Q, G, 1., 2); N = facing(Q, G)
         v = np.zeros(len(Q), VERT); v['p'] = np.round((Q * w.fit[0] + A(0, 0, w.fit[1])) * SIZE); v['n'] = np.round(N * 127); v['kind'] = KIND[soup_ or ('skin' if big or (hair or m.startswith('skin')) and k[:4] != 'face' else 'plain')]; v['shade'] = 255; v['clear'] = 0
         if 'col' in at: C_ = np.clip(at['col'], 0, 1); d = C_.min(1); K = C_ - d[:, None]; s = np.clip(K.sum(1) + d, 1e-4, None); v['code'] = byte(np.column_stack([K, d]) / s[:, None])[:, [0, 1, 2, 3]]; v['shade'] = byte(s / (.92 if hair else 1.))
@@ -133,13 +134,13 @@ def save(name, out):
     M = marks(w); got = {k: pieces(w, k, O, 9000 if furry else 26000 if kind == 'bands' else 20000 if w.bare_ else 15000) for k, O in TAGS.items()}; pt = lambda v: v['p'].astype(float) / SIZE; tree_ = lambda ks: BVHTree.FromPolygons(*(lambda X: (np.concatenate([x[0] for x in X]).tolist(), np.concatenate([x[1] + n for x, n in zip(X, np.cumsum([0] + [len(x[0]) for x in X[:-1]]))]).tolist()))([(pt(got[k][0]), np.concatenate(got[k][1:3])) for k in ks]))
     for k, (v, h, s, e) in got.items():
         if len(v): v['ao'] = np.clip(shade_of(pt(v), v['n'] / 127., tree_(['body', 'face-still'] if k == 'body' else [q for q in dict.fromkeys(['body', k]) if len(got[q][0])])), 0, 1) * 255
-    P = bytearray(); head = dict(name=name, kind=kind, fur=round(opt.get('L', FUR.get(kind, 0)) * w.fit[0], 4) if furry else 0, fit=w.fit, roll=opt.get('f', 0) if kind == 'bands' else 0, size=SIZE, marks=M, layers={})
+    P = bytearray(); head = dict(name=name, kind=L.order(name)[2]['skin'][0], **(dict(bare=1, coat=round(L.order(name)[2]['skin'][1].get('L', 0) or 0, 3)) if w.bare_ else {}), fur=round(opt.get('L', FUR.get(kind, 0)) * w.fit[0], 4) if furry else 0, fit=w.fit, roll=opt.get('f', 0) if kind == 'bands' else 0, size=SIZE, marks=M, layers={})
     for k, (v, h, s, e) in got.items():
         a = len(P); P += v.tobytes(); b = len(P); P += np.concatenate([h, s]).astype('<u2' if len(v) < 65536 else '<u4').tobytes(); P += b'\0' * (-len(P) % 4); head['layers'][k] = dict(at=a, n=len(v), tri=b, hard=len(h) * 3, soft=len(s) * 3, wide=int(len(v) >= 65536), **(dict(eyes=[{**q, 'c': [round(q['c'][i] * w.fit[0] + (w.fit[1] if i == 2 else 0), 4) for i in range(3)], 'R': round(q['R'] * w.fit[0], 4)} for q in e]) if e else {}), **(dict(cells=w.cells[k]) if k in w.cells else {}))
     J = json.dumps(head, separators=(',', ':')).encode(); J += b' ' * (-len(J) % 4); os.makedirs(f'{out}/raw', exist_ok=True); open(f'{out}/raw/{name}.bin', 'wb').write(struct.pack('<II', 0x44334252, len(J)) + J + P); z = pack.pack(f'{out}/raw/{name}.bin', f'{out}/{name}.bin')[1]; print('SAVED', name, kind, round((len(J) + len(P)) / 1024), 'KB, packed', z // 1024, 'KB', {k: (len(q[0]), (len(q[1]) + len(q[2]))) for k, q in got.items()}, round(time.time() - t), 's', flush=True)
 
 if __name__ == '__main__':
     import traceback; av = sys.argv[1:]; os.makedirs(av[0], exist_ok=True)
-    for n in av[1:] or CAST:
+    for n in av[1:] or [n + '.body' for n in CAST]:
         try: save(n, av[0])
         except Exception: print('FAIL', n); traceback.print_exc()

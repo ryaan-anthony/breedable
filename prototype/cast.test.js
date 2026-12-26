@@ -12,10 +12,10 @@ test('residents know every family', () => assert.deepEqual([...require('../resid
 test('every creature has its pictures and its model, and the app stays small', () => {
   let size = 0; for (const s of all) for (const f of [...['light', 'code', 'extra'].map(k => `prototype/creatures/${s}-${k}.webp`), `prototype/model/${s}.bin`]) { assert.ok(fs.existsSync(root(f)), `${f} is missing`); size += fs.statSync(root(f)).size; } assert.ok(size < 90e6, `${size} bytes`);
 });
-test('models unpack: right sizes, triangles that point at real points, eyes, moods, crests and tails', async () => {
-  const page = { Genetics: {}, matchMedia: () => ({}) }; new Function('self', 'matchMedia', read('world/look.js'))(page, page.matchMedia);
+test('bodies unpack and take their skin: right sizes, triangles that point at real points, eyes, moods, crests and tails', async () => {
+  const page = { Genetics: {}, matchMedia: () => ({}) }; new Function('self', 'matchMedia', read('world/dress.js') + read('world/look.js'))(page, page.matchMedia);
   for (const s of all) {
-    const b = fs.readFileSync(root(`prototype/model/${s}.bin`)), m = await page.Look.unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), k => k === 'body' || k.startsWith('face') || k === 'crest-Tuft'), L = m.layers; assert.equal(m.name, s);
+    const b = fs.readFileSync(root(`prototype/model/${s}.bin`)), m = await page.Look.unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), k => k === 'body' || k.startsWith('face') || k === 'crest-Tuft'), L = m.layers; assert.equal(m.name, s + '.body'); assert.ok(page.Dress.SKINS[m.kind], m.kind); page.Dress.put(m, m.kind);
     for (const k of ['body', 'face-still', 'face-happy', 'face-own', 'face-closed', 'crest-Tuft']) { assert.equal(L[k].V.length, L[k].n * 28); assert.equal(L[k].T.length, L[k].hard + L[k].soft); assert.ok(L[k].T.reduce((a, v) => Math.max(a, v), 0) < L[k].n, `${s} ${k}`); }
     assert.ok(L['face-still'].eyes.length); assert.deepEqual(m.packs.map(p => p.layers[0]).filter(k => /^(crest|tail)/.test(k)).length, 12);
   }
