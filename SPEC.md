@@ -44,17 +44,17 @@ Order: see ROADMAP.md.
 - specs/trading.md: trades, gifts, and economy
 - specs/circles.md: opt-in circles, remote circle trade and breed, gifts
 - specs/releasing.md: releasing a creature into the wild
+- specs/residents.md: players run by the game, who keep the world alive
 - specs/onboarding.md: first-run journey to the social loop
 - specs/hybrids.md: cross-species model and skin generation
 
 ## Open questions
 - Names library (specs/names.md) predates the fictional cast: replace its nature-themed genera and names?
 - Topknots and Bigtails: how do crest and tail genes show (CAST-030)?
-- Lawyer review of specs/privacy.md before launch.
+- Lawyer review of specs/privacy.md and residents (RES-008) before launch. Does Bluetooth move earlier than M4?
 - Pending bonuses (ONB-008): which badges exist, and can any repeat? Suggestions only: first circle joined, first trade, first gift.
 - Crowds: notification limits per hour? How soon can someone wave again after no answer (ENC-003)? Room mode and room size cap?
 - Friend list cap? Meadow cap (ENC-009)? How many hours does a passing encounter stay (ENC-001)?
 - Circles: multi-circle bonus (CIR-030), inviter rewards (CIR-027) and giver standing (CIR-028)?
 - Circles: vote-out quorum, cost, rejoin and abuse safeguards (CIR-029)?
-- Wander: which spec defines the meadow, and what fills it when nobody is near? Does Bluetooth move earlier than M4?
 - Are quests (CIR-032) weekly, and how many people should one need? Playtest first.

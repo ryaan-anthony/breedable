@@ -1,13 +1,13 @@
 # Circles
 Status: Agreed, except CIR-022 and CIR-027–CIR-030 Proposed. Names: PRV-006. No chat: PRV-007. Numbers are starting values to tune from playtests.
 - CIR-001 Agreed: Circles are opt-in and never required. In-room friend-encounter breeding and trading always works without a circle.
-- CIR-002 Agreed: Friends are made only in person (ENC-003, ENC-004). A member can invite a friend (CIR-010) without being in the same room. Friends of friends can meet this way, and every link in the chain began in person. Members who haven't met are not friends and can't invite each other elsewhere until they do.
+- CIR-002 Agreed: Real friends are made only in person (ENC-003, ENC-004); residents are the exception (RES-006). A member can invite a friend (CIR-010) without being in the same room. Friends of friends can meet this way, and every link in the chain began in person. Members who haven't met are not friends and can't invite each other elsewhere until they do.
 - CIR-036 Agreed: Nobody owns a circle. Whoever started it is a member like any other, and every member can invite.
 - CIR-003 Agreed: Circle members can trade, gift and breed remotely, using the creatures living in the circle. Breeding: BRD-006. Trading: TRD-003.
 - CIR-037 Agreed: Players leave creatures in a circle when they go. Other members find them there and request a trade or a breed (TRD-006, BRD-009). The circle's place grows with its members and creatures, with no ceiling.
 - CIR-004 Agreed: Circles can grow large, including a whole school. No hard size cap.
-- CIR-005 Agreed: A player can be in multiple circles. Each creature is a citizen of one circle at a time. Creatures can move between circles.
-- CIR-006 Agreed: A player cannot remain in a circle with no creature in it. Moving, trading, or gifting away the last creature in a circle removes the player from it.
+- CIR-005 Agreed: A circle is a group, shown as a place only its members can see. There can be thousands. A player can be in as many as they have creatures to leave there; nothing else limits it. Each creature is a citizen of one circle at a time. Creatures can move between circles.
+- CIR-006 Agreed: A player cannot remain in a circle with no creature in it. Moving, trading, or gifting away the last creature in a circle removes the player from it for good, unless someone invites them again. In a swap, the creature received takes the place of the one given.
 - CIR-010 Agreed: Circle UI shows a member list and which circles a member is in. Invite to a circle is per friend: on the friends list, or by tapping their creature (ENC-035). Circle invites can only be sent to an existing friend. Joining a circle requires an existing friendship with the inviter. The member list has no invite.
 - CIR-011 Agreed: Member list shows generated names and showcase creatures. No member stats. No chat. No PII.
 - CIR-033 Agreed: Anyone can start a circle by moving a creature in. Its name is picked from three generated ones, never typed, and sets its place.
@@ -36,4 +36,5 @@ Status: Agreed, except CIR-022 and CIR-027–CIR-030 Proposed. Names: PRV-006. N
 - CIR-027 Proposed: Inviter and circle get rewards when newcomers stay active.
 - CIR-028 Proposed: Gifting and helping earn the giver standing and rewards. Gift limits: TRD-004.
 - CIR-029 Proposed: Vote-out exists only on a circle's member list, per member, behind a confirm (Agreed). The friends list has no vote-out. Vote-out requires a majority or quorum of active members and has a cost or cooldown for the circle (example: temporary health dip). A removed member keeps their creatures; they return to the member's collection.
-- CIR-038 Agreed: In the meadow, a player can see which of their circles has activity without going in. How it looks is still Ryan's to pick.
+- CIR-038 Agreed: In the meadow, a circle with activity glows, creatures pop up out of it, and a bubble says what's new. A number counts what is waiting for the player (offers and asks), and stays until they answer. Other news (someone joined, something new on the table) is forgotten after a visit. A quiet circle snoozes. Pointers at the screen edge show the same for circles out of view. No row of circle buttons.
+- CIR-039 Agreed: Each circle has its own spot in the meadow, picked at random, far from the others, and always the same. Each one makes the meadow grow as much as a person does (ENC-038).
