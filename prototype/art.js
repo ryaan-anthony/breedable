@@ -105,7 +105,7 @@
   root.Art = {
     a: w => (/^[AEIO]/.test(w) ? 'an ' : 'a ') + w, key: keyOf, draw, parts, aura, eggPic: egg,
     GENERA: SPECIES, COLOR: Object.fromEntries(Object.entries(COLOR).map(([k, [m, p, s]]) => [k, [m, s, p]])), label,
-    creature(g, o = {}) { const k = keyOf(g); genomes.set(k, g); return tag(k, 'creature', o.still ? 200 : 400, o.face || 'still', label(g)); },
+    creature(g, o = {}) { if (g.egg) return this.egg(g); const k = keyOf(g); genomes.set(k, g); return tag(k, 'creature', o.still ? 200 : 400, o.face || 'still', label(g)); },
     egg(g, cracks = 0) { const k = 'egg' + G.shown(g, 'color').join('+'); genomes.set(k, g); return tag(k, 'egg', 400, cracks, 'Egg'); },
   };
 })(self);

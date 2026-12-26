@@ -7,11 +7,14 @@ class View
   def initialize(player) = @me = player
 
   def world
-    friends = Player.where(id: @me.friend_ids).order(:name)
-    { me: { id: @me.id, name: @me.name, started: @me.last_wild_on.present?, guide: @me.guide&.as_seen, asked_at: @me.asked_at }, creatures: @me.creatures.order(:walk_order, :created_at).map(&:as_mine), friends: friends.map { |p| person(p) },
-      circles: @me.circles.order(:created_at).map { |c| brief(c) }, invites: Invite.where(to: @me).includes(:circle, :from).map { |i| { id: i.id, circle: brief(i.circle), from: person(i.from) } },
+    friends = Player.where(id: @me.friend_ids).order(:name).to_a
+    invites = Invite.where(to: @me).includes(:circle, :from).to_a
+    waves = Wave.live.where(to: @me).where.not(from_id: @me.hidden_ids).includes(:from).order(:sent_at).to_a
+    look_up(friends + invites.map(&:from) + waves.map(&:from))
+    { me: { id: @me.id, name: @me.name, started: @me.last_wild_on.present?, guide: @me.guide&.as_seen, asked_at: @me.asked_at }, creatures: @me.creatures.order(:walk_order, :created_at).map(&:as_mine), friends: friends.map { |p| face(p) },
+      circles: @me.circles.order(:created_at).map { |c| brief(c) }, invites: invites.map { |i| { id: i.id, circle: brief(i.circle), from: face(i.from) } },
       requests: Request.live.where(from: @me).or(Request.live.where(to: @me)).includes(:from, :to, :offered, :wanted).order(:created_at).map { |r| ask(r) },
-      waves: Wave.live.where(to: @me).where.not(from_id: @me.hidden_ids).includes(:from).order(:sent_at).map { |w| person(w.from) },
+      waves: waves.map { |w| face(w.from) },
       blocked: Block.where(player: @me).includes(:blocked).map { |b| person(b.blocked) } }
   end
 
@@ -25,7 +28,7 @@ class View
     { people: all.map { |p| person(p).merge(friend: friends.include?(p.id), waved: got.include?(p.id), you_waved: sent.include?(p.id), showcase: (walkers[p.id] || []).map(&:as_seen)) } }
   end
 
-  def brief(c) = { id: c.id, name: c.name, people: people[c.id].to_i, creatures: residents[c.id].to_i }
+  def brief(c) = { id: c.id, name: c.name, people: people[c.id].to_i, creatures: residents[c.id].to_i, changed_at: c.updated_at }
   # Everything one member keeps in a circle, a page at a time.
   def member(circle, player_id, after: 0)
     raise Refused, :not_found if @me.hidden_ids.include?(player_id) || !circle.memberships.exists?(player_id:)
@@ -53,6 +56,10 @@ class View
   end
 
   private
+
+  # Whoever walks in front, so there is someone to see (ENC-006).
+  def look_up(players) = @leaders = Creature.where(owner_id: players.map(&:id), place: "walk", walk_order: 0).index_by(&:owner_id)
+  def face(p) = person(p).merge(showcase: [ @leaders[p.id]&.as_seen ].compact)
 
   def circle_ids = @circle_ids ||= @me.memberships.pluck(:circle_id) + Invite.where(to: @me).pluck(:circle_id)
   def people = @people ||= Membership.where(circle_id: circle_ids).group(:circle_id).count

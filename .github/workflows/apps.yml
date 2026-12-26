@@ -5,6 +5,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  SERVER_URL: ${{ vars.SERVER_URL }} # where the apps play; without it they are the self-contained game
 jobs:
   android:
     runs-on: ubuntu-latest

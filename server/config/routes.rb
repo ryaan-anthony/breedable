@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   namespace :v1 do
     resource :me, controller: "players", only: %i[show destroy]
     post "players" => "players#create"
+    get "me/eggs" => "players#eggs"
     post "me/start" => "players#start"
     post "me/guide_egg" => "players#guide_egg"
     get "meadow" => "meadow#show"

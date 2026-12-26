@@ -10,14 +10,18 @@ class Play
 
   def initialize(player) = @me = player
 
+  # The three eggs a new player picks from. Worked out from the player and a server secret, so the egg you pick is the one that hatches, and asking again never gives a better one.
+  def first_eggs = first_families.map { |genus| Creature.new(genus:, **first_egg(genus).slice(:species, :slots), hatches_at: 1.minute.from_now) }
+
   # The first egg holds an heirloom. The guide brings an unrelated creature of the same genus (ONB-001, ONB-010, GEN-016).
   def start(genus)
     species = Genetics::SPECIES[genus] or refuse(:unknown_genus)
+    refuse(:unknown_genus) unless first_families.include?(genus)
+    picked = first_egg(genus)
     tx do
       @me.lock!
       refuse(:already_started) if @me.last_wild_on
-      slot, gene = Genetics::HEIRLOOMS.sample(random: SecureRandom)
-      first = egg(genus:, species: species.sample, varied: true, place: "walk", walk_order: 0, heirloom: true) { |s| s.merge(slot => [ gene, gene ]) }
+      first = egg(genus:, species: picked[:species], seed: picked[:seed], varied: true, place: "walk", walk_order: 0, heirloom: true) { picked[:slots] }
       kind, seed = Genetics.guide(first.slots, first.species, species - [ first.species ])
       guide = egg(genus:, species: kind, seed:, varied: true, owner: nil, released_at: Time.current)
       @me.update!(last_wild_on: Date.current, guide:)
@@ -286,6 +290,16 @@ class Play
   end
 
   private
+
+  FIRST = 3
+  def first_families = Genetics::SPECIES.keys.sample(FIRST, random: own_roll("families"))
+  def own_roll(what) = Random.new(OpenSSL::HMAC.hexdigest("SHA256", Rails.application.key_generator.generate_key("first eggs", 32), "#{@me.id} #{what}").to_i(16))
+  def first_egg(genus)
+    roll = own_roll(genus)
+    slot, gene = Genetics::HEIRLOOMS.sample(random: roll)
+    seed = roll.rand(Genetics::M + 1)
+    { species: Genetics::SPECIES[genus].sample(random: roll), seed:, slots: Genetics.varied(seed).merge(slot => [ gene, gene ]) }
+  end
 
   def tx(&) = ApplicationRecord.transaction(&)
   def refuse(code) = raise(Refused, code)
