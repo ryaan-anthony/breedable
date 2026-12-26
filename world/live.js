@@ -143,7 +143,7 @@ self.Live = (() => {
     }
     async function firstEgg() {
       const again_ = async f => { for (;;) try { return await f(); } catch (e) { K.toast(SAY[e.code] || SAY.offline); await new Promise(r => setTimeout(r, 2500)); } }, { eggs } = await again_(() => call('GET', 'me/eggs')), l = eggs.map(e => genes({ ...e, hatched: false }, G)), g = l[await K.choose(l, 'Pick your first egg')];
-      const r = await again_(() => call('POST', 'me/start', { genus: g.genus }).catch(async e => { if (e.code !== 'already_started') throw e; const w = await call('GET', 'me'); return { creatures: w.creatures.filter(c => c.heirloom), guide: w.me.guide }; }));
+      const r = await again_(() => call('POST', 'me/start', { genus: g.genus }).catch(async e => { if (e.code === 'unknown_genus') return null; if (e.code !== 'already_started') throw e; const w = await call('GET', 'me'); return { creatures: w.creatures.filter(c => c.heirloom), guide: w.me.guide }; })); if (!r) return firstEgg();   // the server offers other eggs now, so pick again
       await K.hatch(genes(r.creatures[0], G), 'Your first egg', [], { tap: 'Tap to hatch it', born: 'This one is yours' }); const w = await again_(() => call('GET', 'me')); apply(w); opened(me.team[0]); K.cheer(me.team[0]); X.step = 'wave'; return genes(r.guide, G);
     }
     async function guideEgg() { const r = await act(() => call('POST', 'me/guide_egg')); if (!r && (!world || world.me.guide)) return; const v = born(r?.creatures)[0] || mine.find(v => v.egg && v.gen); if (v) { taken.add(v.sid); await open(v, ['You', 'Pip']); }   // it may have worked even if the answer got lost

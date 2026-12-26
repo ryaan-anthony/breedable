@@ -173,6 +173,7 @@
       const [body, skin] = g.species.split('.'), r = await fetch(`${DIR}${body}.bin`); if (!r.ok) throw new Error('No model'); const M = await unpack(await r.arrayBuffer(), k => k === 'body' || k.startsWith('face') || k === 'crest-' + A.crest || k === 'tail-' + A.tail); if (!ok()) return null; if (M.bare) root.Dress.put(M, skin || M.kind); model = M; model.fur *= { fluff: 1.55, shag: 1.8, fur: 1.2, down: 1.2 }[model.kind] || 1;
       for (const k of ['body', 'crest-' + A.crest, 'tail-' + A.tail, 'face-still', 'face-happy', 'face-own', 'face-closed']) { const m = model.layers[k]; if (!m) continue; const v = gl.createVertexArray(), a = gl.createBuffer(), i = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, a); gl.bufferData(gl.ARRAY_BUFFER, m.V, gl.STATIC_DRAW);
         [[3, gl.SHORT, false, 0], [1, gl.UNSIGNED_SHORT, true, 6], [3, gl.BYTE, true, 8], [1, gl.UNSIGNED_BYTE, false, 11], [4, gl.UNSIGNED_BYTE, true, 12], [4, gl.UNSIGNED_BYTE, true, 16], [4, gl.UNSIGNED_BYTE, true, 20], [4, gl.UNSIGNED_BYTE, true, 23]].forEach(([c, t, u, o], l) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, c, t, u, 28, o); }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.T, gl.STATIC_DRAW); gl.bindVertexArray(null); seen[k] = { ...m, v, t: m.T.BYTES_PER_ELEMENT > 2 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, b: m.T.BYTES_PER_ELEMENT, V: null, T: null }; kept.push(() => { gl.deleteVertexArray(v); gl.deleteBuffer(a); gl.deleteBuffer(i); }); }
+      model.wide = 0; for (const k of ['body', 'crest-' + A.crest, 'tail-' + A.tail]) { const m = model.layers[k]; if (!m) continue; const p = new Int16Array(m.V.buffer); for (let i = 0; i < m.n; i++) { const x = p[i * 14], y = p[i * 14 + 1]; if (x * x + y * y > model.wide) model.wide = x * x + y * y; } } model.wide = Math.sqrt(model.wide) / model.size + model.fur * .6;
       spread(new Int16Array(model.layers.body.V.buffer), model.layers.body.n); return { model, seen, drop() { if (gl) for (const f of kept) f(); } };
     // For any spot on the body, which two marks are closest. Then a pixel only ever has to look at those.
     function spread(p, n) {
@@ -221,9 +222,10 @@
     function plain() { ready = false; broken = true; drop(); o.classList.remove('ready'); az = HOME[0]; el = HOME[1]; }
 
     const drop = () => { mine?.drop(); mine = null; };
-    async function load() { const m = await wear(g, A, () => live() && gl); if (!m) return; mine = m; ready = true; reveal = calm.matches ? 0 : 1; o.classList.add('ready'); }
+    async function load() { const m = await wear(g, A, () => live() && gl); if (!m) return; mine = m; size(); ready = true; reveal = calm.matches ? 0 : 1; o.classList.add('ready'); }
 
-    function size() { D = Math.min(pace.ease > .75 ? 2 : pace.ease > .5 ? 1.5 : 1, devicePixelRatio || 1); W = o.clientWidth; H = o.clientHeight; base = Math.min(W * 1.3, H * .78, 820); if (cv) { cv.width = W * D; cv.height = H * D; } }
+    function size() { D = Math.min(pace.ease > .75 ? 2 : pace.ease > .5 ? 1.5 : 1, devicePixelRatio || 1); W = o.clientWidth; H = o.clientHeight; base = Math.min(W * 1.3, H * .78, 820, mine ? W * .48 / (mine.model.wide * LENS / FAR * 1.05) : 1e4);   // the whole creature fits, whichever way it turns (CAST-026)
+      if (cv) { cv.width = W * D; cv.height = H * D; } }
     function frame(now) {
       if (gone) return; if (!held) raf = requestAnimationFrame(frame); const gap = now - last, dt = Math.min(.05, gap / 1000); last = now; if (ready && !held && !document.hidden && pace.tick(gap)) size();
       if (!touch.size) { az += va * dt; el = clamp(el + ve * dt, -85, 88); const k = Math.exp(-dt * 2.8); va *= k; ve *= k; } reveal *= Math.exp(-dt * 4.5); if (reveal < .002) reveal = 0;
