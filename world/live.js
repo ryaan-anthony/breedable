@@ -3,7 +3,7 @@
 self.Live = (() => {
   const HOST = (self.SERVER || '').replace(/\/$/, ''), KEY = 'breedable-key', native = async (m, o = {}) => (await self.Capacitor.nativePromise('Safe', m, o)).value ?? null, phone = () => self.Capacitor?.isNativePlatform?.() && self.Capacitor.nativePromise;
   const SAY = { offline: 'No connection. Try again in a moment', slow_down: 'Too fast! Try again in a moment', try_again: 'Someone was quicker. Try again', resting: 'One of them needs a rest first', related: 'They\'re too close family', different_family: 'They need to be the same family', not_hatched: 'It hasn\'t hatched yet', heirloom: 'Your first one always stays yours', last_walker: 'Keep one with you', too_soon: 'You asked not long ago. Try again later', already_asking: 'That one is already in an offer', already_member: 'They\'re already in that circle', already_friends: 'You\'re already friends', waved_already: 'You waved already. Give them time', not_near: 'They\'ve wandered off', code_expired: 'That code is too old. Ask for a new one', own_code: 'That\'s your own code', name_expired: 'Pick a name again', not_friends: 'You need to be friends first', changed: 'Something changed. Have another look', not_found: 'It\'s not there anymore' };
-  let key = null, timer = null;
+  let key = null, timer = null, tapped = ''; self.document?.addEventListener('click', e => { tapped = e.target.closest?.('[data-a]')?.dataset.a || ''; }, true);
   // The key is the player. It stays in the phone's own safe place, never in a link or a log (PRV-001). If it can't be read right now, wait; never make a second player.
   async function open_() { if (key) return key; key = phone() ? await native('get') : localStorage.getItem(KEY); if (!key) await fresh(); return key; }
   async function fresh() { const k = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, ''); if (phone()) await native('set', { value: k }); else localStorage.setItem(KEY, k); key = k; }
@@ -24,7 +24,7 @@ self.Live = (() => {
     const key_ = d => JSON.stringify([d.species, d.looks, d.hatched]);
     function being(d, own) {
       let v = all.get(d.id); const sig = key_(d); if (!v) all.set(d.id, v = K.make(genes(d, G), { sid: d.id, sig })); else if (v.sig !== sig) { v.g = genes(d, G); v.sig = sig; v.key = null; }
-      v.gen = d.generation || 0; v.kids = d.descendants || 0; v.heirloom = !!d.heirloom; v.due = Date.parse(d.hatches_at); v.ripe = d.hatched; if (own) v.ready_at = d.ready_at && Date.parse(d.ready_at); if (own) { const egg = !d.opened && !watched.has(d.id); if (egg !== !!v.g.egg) { v.g = { ...v.g, egg }; v.key = null; } } v.egg = !!v.g.egg;
+      v.gen = d.generation || 0; v.kids = d.descendants || 0; v.heirloom = !!d.heirloom; v.due = Date.parse(d.hatches_at); v.ripe = d.hatched; if (own) v.ready_at = d.ready_at && Date.parse(d.ready_at); if (own) { const egg = !d.opened && !watched.has(d.id); if (egg !== !!v.g.egg) { v.g = { ...v.g, egg }; v.key = null; } } else if (!mine.includes(v) && !!v.g.egg !== !d.hatched) { v.g = { ...v.g, egg: !d.hatched }; v.key = null; } v.egg = !!v.g.egg;
       const at = own ? d.place + d.circle_id : 'theirs'; if (v.at !== at) { v.at = at; v.wx = v.wy = v.px = v.py = v.gx = undefined; } return v;
     }
     const HUES = ['#ff9ec4', '#ffd166', '#8fd3ff', '#c3a6ff', '#8ff0c0', '#ffb48a', '#f6a6ff', '#a8e05a', '#7fe0e8', '#ffa0a0'];
@@ -76,16 +76,17 @@ self.Live = (() => {
     // Redraw what's open, so a list never points at something that moved.
     function again() { const s = X.sheet; if (!s) return X.goal(), X.bar(); if (['pals', 'table', 'mine', 'homes', 'bring'].includes(s.k)) { if (s.c && !circles.includes(s.c) && s.k !== 'homes' || s.k === 'mine' && !s.c.table.includes(s.t)) return X.show(null); const e = document.getElementById('sheet'), y = e.firstElementChild?.scrollTop; X.show(s); if (e.firstElementChild) e.firstElementChild.scrollTop = y; } }
     async function pull(now) {
-      if (pulling && !now) return; pulling = true; const n = acts; try { const w = await call('GET', 'me'); if (n === acts && (now || !X.busy && !X.deal)) { apply(w); if (X.here === meadow && X.step === 'done') { const m = await call('GET', 'meadow'); if (n === acts && X.here === meadow) around(m); } for (const c of circles.filter(c => c.stale || c === X.here).slice(0, 4)) await detail(c); X.goal(); X.bar(); } down = 0; } catch (e) { if (e.code !== 'offline' && !e.status) console.error(e); if (e.status === 401) return restart(); if (++down === 3 && e.code === 'offline') K.toast('No connection. Still trying'); } finally { pulling = false; next = Date.now() + (X.here === meadow || X.here === den ? 20e3 : 10e3) * Math.min(6, 1 + down); }
+      if (!world || pulling && !now) return; pulling = true; const n = acts; try { const w = await call('GET', 'me'); if (!world) return; if (n === acts && (now || !X.busy && !X.deal)) { apply(w); if (X.here === meadow && X.step === 'done') { const m = await call('GET', 'meadow'); if (n === acts && X.here === meadow) around(m); } for (const c of circles.filter(c => c.stale || c === X.here).slice(0, 4)) await detail(c); X.goal(); X.bar(); } down = 0; } catch (e) { if (e.code !== 'offline' && !e.status) console.error(e); if (e.status === 401) return restart(); if (++down === 3 && e.code === 'offline') K.toast('No connection. Still trying'); } finally { pulling = false; next = Date.now() + (X.here === meadow || X.here === den ? 20e3 : 10e3) * Math.min(6, 1 + down); }
     }
     // The server doesn't know this player anymore, so start again as a new one with the same key.
-    const restart = () => { world = null; clearInterval(timer); local.again(); };
+    const restart = () => { if (!world) return; world = null; clearInterval(timer); local.again(); };
     const tick = () => { if (document.hidden || !world) return; if (X.here.sid && !X.busy && !circles.includes(X.here)) return X.go(meadow); const t = Date.now(); if (t > due + 1500) { due = Infinity; next = 0; } if (t > next) pull(); };
     addEventListener('visibilitychange', () => { if (!document.hidden) next = Math.min(next, Date.now() + 300); });
 
     // One thing at a time: ask, then show what the server made of it.
-    const act = (f, good) => { if (waiting > 2) return K.sfx.no(); waiting++; return turn = turn.then(() => run(f, good)).catch(console.error).finally(() => waiting--); };
-    async function run(f, good) { if (!world) return; acts++; let r; try { r = await f() ?? true; } catch (e) { if (!e.code) console.error(e); K.sfx.no(); K.toast(SAY[e.code] || 'That didn\'t work'); } acts++; await pull(true); if (r) await good?.(r === true ? null : r); X.goal(); X.bar(); return r; }
+    let last_ = ['', 0]; const act = (f, good, same = tapped + f) => { if (same === last_[0] && (waiting || Date.now() - last_[1] < 300)) return; last_ = [same, Date.now()]; if (waiting > 2) return K.sfx.no();   // a double tap counts once
+      waiting++; return turn = turn.then(() => run(f, good)).catch(console.error).finally(() => waiting--); };
+    async function run(f, good) { if (!world) return; acts++; let r; try { r = await f() ?? true; } catch (e) { if (!e.code) console.error(e); K.sfx.no(); K.toast(SAY[e.code] || 'That didn\'t work'); } if (!world) return; acts++; await pull(true); if (r) await good?.(r === true ? null : r); X.goal(); X.bar(); return r; }
     const last = v => { const c = X.homeOf(v); return c && c !== den && c.res.length < 2 && !c.table.some(t => t.mine) ? c : null; }, place = (v, o) => call('PATCH', `creatures/${v.sid}`, o), asked = i => ({ k: 'asked', p: i.p, name: i.name, crew: [], people: i.people, id: i.id }), born = l => (l || []).map(d => all.get(d.id)).filter(Boolean);
     let line = Promise.resolve(); const open = (v, who) => line = line.then(() => hatch(v, who)).catch(console.error);   // one egg at a time
     const tellOpened = id => call('POST', `creatures/${id}/open`).catch(() => {}), opened = v => { watched.add(v.sid); v.g = { ...v.g, egg: false }; v.key = null; v.egg = false; X.save(); tellOpened(v.sid); };   // told again later if it didn't get through
@@ -138,7 +139,7 @@ self.Live = (() => {
     async function begin() {
       X.busy = true; K.goal('Finding your creatures'); const w = await reach(); K.goal(''); let guide = w.me.guide && genes(w.me.guide, G);
       if (!w.me.started) guide = await firstEgg(); else { if (w.creatures.every(c => c.place !== 'walk')) return; apply(w); const s = X.step; if (guide) X.step = s === 'egg' ? 'egg' : 'wave'; else if (X.saved?.guide && ['wave', 'egg', 'lead', 'code', 'near', 'bye'].includes(s)) { guide = X.saved.guide.g; if (['wave', 'egg'].includes(s)) X.step = 'lead'; } else X.step = 'done'; }
-      X.busy = false; if (guide) X.meetGuide(guide); X.save(); X.goal(); X.bar(); timer = setInterval(tick, 1000); next = 0; tick();
+      X.busy = false; const first_ = mine.find(v => v.heirloom && v.egg && v.ripe); if (first_) { taken.add(first_.sid); await open(first_); } if (guide) X.meetGuide(guide); X.save(); X.goal(); X.bar(); timer = setInterval(tick, 1000); next = 0; tick();
     }
     async function firstEgg() {
       const again_ = async f => { for (;;) try { return await f(); } catch (e) { K.toast(SAY[e.code] || SAY.offline); await new Promise(r => setTimeout(r, 2500)); } }, { eggs } = await again_(() => call('GET', 'me/eggs')), l = eggs.map(e => genes({ ...e, hatched: false }, G)), g = l[await K.choose(l, 'Pick your first egg')];

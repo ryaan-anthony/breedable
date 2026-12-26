@@ -32,6 +32,7 @@ class ApiTest < ActionDispatch::IntegrationTest
     seen = call(b, :get, "circles/#{circle['id']}")
     assert_equal 2, seen["people"]
     theirs = seen["residents"].find { |c| c["owner_id"] == a_me["id"] }
+    call(a, :post, "creatures/#{theirs['id']}/open")
     call(a, :post, "creatures/#{theirs['id']}/table")
     assert_equal [ theirs["id"] ], call(b, :get, "circles/#{circle['id']}")["table"].pluck("id")
     mine = call(b, :get, "me")["creatures"].find { |c| c["place"] == "walk" && !c["heirloom"] }

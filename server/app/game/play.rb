@@ -201,6 +201,7 @@ class Play
       refuse(:not_found) unless ours&.owner_id == @me.id && theirs&.place == "circle" && theirs.owner_id == owner.id
       circle = my_circle(theirs.circle_id)
       refuse(:not_found) if @me.hidden_from?(owner)
+      refuse(:not_hatched) unless theirs.opened # nobody spoils a hatching
       check(kind, ours, theirs, circle)
       Request.where(offered_id: ours.id, status: "open").where(expires_at: ..Time.current).update_all(status: "expired")
       refuse(:already_asking) if Request.where(offered_id: ours.id, status: "open").exists?

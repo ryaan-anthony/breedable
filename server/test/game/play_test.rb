@@ -176,7 +176,7 @@ class PlayTest < ActiveSupport::TestCase
     assert_equal e.slots, Genetics.breed(x.slots, y.slots, x.species, y.species, e.seed, novel: true)[:slots]
     assert_in_delta 4.hours.from_now, x.ready_at, 5
     refused(:resting) { Play.new(a).ask("breed", x.id, y.id) }
-    travel 6.minutes do assert eggs.reload.all?(&:hatched?); refused(:related) { Play.new(a).ask("breed", *eggs.sort_by { |g| g.owner_id == a.id ? 0 : 1 }.map(&:id)) } end
+    travel 6.minutes do assert eggs.reload.all?(&:hatched?); eggs.each { |g| g.update!(opened: true) }; refused(:related) { Play.new(a).ask("breed", *eggs.sort_by { |g| g.owner_id == a.id ? 0 : 1 }.map(&:id)) } end
     travel 5.hours do
       r = Play.new(a).ask("breed", x.id, y.id)
       Play.new(b).accept(r.id)
@@ -268,6 +268,8 @@ class ReviewTest < ActiveSupport::TestCase
     assert_equal "not_found", assert_raises(Refused) { Play.new(player).open(first.id) }.code.to_s
     a, b, _, x, y = shared_circle
     [ x, y ].each { |c| c.update!(opened: false) }
+    refused(:not_hatched) { Play.new(a).ask("trade", x.id, y.id) } # nobody spoils a hatching
+    y.update!(opened: true)
     Play.new(b).accept(Play.new(a).ask("trade", x.id, y.id).id)
     assert [ x, y ].all? { |c| c.reload.opened }
   end
