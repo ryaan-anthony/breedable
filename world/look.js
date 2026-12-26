@@ -107,6 +107,29 @@
   const lamps = az => { const r = [Math.cos(az * RAD), -Math.sin(az * RAD), 0], b = [Math.sin(az * RAD), Math.cos(az * RAD), 0], at = (x, y, z) => unit3([r[0] * x + b[0] * y, r[1] * x + b[1] * y, z]); return [at(-4.2, -4.4, 5.3), at(5.5, -2.5, 2.3), at(3, 4.2, 3.9)]; };
   function sunView(l) { const x = unit3(cross([0, 0, 1], l)), y = cross(l, x), s = 1 / 1.95, c = [0, 0, 1.15], m = [[x, s], [y, s], [l, -1 / 3]]; return new Float32Array([0, 1, 2].flatMap(k => [...m.map(([a, q]) => a[k] * q), 0]).concat(m.map(([a, q]) => -dot(a, c) * q), 1)); }
 
+  /* Models come packed by figures/pack.py: each shape is a walk from triangle to neighbouring triangle, each point is how far it is from where you would guess. */
+  const unzip = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const NEAR = [7, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26], ALONG = [24, 25];
+  function unwalk(m, steps, far) {   // the triangles, and the three points each new point is guessed from
+    const cap = (m.hard + m.soft) * 3 + 9, A = new Int32Array(cap), B = new Int32Array(cap), C = new Int32Array(cap), shut = new Uint8Array(cap), out = new Int32Array(m.n).fill(-1), into = new Int32Array(m.n).fill(-1), stack = [], T = new (m.n > 65535 ? Uint32Array : Uint16Array)(m.hard + m.soft), G = new Int32Array(m.n * 3); let e = 0, t = 0, n = 0, f = 0, last = 0;
+    const gate = (a, b, c) => { A[e] = a; B[e] = b; C[e] = c; out[a] = into[b] = e; stack.push(e++); }, fresh = (a, b, c) => { G[n * 3] = a; G[n * 3 + 1] = b; G[n * 3 + 2] = c; return n++; };
+    for (let i = 0; i < steps.length;) {
+      let g = last; const v = [0, 0, 0]; for (let j = 0; j < 3; j++) { g = v[j] = steps[i++] === 5 ? fresh(g, g, g) : far[f++]; if (!j) last = g; } T[t++] = v[0]; T[t++] = v[1]; T[t++] = v[2]; gate(v[0], v[1], v[2]); gate(v[1], v[2], v[0]); gate(v[2], v[0], v[1]);
+      while (stack.length) { const k = stack.pop(); if (shut[k]) continue; shut[k] = 1; const s = steps[i++]; if (!s) continue; const a = A[k], b = B[k], c = C[k], left = s === 2 || s === 4, right = s === 3 || s === 4; let w; if (left) { w = A[into[a]]; shut[into[a]] = 1; } if (right) { const r = out[b]; w = B[r]; shut[r] = 1; } if (s === 1) w = fresh(a, b, c); else if (s === 7) w = far[f++]; T[t++] = b; T[t++] = a; T[t++] = w; if (!left) gate(a, w, b); if (!right) gate(w, b, a); }
+    } return [T, G];
+  }
+  async function unpack(buf, want) {
+    const v = new DataView(buf), head = v.getUint32(4, true), J = JSON.parse(new TextDecoder().decode(await unzip(new Uint8Array(buf, 8, head))));
+    for (const p of J.packs) { if (!want(p.layers[0])) { for (const k of p.layers) delete J.layers[k]; continue; } const raw = await unzip(new Uint8Array(buf, 8 + head + p.at, p.size)), L = p.layers.map(k => J.layers[k]); let o = 0; const take = f => L.map(m => { const s = f(m), r = raw.subarray(o, o + s); o += s; return r; });
+      const steps = take(m => m.steps), far = take(m => m.far * 4), pos = Array.from({ length: 9 }, () => take(m => m.n)), nor = Array.from({ length: 3 }, () => take(m => m.n)), rest = [...NEAR, ...ALONG].map(() => take(m => m.n));
+      L.forEach((m, l) => { const n = m.n, [T, G] = unwalk(m, steps[l], new Uint32Array(far[l].slice().buffer)), P = new Int32Array(n * 3), V = new Uint8Array(n * 28), S = new Int16Array(V.buffer), N = new Float64Array(n * 3);
+        for (let i = 0; i < n; i++) { const a = G[i * 3], b = G[i * 3 + 1], c = G[i * 3 + 2]; for (let k = 0; k < 3; k++) { const z = pos[k * 3][l][i] | pos[k * 3 + 1][l][i] << 8 | pos[k * 3 + 2][l][i] << 16; S[i * 14 + k] = P[i * 3 + k] = (z & 1 ? -(z + 1) / 2 : z / 2) + (i ? P[a * 3 + k] + P[b * 3 + k] - P[c * 3 + k] : 0); }
+          for (let q = 0; q < NEAR.length; q++) { const k = NEAR[q]; V[i * 28 + k] = rest[q][l][i] + (i ? V[a * 28 + k] + V[b * 28 + k] >> 1 : 0); } for (let q = 0; q < 2; q++) { const k = ALONG[q]; V[i * 28 + k] = rest[NEAR.length + q][l][i] + (i ? V[a * 28 + k] + V[b * 28 + k] - V[c * 28 + k] : 0); } V[i * 28 + 6] = V[i * 28 + 7]; }
+        for (let i = 0; i < T.length; i += 3) { const a = T[i] * 3, b = T[i + 1] * 3, c = T[i + 2] * 3, x = P[b] - P[a], y = P[b + 1] - P[a + 1], z = P[b + 2] - P[a + 2], u = P[c] - P[a], v = P[c + 1] - P[a + 1], w = P[c + 2] - P[a + 2], X = y * w - z * v, Y = z * u - x * w, Z = x * v - y * u; for (const q of [a, b, c]) { N[q] += X; N[q + 1] += Y; N[q + 2] += Z; } }
+        for (let i = 0; i < n; i++) { const d = Math.sqrt(N[i * 3] ** 2 + N[i * 3 + 1] ** 2 + N[i * 3 + 2] ** 2) + 1e-9; for (let k = 0; k < 3; k++) V[i * 28 + 8 + k] = nor[k][l][i] + Math.floor(N[i * 3 + k] / d * 127 + .5); } m.V = V; m.T = T; }); }
+    return J;
+  }
+
   /* One visit. v is a creature the game keeps alive: it blinks and changes mood there. */
   function look(v, { who, info, pet, done }) {
     if (open) return; const g = v.g, o = document.createElement('div'), A = Art.parts(g), at = `${DIR}${g.species}/`, kept = []; let model = null, seen = {}, ready = false, gone = false, raf = 0, last = performance.now();
@@ -121,10 +144,10 @@
 
     const drop = () => { if (gl) for (const f of kept) f(); kept.length = 0; model = null; seen = {}; };
     async function load() {
-      const r = await fetch(`${DIR}${g.species}.bin`); if (!r.ok) throw new Error('No model'); const buf = await r.arrayBuffer(), n = new DataView(buf).getUint32(4, true); model = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))); model.fur *= { fluff: 1.55, shag: 1.35, fur: 1.2, down: 1.2 }[model.kind] || 1; if (!live() || !gl) return; const from_ = 8 + n;
-      for (const k of ['body', 'crest-' + A.crest, 'tail-' + A.tail, 'face-still', 'face-happy', 'face-own', 'face-closed']) { const m = model.layers[k]; if (!m) continue; const v = gl.createVertexArray(), a = gl.createBuffer(), i = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, a); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(buf, from_ + m.at, m.n * 28), gl.STATIC_DRAW);
-        [[3, gl.SHORT, false, 0], [1, gl.UNSIGNED_SHORT, true, 6], [3, gl.BYTE, true, 8], [1, gl.UNSIGNED_BYTE, false, 11], [4, gl.UNSIGNED_BYTE, true, 12], [4, gl.UNSIGNED_BYTE, true, 16], [4, gl.UNSIGNED_BYTE, true, 20], [4, gl.UNSIGNED_BYTE, true, 23]].forEach(([c, t, u, o], l) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, c, t, u, 28, o); }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(buf, from_ + m.tri, (m.hard + m.soft) * (m.wide ? 4 : 2)), gl.STATIC_DRAW); gl.bindVertexArray(null); seen[k] = { ...m, v, t: m.wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, b: m.wide ? 4 : 2 }; kept.push(() => { gl.deleteVertexArray(v); gl.deleteBuffer(a); gl.deleteBuffer(i); }); }
-      spread(new Int16Array(buf, from_ + model.layers.body.at, model.layers.body.n * 14), model.layers.body.n); ready = true; reveal = calm.matches ? 0 : 1; o.classList.add('ready');
+      const r = await fetch(`${DIR}${g.species}.bin`); if (!r.ok) throw new Error('No model'); const M = await unpack(await r.arrayBuffer(), k => k === 'body' || k.startsWith('face') || k === 'crest-' + A.crest || k === 'tail-' + A.tail); if (!live() || !gl) return; model = M; model.fur *= { fluff: 1.55, shag: 1.35, fur: 1.2, down: 1.2 }[model.kind] || 1;
+      for (const k of ['body', 'crest-' + A.crest, 'tail-' + A.tail, 'face-still', 'face-happy', 'face-own', 'face-closed']) { const m = model.layers[k]; if (!m) continue; const v = gl.createVertexArray(), a = gl.createBuffer(), i = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, a); gl.bufferData(gl.ARRAY_BUFFER, m.V, gl.STATIC_DRAW);
+        [[3, gl.SHORT, false, 0], [1, gl.UNSIGNED_SHORT, true, 6], [3, gl.BYTE, true, 8], [1, gl.UNSIGNED_BYTE, false, 11], [4, gl.UNSIGNED_BYTE, true, 12], [4, gl.UNSIGNED_BYTE, true, 16], [4, gl.UNSIGNED_BYTE, true, 20], [4, gl.UNSIGNED_BYTE, true, 23]].forEach(([c, t, u, o], l) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, c, t, u, 28, o); }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.T, gl.STATIC_DRAW); gl.bindVertexArray(null); seen[k] = { ...m, v, t: m.T.BYTES_PER_ELEMENT > 2 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, b: m.T.BYTES_PER_ELEMENT, V: null, T: null }; kept.push(() => { gl.deleteVertexArray(v); gl.deleteBuffer(a); gl.deleteBuffer(i); }); }
+      spread(new Int16Array(model.layers.body.V.buffer), model.layers.body.n); ready = true; reveal = calm.matches ? 0 : 1; o.classList.add('ready');
     }
     // For any spot on the body, which two marks are closest. Then a pixel only ever has to look at those.
     function spread(p, n) {
@@ -170,5 +193,5 @@
     o.querySelector('.x').onclick = close; addEventListener('resize', size); addEventListener('keydown', key); size(); raf = requestAnimationFrame(frame); stage.focus({ preventScroll: true });
     open = { close, plain, peek: () => ({ az, el, zoom, wide, ready, ease: pace.ease, faces: Object.keys(seen).filter(k => k.startsWith('face-') && k !== 'face-still').map(k => k.slice(5)) }), set: q => { stop(); reveal = 0; if ('az' in q) az = q.az; if ('el' in q) el = q.el; if ('zoom' in q) zoom = zoomTo = q.zoom; if ('at' in q) { [px, py] = [pxTo, pyTo] = q.at.map(v => v * base * zoom); } if (q.mood) v.face = q.mood; if (q.hold) { held = true; cancelAnimationFrame(raf); frame(performance.now()); gl?.finish(); } } };
   }
-  root.Look = { pacer, open: look, close: () => open?.close(), peek: () => open?.peek(), set: q => open?.set(q), get on() { return !!open; } };
+  root.Look = { pacer, unpack, open: look, close: () => open?.close(), peek: () => open?.peek(), set: q => open?.set(q), get on() { return !!open; } };
 })(self);
