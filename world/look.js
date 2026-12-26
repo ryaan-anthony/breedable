@@ -1,4 +1,4 @@
-// Look closer: one creature on its own, to orbit, zoom into and pet (CRE-016). Pictures and shapes come from figures/turn.py.
+// Inspect: one creature on its own, to orbit, zoom into and pet (CRE-016). Pictures and shapes come from figures/turn.py.
 // Two steps on the graphics chip. First, color and stack the layers for each direction, the way art.js does. Then wrap a light 3D shape in the four nearest pictures.
 (root => {
   const G = root.Genetics, DIR = root.TURNS || 'turn/', RAD = Math.PI / 180, FAR = 13.7, MID = 1.36, LENS = 3.75, CELL = 640, COLS = 6, ROWS = 5, HOME = [-12, 5];
@@ -50,11 +50,11 @@
   }
 
   /* One visit. v is a creature the game keeps alive: it blinks and changes mood there. */
-  function look(v, { info, pet, done }) {
+  function look(v, { who, info, pet, done }) {
     if (open) return; const g = v.g, o = document.createElement('div'), A = Art.parts(g), at = `${DIR}${g.species}/`, faces = {}, T = {}; let meta = null, views = [], worn = [], solid = null, frame_ = null, ready = false, gone = false, raf = 0, last = performance.now();
     let az = HOME[0], el = HOME[1], va = 0, ve = 0, reveal = 0, zoom = 1, zoomTo = 1, px = 0, py = 0, pxTo = 0, pyTo = 0, up = 0, sq = 0, W = 0, H = 0, D = 1, base = 1; const touch = new Map(); let pinch = null, tap = null, lastTap = 0, wide = false;
-    o.className = 'look'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', `Your ${g.species}`); o.style.setProperty('--c', Art.COLOR[G.shown(g, 'color')[0]][0]);
-    o.innerHTML = `<div class="stage" tabindex="0" role="application" aria-label="${Art.label(g)}. Arrow keys turn it, plus and minus zoom, Enter pets it."><i class="shade"></i><canvas class="glow"></canvas><canvas class="flat"></canvas><canvas class="glow"></canvas></div><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button><section><button type="button" class="more" aria-expanded="false"><i></i><b>${g.species}</b><span>${g.genus}</span></button><div class="rest"><div>${info}</div></div></section>`;
+    o.className = 'look'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', who || g.species); o.style.setProperty('--c', Art.COLOR[G.shown(g, 'color')[0]][0]);
+    o.innerHTML = `<div class="stage" tabindex="0" role="application" aria-label="${Art.label(g)}. Arrow keys turn it, plus and minus zoom, Enter pets it."><i class="shade"></i><canvas class="glow"></canvas><canvas class="flat"></canvas><canvas class="glow"></canvas></div><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button><section><button type="button" class="more" aria-expanded="false"><i></i><b>${who || g.species}</b><span>${g.genus}</span></button><div class="rest"><div>${info}</div></div></section>`;
     const from = document.activeElement, rest = [...document.body.children].filter(c => !c.inert); rest.forEach(c => c.inert = true); document.body.append(o); const stage = o.firstChild, [back, flat, front] = o.querySelectorAll('canvas'), shade = o.querySelector('.shade'), more = o.querySelector('.more');
     for (const [c, f] of [[back, 0], [front, 1]]) { c.width = c.height = 800; Art.aura(c.getContext('2d'), G.shown(g, 'aura')[0], 800, f); }
     Art.draw(g, 'still', 800).then(p => { flat.width = flat.height = 800; flat.getContext('2d').drawImage(p, 0, 0); });

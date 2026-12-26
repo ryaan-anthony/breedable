@@ -8,7 +8,7 @@ Status: Agreed, except CIR-022 and CIR-027–CIR-030 Proposed. Names: PRV-006. N
 - CIR-004 Agreed: Circles can grow large, including a whole school. No hard size cap.
 - CIR-005 Agreed: A player can be in multiple circles. Each creature is a citizen of one circle at a time. Creatures can move between circles.
 - CIR-006 Agreed: A player cannot remain in a circle with no creature in it. Moving, trading, or gifting away the last creature in a circle removes the player from it.
-- CIR-010 Agreed: Circle UI shows a member list and which circles a member is in. Invite to a circle exists only on the friends list, per friend. Circle invites can only be sent to an existing friend. Joining a circle requires an existing friendship with the inviter. The member list has no invite.
+- CIR-010 Agreed: Circle UI shows a member list and which circles a member is in. Invite to a circle is per friend: on the friends list, or by tapping their creature (ENC-035). Circle invites can only be sent to an existing friend. Joining a circle requires an existing friendship with the inviter. The member list has no invite.
 - CIR-011 Agreed: Member list shows generated names and showcase creatures. No member stats. No chat. No PII.
 - CIR-033 Agreed: Anyone can start a circle by moving a creature in. Its name is picked from three generated ones, never typed, and sets its place.
 - CIR-034 Agreed: A bred creature starts life in the circle its owner's parent lives in, if any. Taking out your last creature always asks first (CIR-006).

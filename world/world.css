@@ -34,3 +34,9 @@
 .rest{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.3,1),visibility .3s;visibility:hidden}.rest>div{overflow:hidden auto;min-height:0;max-height:46vh;display:grid;justify-items:center}.wide .rest{grid-template-rows:1fr;visibility:visible}.rest .story{margin:10px 0 20px}.rest .stats{width:min(360px,100%)}
 .love{position:absolute;font:800 34px/1 var(--f);color:var(--pink);translate:-50% -50%;pointer-events:none;animation:love .9s ease-out forwards}@keyframes love{to{transform:translateY(-90px) scale(1.5);opacity:0}}
 @media (prefers-reduced-motion:reduce){.look,.love{animation-duration:.01s}.rest{transition:none}}
+
+#note{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 60px);translate:-50% 0;z-index:3;width:min(430px,calc(100% - 24px));display:flex;align-items:center;gap:10px;background:#fffaf4;border-radius:24px;padding:8px 8px 10px 12px;box-shadow:0 8px 28px #2a1a4a4d;font-weight:600;opacity:0;transform:translateY(-16px);visibility:hidden;transition:.24s}#note.on{opacity:1;transform:none;visibility:visible}
+#note canvas{width:50px;height:50px;flex:none}#note span{flex:1;min-width:0;line-height:1.25;overflow-wrap:anywhere}#note .go{flex:none;font-size:16px;padding:10px 14px}#note .no{flex:none;background:none;box-shadow:none;width:44px;padding:0;font-size:26px;color:#5f5080}
+.noted #toast{top:calc(max(12px,env(safe-area-inset-top)) + 142px)}
+.rooms{display:grid;gap:10px;width:min(340px,100%)}.rooms button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left}.rooms small{font:600 14px/1.2 'Nunito Sans',sans-serif}
+@media (prefers-reduced-motion:reduce){#note{transition:none}}
