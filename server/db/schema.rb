@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_030000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -41,7 +41,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_020000) do
     t.boolean "heirloom", default: false, null: false
     t.uuid "parent_a_id"
     t.uuid "parent_b_id"
-    t.uuid "litter"
     t.integer "generation", default: 0, null: false
     t.integer "descendants", default: 0, null: false
     t.boolean "counted", default: false, null: false
