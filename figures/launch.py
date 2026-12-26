@@ -148,7 +148,7 @@ def under(w, k):
 
 FY = {'ball': .74, 'egg': .6, 'pear': .47, 'loaf': .63, 'square': .64, 'lobes': .58, 'nut': .57, 'dome': .77, 'drop': .73, 'tall': .52, 'cone': .64, 'stack': .47, 'lean': .5, 'bell': .55}
 def order(name):
-    """What to make: a species in its own skin (Mimbo), its body in the skin of another in its family (Mimbo.scales), or bare for the phone to dress (Mimbo.body)."""
+    """What to make: a species in its own skin (Mimbo), its body in the skin of another in its family (Mimbo.shag), or bare for the phone to dress (Mimbo.body)."""
     name, _, skin = name.partition('.'); i = H.ORDER.index(name); q = H.recipe(i); f = i // 10 * 10
     if skin and skin != 'body': q['skin'] = next(H.recipe(j)['skin'] for j in range(f, f + 10) if H.ORDER[j] in CAST and H.recipe(j)['skin'][0] == skin)
     return name, i, q, skin in ('', 'body') and name in FIRST
@@ -184,7 +184,7 @@ def sculpt(name):
         [w.look(*x, view) for x in w.sockets(ey)]; had = set(bpy.context.scene.objects); [f() for f in L]; [o.__setitem__('mouth', 1) for o in set(bpy.context.scene.objects) - had]; tag('face-' + ('own' if m == own else m))
     ct = tz - (.1 if q['body'] == 'lobes' else .04); w.slim = q['body'] in ('cone', 'drop') and q['body']; col = 'b' if q['mark'] == 'socks' else 'd'
     for n, t in CREST.items():
-        lost = first and (n == 'Nubs' and q['skin'][0] in ('spikes', 'fur', 'wool', 'down', 'fluff', 'shag', 'scales') or n in ('Tuft', 'Nubs') and q['mark'] == 'socks' or n in ('Feelers', 'Antlers', 'Plumes') and q['eyes'] == 'stalks' or n == 'Antlers' and name == 'Snozzle')   # placed by hand these sank out of sight, or matched the color under them
+        lost = first and (n == 'Nubs' and q['skin'][0] in ('spikes', 'fur', 'wool', 'down', 'fluff', 'shag', 'keeled', 'shimmer') or n in ('Tuft', 'Nubs') and q['mark'] == 'socks' or n in ('Feelers', 'Antlers', 'Plumes') and q['eyes'] == 'stalks' or n == 'Antlers' and name == 'Snozzle')   # placed by hand these sank out of sight, or matched the color under them
         if first and not lost: piece(w.kind, lambda p: H.top(p, t, ct, hw, random.Random(3)))
         elif fam == 'Topknots':
             k_ = .9 if fur > .15 or q['top'] == 'fan' else .72
@@ -291,5 +291,6 @@ if __name__ == '__main__':
     import traceback; av = [a for a in sys.argv[1:] if a != '--quick']; SPP = 6 if '--quick' in sys.argv else SPP; out = av[0]; os.makedirs(out, exist_ok=True)
     for n in av[1:] or CAST:
         if os.path.exists(f'{out}/{n}-extra.webp'): continue
+        if order(n)[2]['skin'][0] in [w[0] for w in H.WORN.values()]: print('Only the phone cuts this skin: python3 bake.py OUT', n); continue
         try: shoot_species(n, out)
         except Exception: print('FAIL', n); traceback.print_exc()

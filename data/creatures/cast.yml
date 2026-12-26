@@ -99,8 +99,8 @@ Bobbins:
     release: launch
     line: Falls over on purpose.
     loved: []
-    skin: Feathers
-    skin_recipe: {kind: plume, size: 0.24}
+    skin: Ruffled
+    skin_recipe: {kind: ruffled}
     body: ball
     eyes: big
     pupil: round
@@ -118,8 +118,8 @@ Bobbins:
     release: launch
     line: Spins twice before sitting down.
     loved: [design]
-    skin: Scales
-    skin_recipe: {kind: scales, size: 0.17}
+    skin: Ridged
+    skin_recipe: {kind: keeled}
     body: square
     eyes: tiny
     pupil: slit
@@ -348,8 +348,8 @@ Peepers:
     release: launch
     line: Counts everything in fives.
     loved: [design, skin]
-    skin: Scales
-    skin_recipe: {kind: scales, size: 0.17}
+    skin: Shimmer
+    skin_recipe: {kind: shimmer}
     body: pear
     eyes: bump
     pupil: slit
@@ -368,8 +368,8 @@ Wobblers:
     release: launch
     line: Gravity is more of a suggestion.
     loved: [design, skin]
-    skin: Scales
-    skin_recipe: {kind: scales, size: 0.17}
+    skin: Jagged
+    skin_recipe: {kind: jagged}
     body: tall
     eyes: pair
     pupil: round
@@ -463,8 +463,8 @@ Wobblers:
     release: launch
     line: Knows everybody. Forgets every name.
     loved: []
-    skin: Soft spikes
-    skin_recipe: {kind: spikes, sp: 0.2, L: 0.15, r: 0.05, tip: d, lean: 0.2}
+    skin: Bristles
+    skin_recipe: {kind: bristles}
     body: pear
     eyes: big
     pupil: round
@@ -483,8 +483,8 @@ Loafers:
     release: launch
     line: Professionally comfortable.
     loved: []
-    skin: Soft spikes
-    skin_recipe: {kind: spikes, sp: 0.2, L: 0.15, r: 0.05, tip: d, lean: 0.2}
+    skin: Twists
+    skin_recipe: {kind: twists}
     body: dome
     eyes: close
     pupil: round
@@ -617,8 +617,8 @@ Drifters:
     release: launch
     line: Afraid of heights. Copes.
     loved: []
-    skin: Scales
-    skin_recipe: {kind: scales, size: 0.17}
+    skin: Shimmer
+    skin_recipe: {kind: shimmer}
     body: ball
     eyes: pair
     pupil: round
@@ -718,8 +718,8 @@ Topknots:
     release: launch
     line: Spent all morning on this.
     loved: []
-    skin: Big plates
-    skin_recipe: {kind: bigscales, size: 0.3}
+    skin: Jagged
+    skin_recipe: {kind: jagged}
     body: egg
     eyes: pair
     pupil: round
@@ -756,8 +756,8 @@ Topknots:
     release: launch
     line: Dressed for a party you did not hear about.
     loved: []
-    skin: Soft spikes
-    skin_recipe: {kind: spikes, sp: 0.2, L: 0.15, r: 0.05, tip: d, lean: 0.2}
+    skin: Twists
+    skin_recipe: {kind: twists}
     body: lobes
     eyes: pair
     pupil: round
@@ -947,8 +947,8 @@ Grinners:
     release: launch
     line: Knows what you did.
     loved: []
-    skin: Feathers
-    skin_recipe: {kind: plume, size: 0.24}
+    skin: Downy
+    skin_recipe: {kind: downy}
     body: loaf
     eyes: wide
     pupil: key
@@ -985,8 +985,8 @@ Grinners:
     release: launch
     line: One tooth. Very proud.
     loved: []
-    skin: Scales
-    skin_recipe: {kind: scales, size: 0.17}
+    skin: Ridged
+    skin_recipe: {kind: keeled}
     body: egg
     eyes: big
     pupil: wide
@@ -1291,8 +1291,8 @@ Bigtails:
     release: launch
     line: Knocks things over with love.
     loved: []
-    skin: Scales
-    skin_recipe: {kind: scales, size: 0.17}
+    skin: Shimmer
+    skin_recipe: {kind: shimmer}
     body: dome
     eyes: pair
     pupil: round
