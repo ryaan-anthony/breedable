@@ -103,3 +103,23 @@ test('The gene list matches specs/genetics.md', () => {
   const name = { color: 'Color (codominant)', pattern: 'Pattern', ink: 'Pattern color', eyes: 'Eyes', crest: 'Crest', tail: 'Tail', size: 'Size', aura: 'Aura' };
   for (const k of G.KEYS) assert.ok(spec.includes(`- ${name[k]}: ${G.SLOTS[k].alleles.map(([n, t]) => n + ' ' + 'CUREL'[t]).join(', ')}\n`), k);
 });
+
+const seeds = s => { const r = G.rng(s); return () => Math.floor(r() * 4294967296); };
+test('GEN-019 every look a first egg can have is equally likely', () => {
+  for (const k of ['color', 'pattern', 'crest', 'tail', 'eyes', 'size']) { const c = {}; for (let i = 0; i < N; i++) { const v = G.shown(G.varied('A', 'x', i), k)[0]; c[v] = (c[v] || 0) + 1; } const l = Object.values(c); l.forEach(v => near(v / N, 1 / l.length, 0.012, k)); assert.ok(l.length > 2); }
+  for (let i = 0; i < 5000; i++) { const g = G.varied('A', 'x', i); for (const k of G.KEYS) for (const n of g.slots[k]) assert.ok(G.tierOf(k, n) < 2); }
+});
+test('GEN-020 the first egg is never a copy of either parent', () => {
+  let copies = 0; for (let i = 0; i < 4000; i++) { const next = seeds(i), a = G.starter('A', 'x', next(), G.HEIRLOOMS[i % 11]), b = G.guide(a, ['y', 'z', 'w'], next), c = G.breed(a, b, G.fresh(a, b, { novel: true }, next, true), { novel: true }); assert.ok(!G.looks(a).some((v, j) => v === G.looks(b)[j])); for (const p of [a, b]) copies += G.alike(c, p, true); } assert.strictEqual(copies, 0);
+});
+test('GEN-020 rerolling never adds mutations and barely moves rare genes', () => {
+  let one = 0, two = 0, rare = 0, plain = 0; for (let i = 0; i < N; i++) { const next = seeds(i), a = G.varied('A', 'x', next()), b = G.varied('A', 'y', next()); a.slots.crest = b.slots.crest = ['Tuft', 'Spire']; const f = G.breed(a, b, next()), g = G.breed(a, b, G.fresh(a, b, {}, next)); one += f.mutated.length > 0; two += g.mutated.length > 0; plain += G.shown(f, 'crest')[0] === 'Spire'; rare += G.shown(g, 'crest')[0] === 'Spire'; }
+  near(two / N, one / N, 0.01, 'mutations'); near(rare / N, plain / N, 0.05, 'hidden Epic showing'); console.log('Spire shows', (plain / N).toFixed(3), 'then', (rare / N).toFixed(3));
+});
+
+test('GEN-020 rerolling never fishes for hidden rare genes', () => {
+  for (const [slot, gene, cover] of [['pattern', 'Stars', 'Plain'], ['crest', 'Spire', 'Tuft'], ['tail', 'Lantern', 'Stub'], ['ink', 'Glow', 'Cream'], ['eyes', 'Silver', 'Hazel']]) {
+    let one = 0, two = 0; for (let i = 0; i < N; i++) { const next = seeds(i), a = all({ color: ['Clay', 'Clay'] }), b = all({ color: ['Fern', 'Sky'], crest: ['Nubs', 'Nubs'], tail: ['Puff', 'Puff'], pattern: ['Spots', 'Spots'] }); b.species = 'y'; a.slots[slot] = [cover, gene]; const has = g => g.slots[slot].includes(gene); one += has(G.breed(a, b, next())); two += has(G.breed(a, b, G.fresh(a, b, {}, next))); }
+    near(two / N, one / N, 0.012, 'carried ' + gene);
+  }
+});

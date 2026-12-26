@@ -17,8 +17,9 @@ class Play
       @me.lock!
       refuse(:already_started) if @me.last_wild_on
       slot, gene = Genetics::HEIRLOOMS.sample(random: SecureRandom)
-      first = egg(genus:, species: species.sample, place: "walk", walk_order: 0, heirloom: true) { |s| s.merge(slot => [ gene, gene ]) }
-      guide = egg(genus:, species: (species - [ first.species ]).sample, owner: nil, released_at: Time.current)
+      first = egg(genus:, species: species.sample, varied: true, place: "walk", walk_order: 0, heirloom: true) { |s| s.merge(slot => [ gene, gene ]) }
+      kind, seed = Genetics.guide(first.slots, first.species, species - [ first.species ])
+      guide = egg(genus:, species: kind, seed:, varied: true, owner: nil, released_at: Time.current)
       @me.update!(last_wild_on: Date.current, guide:)
       [ first ]
     end
@@ -32,7 +33,7 @@ class Play
       first = @me.creatures.where(heirloom: true).order(:created_at).first!
       walkers = @me.creatures.where(place: "walk").count
       room = walkers < Creature::WALKERS
-      child = offspring(first, guide, @me.id, novel: true, hatches_at: Time.current, place: room ? "walk" : "home", walk_order: room ? walkers : nil)
+      child = offspring(first, guide, @me.id, novel: true, once: true, hatches_at: Time.current, place: room ? "walk" : "home", walk_order: room ? walkers : nil)
       @me.update!(guide: nil)
       CountDescendantsJob.perform_later([ child.id ])
       child
@@ -290,10 +291,10 @@ class Play
     ids.map { |i| found[i] }
   end
 
-  def egg(genus:, species:, owner: @me, seed: Genetics.seed, hatches_at: Time.current, **rest)
-    slots = Genetics.wild(seed)
+  def egg(genus:, species:, owner: @me, seed: Genetics.seed, hatches_at: Time.current, varied: false, **rest)
+    slots = varied ? Genetics.varied(seed) : Genetics.wild(seed)
     slots = yield(slots) if block_given?
-    Creature.create!(owner:, genus:, species:, seed:, slots:, version: Genetics::VERSION, hatches_at:, **rest)
+    Creature.create!(owner:, genus:, species:, seed:, slots:, version: varied ? Genetics::VARIED : Genetics::VERSION, hatches_at:, **rest)
   end
 
   # Each new player's first friend earns them an egg. Both are one species, and count as siblings (ONB-004, ONB-006, ONB-007).
@@ -361,8 +362,8 @@ class Play
     [ a ]
   end
 
-  def offspring(a, b, owner_id, novel:, **rest)
-    seed = Genetics.seed
+  def offspring(a, b, owner_id, novel:, once: false, **rest)
+    seed = Genetics.fresh(a.slots, b.slots, a.species, b.species, novel:, once:)
     child = Genetics.breed(a.slots, b.slots, a.species, b.species, seed, novel:)
     Creature.create!(owner_id:, genus: a.genus, species: child[:species], slots: child[:slots], mutated: child[:mutated], seed:, version: Genetics::VERSION, novel:,
       parent_a: a, parent_b: b, generation: [ a.generation, b.generation ].max + 1, **rest)

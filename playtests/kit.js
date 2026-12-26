@@ -38,7 +38,8 @@ const Kit = (() => {
   K.kinds = Object.keys(Art.GENERA);
   K.make = (g, o = {}) => ({ id: ++n, g, face: 'still', mood: rand(1, 6), blink: rand(1, 5), shut: 0, sq: 0, lift: 0, hop: 0, flip: 1, ph: rand(0, 9), parents: [], ...o });
   K.wild = (genus = any(K.kinds), look) => { const h = Math.random() < .45 ? any(G.HEIRLOOMS) : null, g = G.starter(genus, any(Art.GENERA[genus]), seed(), h); if (look) g.slots[look.slot] = [look.name, look.name]; return K.make(g); };
-  K.child = (a, b) => K.make(G.breed(a.g, b.g, seed(), { novel: true }), { parents: [a.id, b.id] });
+  K.offspring = (a, b, o, once) => G.breed(a, b, G.fresh(a, b, o, seed, once), o);
+  K.child = (a, b) => K.make(K.offspring(a.g, b.g, { novel: true }), { parents: [a.id, b.id] });
   // Looks people ask for: things you can see from across the room.
   const DULL = ['Plain', 'None', 'Stub', 'Tuft', 'Puff'];
   K.looks = c => ['color', 'pattern', 'crest', 'tail', 'aura'].flatMap(slot => G.shown(c.g || c, slot).filter(v => !DULL.includes(v)).map(name => ({ slot, name })));

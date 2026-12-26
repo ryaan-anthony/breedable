@@ -108,3 +108,6 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-25: Players will get privacy choices based on their preferences. The choices are still open (PRV-014, PRV-016 and PRV-017 Proposed). Who: Ryan. Why: TBD (Ryan).
 - 2026-12-25: Pip asks if you want to discover others nearby, and yes brings up the phone's Bluetooth prompt. There are other ways to start it for players who ignore Pip (ENC-037, PRV-015). Who: Ryan. Why: some players will just ignore Pip.
 - 2026-12-25: Inspect draws real 3D models instead of wrapping photos around a shape (CRE-017). Who: Claude. Why: Ryan found the old view patchy when orbiting and short on detail when zoomed in. More photos could only have hidden both.
+- 2026-12-25: First eggs are fully random and offspring never pass for a copy of a parent (GEN-019, GEN-020). Who: Ryan. Why: the egg with Pip looked like an exact clone of Pip's.
+- 2026-12-25: The meadow grows when more people are around (ENC-038). Who: Ryan. Why: TBD (Ryan).
+- 2026-12-25: The meadow shows which of your circles has activity (CIR-038). Four looks are drawn, none picked yet. Who: Ryan. Why: a player can be in several circles.

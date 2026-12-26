@@ -148,6 +148,21 @@ class PlayTest < ActiveSupport::TestCase
     assert_equal "revoked", r.reload.status
   end
 
+  test "the first egg and the guide look nothing alike, and neither does the second egg (GEN-019, GEN-020)" do
+    20.times do
+      me = player
+      play = Play.new(me)
+      mine = play.start("Peeper").first
+      guide = me.reload.guide
+      a, b = [ mine, guide ].map { |c| Genetics.looks(c.slots, c.species) }
+      assert a.zip(b).none? { |x, y| x == y }
+      assert_equal [ 2, 2 ], [ mine.version, guide.version ]
+      assert_equal guide.slots, Genetics.varied(guide.seed)
+      c = play.guide_egg
+      [ a, b ].each { |p| assert_not Genetics.alike?(Genetics.looks(c.slots, c.species), p, true) }
+    end
+  end
+
   test "breeding gives each player their own egg and follows every rule (BRD-001 to BRD-011, CIR-034)" do
     a, b, circle, x, y = shared_circle
     r = Play.new(a).ask("breed", x.id, y.id)
