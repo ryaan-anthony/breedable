@@ -1,5 +1,5 @@
 # Putting the server on a machine
-The server is one container beside a Postgres container on one instance, made with the op-works console. A Cloudflare tunnel on the same instance gives it a public address, so no port is open to the internet.
+The server is two containers, the game and its residents, beside a Postgres container on one instance, made with the op-works console. A Cloudflare tunnel on the same instance gives it a public address, so no port is open to the internet.
 
 ## 1. In the console
 1. **Tenant**: create `breedable`, posture **Public** (web access out is built in; nothing comes in).
@@ -23,6 +23,12 @@ Needs Ruby, `gem install kamal -v 2.13.0`, and a GitHub token (classic) with onl
 3. `server/bin/deploy` again. It runs the newest commit of main that passed GitHub's `server` checks.
 4. Check: `https://<APP_HOST>/up` shows a green page.
 
-To go back, give an older commit: `server/bin/deploy <commit>`. Database changes aren't undone.
+To go back, give an older commit: `server/bin/deploy <commit>`. Database changes aren't undone. A commit from before residents won't start them: use the `deploy.yml` of that commit too.
+
+## Residents
+The players run by the game (../residents) start with the server and need no setup. `bin/deploy` makes their key the first time.
+- Replace the key any time: `server/bin/deploy --new-residents-key`. It deploys the newest build too, unless you add a commit. The residents stay the same people.
+- Watch them: `docker logs` on the `breedable-residents` container. Once an hour it writes totals, never names.
+- Stop them: `docker stop` that container. Their creatures, friends and circles stay.
 
 This repository is public, so its GitHub workflows never get a runner on the home network.

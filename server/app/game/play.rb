@@ -70,6 +70,27 @@ class Play
     end
   end
 
+  # A wave, and waving back makes friends. Only to someone in the same meadow, or in answer to a wave (ENC-003).
+  def wave(id)
+    other = Player.find_by(id:) or refuse(:not_found)
+    refuse(:not_found) if other.id == @me.id
+    tx do
+      both(other)
+      refuse(:not_found) if @me.hidden_from?(other)
+      refuse(:already_friends) if @me.friend?(other)
+      back = Wave.live.exists?(from: other, to: @me)
+      refuse(:not_near) unless back || Meadow.together?(@me, other)
+      unless back
+        refuse(:waved_already) if Wave.exists?(from: @me, to: other, sent_at: Wave::AGAIN.ago..)
+        Wave.upsert({ from_id: @me.id, to_id: other.id, sent_at: Time.current }, unique_by: %i[from_id to_id])
+        next { friend: false }
+      end
+      Friendship.create!(Pair.of(@me.id, other.id))
+      Wave.between(@me.id, other.id).delete_all
+      { friend: true }
+    end
+  end
+
   def unfriend(id) = tx { Friendship.where(Pair.of(@me.id, id)).delete_all; Invite.where(from_id: [ @me.id, id ], to_id: [ @me.id, id ]).delete_all }
 
   def block(id)
@@ -79,6 +100,8 @@ class Play
       both(other)
       unfriend(other.id)
       Block.find_or_create_by!(player_id: @me.id, blocked_id: other.id)
+      Wave.between(@me.id, other.id).delete_all
+      Visit.where(guest_id: [ @me.id, other.id ], host_id: [ @me.id, other.id ]).delete_all
       Request.live.where(from_id: [ @me.id, other.id ], to_id: [ @me.id, other.id ]).update_all(status: "revoked")
     end
   end
@@ -102,6 +125,7 @@ class Play
       circle = my_circle(circle_id)
       refuse(:not_friends) unless @me.friend?(friend)
       refuse(:already_member) if friend.in_circle?(circle)
+      @me.update!(asked_at: Time.current)
       Invite.create_or_find_by!(circle:, to: friend) { |i| i.from = @me }
     end
   end
@@ -174,6 +198,7 @@ class Play
       Request.where(offered_id: ours.id, status: "open").where(expires_at: ..Time.current).update_all(status: "expired")
       refuse(:already_asking) if Request.where(offered_id: ours.id, status: "open").exists?
       wait_turn(owner.id) if kind == "breed"
+      @me.update!(asked_at: Time.current)
       Request.create!(kind:, circle:, from: @me, to: owner, offered: ours, wanted: theirs, expires_at: REQUEST_LIFE.from_now)
     end
   end
@@ -253,6 +278,8 @@ class Play
       Membership.where(player_id: @me.id).delete_all
       [ Friendship, PairWait ].each { |m| m.where(low_id: @me.id).or(m.where(high_id: @me.id)).delete_all }
       Block.where(player_id: @me.id).or(Block.where(blocked_id: @me.id)).delete_all
+      Wave.where(from_id: @me.id).or(Wave.where(to_id: @me.id)).delete_all
+      Visit.where(guest_id: @me.id).or(Visit.where(host_id: @me.id)).delete_all
       Creature.where(id: ids).update_all(owner_id: nil, released_at: Time.current, place: "home", circle_id: nil, listed: false, walk_order: nil)
       @me.destroy!
     end

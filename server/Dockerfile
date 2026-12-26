@@ -11,6 +11,10 @@ RUN bundle install && bundle exec bootsnap precompile --gemfile
 
 FROM base
 COPY --from=build /usr/local/bundle /usr/local/bundle
+# The residents play from the same image, in a container of their own.
+COPY --from=node:24-slim /usr/local/bin/node /usr/local/bin/node
+COPY prototype/genetics.js /game/prototype/genetics.js
+COPY residents/*.js /game/residents/
 COPY data/names /game/data/names
 COPY server ./
 RUN useradd -m game && mkdir -p log tmp && chown -R game log tmp db

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -128,9 +128,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "guide_id"
+    t.integer "resident_number"
+    t.datetime "asked_at"
     t.index ["guide_id"], name: "index_players_on_guide_id"
     t.index ["key_digest"], name: "index_players_on_key_digest", unique: true
     t.index ["name"], name: "index_players_on_name", unique: true
+    t.index ["resident_number"], name: "index_players_on_resident_number", unique: true
+    t.index ["seen_at"], name: "index_players_on_seen_at"
   end
 
   create_table "requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -312,6 +316,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "visits", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "guest_id", null: false
+    t.uuid "host_id", null: false
+    t.datetime "leaves_at", null: false
+    t.index ["guest_id"], name: "index_visits_on_guest_id", unique: true
+    t.index ["host_id"], name: "index_visits_on_host_id"
+    t.check_constraint "guest_id <> host_id", name: "visits_not_self"
+  end
+
+  create_table "waves", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "from_id", null: false
+    t.uuid "to_id", null: false
+    t.datetime "sent_at", null: false
+    t.index ["from_id", "to_id"], name: "index_waves_on_from_id_and_to_id", unique: true
+    t.index ["to_id"], name: "index_waves_on_to_id"
+  end
+
   add_foreign_key "blocks", "players"
   add_foreign_key "blocks", "players", column: "blocked_id"
   add_foreign_key "creatures", "circles"
@@ -344,4 +365,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "visits", "players", column: "guest_id"
+  add_foreign_key "visits", "players", column: "host_id"
+  add_foreign_key "waves", "players", column: "from_id"
+  add_foreign_key "waves", "players", column: "to_id"
 end

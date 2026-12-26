@@ -12,11 +12,15 @@ class ApplicationController < ActionController::API
 
   # The app keeps a random key made on first launch. The server stores only its digest (PRV-001, QLT-005).
   def identify
-    @me = authenticate_with_http_token { |key, _| Player.find_by(key_digest: Player.digest(key)) if key.is_a?(String) }
+    number = request.headers["Resident"]
+    @me = if number then Player.find_by(resident_number: number) if number.match?(/\A\d{1,7}\z/) && residents_key?
+    else authenticate_with_http_token { |key, _| Player.find_by(key_digest: Player.digest(key)) if key.is_a?(String) }
+    end
     return render_code(:unknown_player, 401) unless @me
     @me.update_column(:seen_at, Time.current) if @me.seen_at.nil? || @me.seen_at < 5.minutes.ago
   end
 
+  def residents_key? = authenticate_with_http_token { |key, _| Player.resident_key?(key) }
   def visitor = Digest::SHA256.hexdigest("#{Rails.application.secret_key_base}#{Date.current}#{request.remote_ip}").first(20)
   def after = params[:after].is_a?(String) ? params[:after].to_i.clamp(0, 100_000) : 0
   def play = @play ||= Play.new(@me)

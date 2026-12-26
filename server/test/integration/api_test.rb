@@ -45,6 +45,35 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "one replaceable key plays every resident, and only that key (RES-002, RES-016)" do
+    as = ->(k, n, verb, path, **body) { send(verb, "/v1/#{path}", params: body.presence, as: :json, headers: { "Authorization" => "Bearer #{k}", "Resident" => n }.compact); response.status }
+    old, fresh = "r" * 40, "n" * 40
+    assert_equal 401, as[old, nil, :post, "residents"], "no key set, no residents"
+    ENV["RESIDENTS_KEY"] = old
+    assert_equal 401, as["x" * 40, nil, :post, "residents"]
+    2.times { assert_equal 201, as[old, nil, :post, "residents"] }
+    as[old, nil, :get, "residents"]
+    assert_equal [ 1, 2 ], response.parsed_body["numbers"]
+    assert_equal 200, as[old, "1", :get, "me"]
+    who = response.parsed_body["me"]["id"]
+    assert_no_match(/resident|lives_here/, response.body)
+    ENV["RESIDENTS_KEY"] = fresh
+    assert_equal 401, as[old, "1", :get, "me"]
+    assert_equal 200, as[fresh, "1", :get, "me"]
+    assert_equal who, response.parsed_body["me"]["id"], "a new key, the same resident"
+    [ "3", "0", "-1", "1 or 1=1", "" ].each { |n| assert_equal 401, as[fresh, n, :get, "me"], n }
+    key, me = join
+    assert_equal 401, as[key, "1", :get, "me"], "a phone can't play one"
+    assert_equal 401, as[key, nil, :get, "residents"]
+    assert_equal 401, as[fresh, nil, :get, "me"]
+    assert_not Player.find(me["id"]).resident?
+    as[key, nil, :post, "me/start", genus: "Bobbin"]
+    as[key, nil, :get, "meadow"]
+    assert_equal({ "people" => [] }, response.parsed_body)
+  ensure
+    ENV.delete("RESIDENTS_KEY")
+  end
+
   test "hidden genes, keys and family owners never leave the server (GEN-015, COL-010, PRV-004)" do
     a, b, circle, x, y = shared_circle
     x.update!(slots: x.slots.merge("tail" => %w[Stub Lantern], "aura" => %w[None Aurora]))

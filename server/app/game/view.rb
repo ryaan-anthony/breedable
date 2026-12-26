@@ -8,13 +8,23 @@ class View
 
   def world
     friends = Player.where(id: @me.friend_ids).order(:name)
-    { me: { id: @me.id, name: @me.name, started: @me.last_wild_on.present?, guide: @me.guide&.as_seen }, creatures: @me.creatures.order(:walk_order, :created_at).map(&:as_mine), friends: friends.map { |p| person(p) },
+    { me: { id: @me.id, name: @me.name, started: @me.last_wild_on.present?, guide: @me.guide&.as_seen, asked_at: @me.asked_at }, creatures: @me.creatures.order(:walk_order, :created_at).map(&:as_mine), friends: friends.map { |p| person(p) },
       circles: @me.circles.order(:created_at).map { |c| brief(c) }, invites: Invite.where(to: @me).includes(:circle, :from).map { |i| { id: i.id, circle: brief(i.circle), from: person(i.from) } },
       requests: Request.live.where(from: @me).or(Request.live.where(to: @me)).includes(:from, :to, :offered, :wanted).order(:created_at).map { |r| ask(r) },
+      waves: Wave.live.where(to: @me).where.not(from_id: @me.hidden_ids).includes(:from).order(:sent_at).map { |w| person(w.from) },
       blocked: Block.where(player: @me).includes(:blocked).map { |b| person(b.blocked) } }
   end
 
-  def person(p) = { id: p.id, name: p.name }
+  # Players can find out who lives in Breedable (RES-008). Residents are never told who anyone is (RES-015).
+  def person(p) = { id: p.id, name: p.name, **(p.resident? && !@me.resident? ? { lives_here: true } : {}) }
+
+  def meadow
+    all, friends = Meadow.new(@me).people.to_a, @me.friend_ids
+    walkers = Creature.where(owner_id: all.map(&:id), place: "walk").order(:walk_order).group_by(&:owner_id)
+    sent, got = Wave.live.where(from: @me).pluck(:to_id), Wave.live.where(to: @me).pluck(:from_id)
+    { people: all.map { |p| person(p).merge(friend: friends.include?(p.id), waved: got.include?(p.id), you_waved: sent.include?(p.id), showcase: (walkers[p.id] || []).map(&:as_seen)) } }
+  end
+
   def brief(c) = { id: c.id, name: c.name, people: people[c.id].to_i, creatures: residents[c.id].to_i }
   # Everything one member keeps in a circle, a page at a time.
   def member(circle, player_id, after: 0)
@@ -34,12 +44,12 @@ class View
     members = everyone.joins(:player).includes(:player).order(order).offset(after).limit(NEIGHBORS).to_a
     ids = members.map(&:player_id)
     walkers = Creature.where(owner_id: ids, place: "walk").order(:walk_order).group_by(&:owner_id)
-    names = Player.where(id: members.map(&:invited_by_id).compact - hidden).pluck(:id, :name).to_h
+    inviters = Player.where(id: members.map(&:invited_by_id).compact - hidden).to_h { |p| [ p.id, person(p) ] }
     { **brief(circle), more: everyone.count > after + members.size,
-      members: members.map { |m| person(m.player).merge(friend: friends.include?(m.player_id), here: m.player.seen_at.to_i > 6.minutes.ago.to_i, brought_by: names[m.invited_by_id], showcase: (walkers[m.player_id] || []).map(&:as_seen)) },
+      members: members.map { |m| person(m.player).merge(friend: friends.include?(m.player_id), here: m.player.seen_at.to_i > 6.minutes.ago.to_i, brought_by: inviters[m.invited_by_id], showcase: (walkers[m.player_id] || []).map(&:as_seen)) },
       residents: few_each(circle, ids).map { |c| c.as_seen.merge(owner_id: c.owner_id) },
       **table(circle).then { |t| { table: t[:creatures], table_more: t[:more] } },
-      lately: Event.where(circle:).where("player_id is null or player_id not in (?)", hidden.presence || [ SecureRandom.uuid ]).includes(:player).order(created_at: :desc).limit(20).map { |e| { kind: e.kind, who: e.player&.name, species: e.species, at: e.created_at } } }
+      lately: Event.where(circle:).where("player_id is null or player_id not in (?)", hidden.presence || [ SecureRandom.uuid ]).includes(:player).order(created_at: :desc).limit(20).map { |e| { kind: e.kind, who: e.player && person(e.player), species: e.species, at: e.created_at } } }
   end
 
   private
