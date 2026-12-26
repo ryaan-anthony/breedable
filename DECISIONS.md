@@ -111,3 +111,7 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-25: First eggs are fully random and offspring never pass for a copy of a parent (GEN-019, GEN-020). Who: Ryan. Why: the egg with Pip looked like an exact clone of Pip's.
 - 2026-12-25: The meadow grows when more people are around (ENC-038). Who: Ryan. Why: TBD (Ryan).
 - 2026-12-25: The meadow shows which of your circles has activity (CIR-038). Four looks are drawn, none picked yet. Who: Ryan. Why: a player can be in several circles.
+- 2026-12-25: Circle activity looks like options one and two together: circles come alive, and a bubble says what's new (CIR-038). Not the row of buttons along the bottom. Who: Ryan. Why: TBD (Ryan).
+- 2026-12-25: Each circle has its own spot in the meadow, spaced out, always the same, and makes the meadow grow (CIR-039). Who: Ryan. Why: TBD (Ryan).
+- 2026-12-25: Residents, players run by the game, are a core part of Breedable, not a beta stopgap (specs/residents.md). They run outside the server as their own clients, and are the only ones who can appear without being near. Replaces "only real people" (ONB-011). Who: Ryan. Why: keep the game entertaining and growing long before adoption takes over.
+- 2026-12-25: Still open: whether a player can find out that someone is a resident (RES-008). Ryan asked for no way to tell; Claude advised against it because many players are children. Who: open.

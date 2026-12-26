@@ -36,4 +36,5 @@ Status: Agreed, except CIR-022 and CIR-027–CIR-030 Proposed. Names: PRV-006. N
 - CIR-027 Proposed: Inviter and circle get rewards when newcomers stay active.
 - CIR-028 Proposed: Gifting and helping earn the giver standing and rewards. Gift limits: TRD-004.
 - CIR-029 Proposed: Vote-out exists only on a circle's member list, per member, behind a confirm (Agreed). The friends list has no vote-out. Vote-out requires a majority or quorum of active members and has a cost or cooldown for the circle (example: temporary health dip). A removed member keeps their creatures; they return to the member's collection.
-- CIR-038 Agreed: In the meadow, a player can see which of their circles has activity without going in. How it looks is still Ryan's to pick.
+- CIR-038 Agreed: In the meadow, a circle with activity glows, creatures pop up out of it, and a bubble says what's new. A number counts what is waiting for the player (offers and asks), and stays until they answer. Other news (someone joined, something new on the table) is forgotten after a visit. A quiet circle snoozes. Pointers at the screen edge show the same for circles out of view. No row of circle buttons.
+- CIR-039 Agreed: Each circle has its own spot in the meadow, picked at random, far from the others, and always the same. Each one makes the meadow grow as much as a person does (ENC-038).

@@ -1,7 +1,7 @@
 # Encounters and friends
 Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030–ENC-038 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
 
-- ENC-001 Agreed: The meadow is the only place to meet someone nearby. BLE proximity in the same room puts them in your meadow, and you in theirs. A passing encounter disappears from both within a few hours unless you become friends. Hours TBD. There is no encounters list.
+- ENC-001 Agreed: The meadow is the only place to meet someone nearby. Residents are there too (RES-001). BLE proximity in the same room puts them in your meadow, and you in theirs. A passing encounter disappears from both within a few hours unless you become friends. Hours TBD. There is no encounters list.
 - ENC-002 Agreed: A person in the meadow shows only generated name and creatures. No location or distance.
 - ENC-003 Agreed: The only way forward from an encounter is a wave. The other player is notified, and waving back makes them friends. A wave with no answer fades quietly, and nobody is told. Waves happen only out in the meadow, never at home or in a circle; one that arrives while you're away waits outside. The same person can't keep waving at someone who doesn't answer.
 - ENC-035 Agreed: Tapping any creature brings up what can be done with it. Your follower: take the lead, inspect, send home. Your leader: inspect. A stranger's: inspect, wave. A friend's in the same room: swap, make an egg, inspect, invite to a circle (one they aren't in, or a new one).
@@ -14,7 +14,7 @@ Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030�
 - ENC-006 Agreed: Each player shows a 3-creature showcase. The heirloom starter is first by default.
 - ENC-007 Agreed: Passing someone marks the genes on their showcase as spotted in your gene book (COL-011). That is the whole reward. Friendship uses ENC-003 or ENC-004 only.
 - ENC-008 MUST: BLE broadcasts and QR payloads use short-lived rotating server-signed tokens, never the player ID. The server resolves tokens.
-- ENC-038 Agreed: The meadow grows with the people in it, so everyone keeps the same room, and eases back when they leave. It never shrinks past the player or their circles.
+- ENC-038 Agreed: The meadow grows with the people and circles in it, so everyone keeps the same room, and eases back when they leave. It never shrinks past the player or their circles.
 - ENC-009 MUST: People in the meadow are capped at school scale. Cap TBD.
 - ENC-014 MUST: Encounters run only while the app is in the foreground.
 - ENC-015 Deferred: Background passive passes are an experiment. Not in the product yet.
