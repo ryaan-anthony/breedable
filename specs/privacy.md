@@ -1,5 +1,5 @@
 # Privacy and identity
-Audience includes children under 13. Design to COPPA. Status: Agreed, except PRV-009 and PRV-010 Deferred, and PRV-014–PRV-017 Proposed.
+Audience includes children under 13. Design to COPPA. Status: Agreed, except PRV-009 and PRV-010 Deferred, and PRV-014, PRV-016 and PRV-017 Proposed.
 
 - PRV-001 MUST: No sign-up. The app generates a random player ID on first launch.
 - PRV-002 MUST: Store the ID in Keychain (iOS) and Block Store (Android) so a reinstall restores the player.
@@ -17,6 +17,6 @@ Audience includes children under 13. Design to COPPA. Status: Agreed, except PRV
 
 ## Who can see me
 - PRV-014 Proposed: One setting with three choices. Everyone nearby. Friends only: strangers never see you, and you don't see them. Hidden: nobody sees you, Bluetooth is off, and My code still works.
-- PRV-015 Proposed: New players start on Friends only. After the guide's lesson the app asks once, in plain words, with neither answer pushed.
+- PRV-015 Agreed: Discovery starts off. Until the player says yes (ENC-037), nobody nearby sees them and they see nobody. Saying no is as easy as saying yes.
 - PRV-016 Proposed: Strangers see your creature, not your name. Names show once you are friends, which makes it harder to recognize the same stranger from day to day. A distinctive creature can still give someone away.
 - PRV-017 Proposed: Changing the setting works at once, on both sides: you leave the meadow of anyone who should no longer see you. Nobody is told.
