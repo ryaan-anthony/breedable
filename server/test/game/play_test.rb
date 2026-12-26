@@ -87,7 +87,7 @@ class PlayTest < ActiveSupport::TestCase
     i = Play.new(b).invite(circle.id, c.id)
     refused(:not_found) { Play.new(a).accept_invite(i.id, a.creatures.first.id) }
     Play.new(c).accept_invite(i.id, creature(c).id)
-    assert_equal b.name, View.new(a).circle(circle)[:members].find { |m| m[:id] == c.id }[:brought_by]
+    assert_equal b.name, View.new(a).circle(circle)[:members].find { |m| m[:id] == c.id }[:brought_by][:name]
     assert_not a.friend?(c)
     refused(:already_member) { Play.new(b).invite(circle.id, a.id) if befriend(a, b) }
   end

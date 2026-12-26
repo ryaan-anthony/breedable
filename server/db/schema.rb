@@ -129,6 +129,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_010000) do
     t.datetime "updated_at", null: false
     t.uuid "guide_id"
     t.integer "resident_number"
+    t.datetime "asked_at"
     t.index ["guide_id"], name: "index_players_on_guide_id"
     t.index ["key_digest"], name: "index_players_on_key_digest", unique: true
     t.index ["name"], name: "index_players_on_name", unique: true

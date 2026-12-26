@@ -42,7 +42,7 @@ function match(circle, me, p, may = () => true) {
   return out.sort((x, y) => y[0] - x[0]).slice(0, 3).map(([, offered, wanted]) => ({ offered, wanted }));
 }
 
-// Offspring that began in the last day, its own and those with someone else.
-const lately = (me, now) => me.creatures.filter(c => c.generation > 0 && now - Date.parse(c.hatches_at) < 864e5 || !c.hatched && c.place !== 'wild').length;
+// Offspring that began in the last day, its own and those with someone else, and one it is still asking for.
+const lately = (me, now) => me.requests.filter(r => r.mine && r.kind === 'breed').length + me.creatures.filter(c => c.generation > 0 && now - Date.parse(c.hatches_at) < 864e5 || !c.hatched && c.place !== 'wild').length;
 
 module.exports = { worth, odd, spare, pairs, answer, wish, match, ready, lately };

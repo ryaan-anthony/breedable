@@ -24,14 +24,18 @@ class Meadow
 
   private
 
+  ONE_AT_A_TIME = 7_310_011 # two meadows filling at once could each wait for the other's guests
+
   # Whoever is playing right now comes first, so a wave is often answered soon.
   def fill
-    Visit.where(leaves_at: ..Time.current).delete_all
-    return if @me.last_wild_on.nil?
+    limit = @me.resident? ? COMPANY : GUESTS
+    return if @me.last_wild_on.nil? || @me.guide_id || Visit.now.where(host_id: @me.id).count >= limit # Pip teaches first (ONB-011)
     ApplicationRecord.transaction do
       @me.lock!
+      ApplicationRecord.connection.execute("select pg_advisory_xact_lock(#{ONE_AT_A_TIME})")
+      Visit.where(leaves_at: ..Time.current).delete_all
       next if Visit.exists?(guest_id: @me.id)
-      room = (@me.resident? ? COMPANY : GUESTS) - Visit.where(host_id: @me.id).count
+      room = limit - Visit.where(host_id: @me.id).count
       free.order(Arel.sql("(seen_at > now() - interval '10 minutes') desc nulls last, random()")).limit(room).lock("FOR UPDATE SKIP LOCKED").pluck(:id).each { |id| welcome(id) } if room > 0
     end
   end

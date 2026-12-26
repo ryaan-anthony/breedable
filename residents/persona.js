@@ -9,7 +9,7 @@ const PACES = [
   { kind: 'keen', share: .1, visits: [5, 9], stay: [8, 25], glance: [2, 12], reply: [1, 25], eggs: [1, 3], fuzzy: 4 }];
 
 const hash = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); return (h ^ h >>> 16) >>> 0; };
-const dayOf = now => Math.floor(now / 864e5);
+const dayOf = (p, now) => Math.floor((now + p.zone * 3600e3) / 864e5);   // its own day, which turns over while it sleeps
 
 function persona(i) {
   const r = G.rng(hash(`resident ${i}`)), rand = (a, b) => a + r() * (b - a), any = l => l[Math.floor(r() * l.length)];
@@ -18,9 +18,9 @@ function persona(i) {
 }
 
 // Today's appetite for eggs. Some days it doesn't feel like it.
-const eggsToday = (p, now) => { const [lo, hi] = p.eggs; return lo + hash(`eggs ${p.i} ${dayOf(now)}`) % (hi - lo + 1); };
+const eggsToday = (p, now) => { const [lo, hi] = p.eggs; return lo + hash(`eggs ${p.i} ${dayOf(p, now)}`) % (hi - lo + 1); };
 // Nobody is pestered: each person has one day in so many when this one may bother them. Worked out, not remembered, so a restart can't forget it (RES-018).
-const theirDay = (p, id, every, now) => (dayOf(now) + hash(`${p.i} ${id}`)) % every === 0;
+const theirDay = (p, id, every, now) => (dayOf(p, now) + hash(`${p.i} ${id}`)) % every === 0;
 
 // Hours of the day are the resident's own, somewhere in America to begin with.
 const hourFor = (p, now) => (new Date(now).getUTCHours() + new Date(now).getUTCMinutes() / 60 + p.zone + 24) % 24;
@@ -30,4 +30,4 @@ const waking = (p, t, random = Math.random) => { for (let n = 0; n < 200 && !awa
 // When it next sits down to play: spread over the hours it is awake.
 const nextVisit = (p, now, random = Math.random) => waking(p, now + (p.bed - p.up) / p.visits * 3600e3 * (.4 + random() * 1.2), random);
 
-module.exports = { persona, awake, waking, nextVisit, eggsToday, theirDay, hourFor, PACES, GENERA };
+module.exports = { persona, awake, waking, nextVisit, eggsToday, theirDay, dayOf, hourFor, PACES, GENERA };

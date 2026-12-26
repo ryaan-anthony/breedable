@@ -23,7 +23,7 @@ Needs Ruby, `gem install kamal -v 2.13.0`, and a GitHub token (classic) with onl
 3. `server/bin/deploy` again. It runs the newest commit of main that passed GitHub's `server` checks.
 4. Check: `https://<APP_HOST>/up` shows a green page.
 
-To go back, give an older commit: `server/bin/deploy <commit>`. Database changes aren't undone.
+To go back, give an older commit: `server/bin/deploy <commit>`. Database changes aren't undone. A commit from before residents won't start them: use the `deploy.yml` of that commit too.
 
 ## Residents
 The players run by the game (../residents) start with the server and need no setup. `bin/deploy` makes their key the first time.

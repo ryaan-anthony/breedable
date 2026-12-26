@@ -125,6 +125,7 @@ class Play
       circle = my_circle(circle_id)
       refuse(:not_friends) unless @me.friend?(friend)
       refuse(:already_member) if friend.in_circle?(circle)
+      @me.update!(asked_at: Time.current)
       Invite.create_or_find_by!(circle:, to: friend) { |i| i.from = @me }
     end
   end
@@ -197,6 +198,7 @@ class Play
       Request.where(offered_id: ours.id, status: "open").where(expires_at: ..Time.current).update_all(status: "expired")
       refuse(:already_asking) if Request.where(offered_id: ours.id, status: "open").exists?
       wait_turn(owner.id) if kind == "breed"
+      @me.update!(asked_at: Time.current)
       Request.create!(kind:, circle:, from: @me, to: owner, offered: ours, wanted: theirs, expires_at: REQUEST_LIFE.from_now)
     end
   end

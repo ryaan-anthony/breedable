@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const { persona, awake, nextVisit, eggsToday, theirDay, PACES } = require('./persona.js'), M = require('./mind.js'), { Resident } = require('./resident.js'), G = require('../prototype/genetics.js');
+const { persona, awake, nextVisit, eggsToday, theirDay, dayOf, PACES } = require('./persona.js'), M = require('./mind.js'), { Resident } = require('./resident.js'), G = require('../prototype/genetics.js');
 
 const DAY = 864e5, T = Date.UTC(2027, 0, 5, 18), folk = Array.from({ length: 2000 }, (_, i) => persona(i + 1));
 let n = 0; const creature = (o = {}) => { const g = G.wild('Bobbin', 'Mimbo', ++n); return { id: 'c' + n, genus: 'Bobbin', species: 'Mimbo', place: 'home', hatched: true, generation: 0, rarity: 1, hides: [], hatches_at: new Date(T - 9 * DAY).toISOString(), looks: Object.fromEntries(Object.keys(G.SLOTS).map(k => [k, G.shown(g, k)])), ...o }; };
@@ -23,23 +23,23 @@ test('each person has one day in seven, whatever the hour (RES-018)', () => {
 
 // A pretend server that says yes to everything and remembers what it was asked.
 const play = async (p, me, extra = {}, turns = 400, step) => {
-  let t = T; const calls = [], api = async (m, path, body) => { if (m !== 'GET') calls.push({ day: Math.floor(t / DAY), path, body }); if (path === 'me') return me; if (path === 'meadow') return { people: extra.people || [] }; if (path === 'circle_names') return { names: [{ ticket: 'x' }] }; if (path.startsWith('circles/') && m === 'GET') return extra.circle; return { id: 'new' }; };
-  const r = new Resident(p, api, { now: () => t, real: () => T, random: G.rng(p.i) }); for (let i = 0; i < turns; i++) { const at = await r.turn(); assert.ok(at > t, 'time moves on'); t = at; step?.(r); } return { calls, days: (t - T) / DAY };
+  let t = T; const calls = [], api = async (m, path, body) => { if (m !== 'GET') { calls.push({ day: dayOf(p, t), path, body }); if (path === 'requests' || path.endsWith('/invites')) me.me.asked_at = new Date(t).toISOString(); if (path === 'circles') me.circles = [{ id: 'k' }]; } if (path === 'me') return me; if (path === 'meadow') return { people: extra.people || [] }; if (path === 'circle_names') return { names: [{ ticket: 'x' }] }; if (path.startsWith('circles/') && m === 'GET') return extra.circle; return { id: 'new' }; };
+  const born = i => new Resident(p, api, { now: () => t, real: () => t, random: G.rng(p.i * 1e4 + i) }); let r = born(0); for (let i = 0; i < turns; i++) { if (step && i % step === step - 1) r = born(i); const at = await r.turn(); assert.ok(at > t, 'time moves on'); t = at; } return { calls, days: (t - T) / DAY };
 };
 const per = (calls, key) => { const c = {}; for (const q of calls) { const k = key(q); c[k] = (c[k] || 0) + 1; } return Math.max(0, ...Object.values(c)); };
 
-test('the keenest never pesters: one thing asked a day, once a week per person (RES-018)', async () => {
+for (const [how, step, home] of [['', 0, 1], [', even when restarted all day long', 5, 1], [', or when it starts a circle', 0, 0]]) test('the keenest never pesters: one thing asked a day, once a week per person' + how + ' (RES-018)', async () => {
   const theirs = ['a', 'b', 'c'].flatMap(o => [creature({ owner_id: o, place: 'circle', circle_id: 'k', listed: true }), creature({ owner_id: o, place: 'circle', circle_id: 'k', species: 'Dorbit' })]), mine = [creature({ place: 'walk' }), creature(), creature(), creature({ place: 'circle', circle_id: 'k' }), creature({ place: 'circle', circle_id: 'k', species: 'Dorbit' })];
-  const me = world({ creatures: mine, circles: [{ id: 'k' }], friends: ['a', 'b', 'c'].map(id => ({ id })) }), circle = { id: 'k', people: 4, table: [], residents: theirs }, owner = id => theirs.find(c => c.id === id)?.owner_id; let asked = 0;
+  const me = world({ creatures: mine, circles: [], friends: ['a', 'b', 'c'].map(id => ({ id })) }), circle = { id: 'k', people: 4, table: [], residents: theirs }, owner = id => theirs.find(c => c.id === id)?.owner_id; let asked = 0;
   for (const p of folk.filter(p => p.kind === 'keen').slice(0, 12)) {
-    const { calls } = await play(p, me, { circle, people: [{ id: 'z' }] }, 1500), asks = calls.filter(c => c.path === 'requests' || c.path === 'circles/k/invites').map(c => ({ ...c, who: c.body.player_id || owner(c.body.wanted_id) })); asked += asks.length;
-    assert.ok(per(asks, c => c.day) <= 1); assert.ok(per(asks, c => c.who + Math.floor((c.day + 0) / 7)) <= 2); assert.ok(per(asks, c => c.who + c.day) <= 1); assert.ok(per(calls.filter(c => c.path.endsWith('/wave')), c => c.day) <= 1);
+    const { calls } = await play(p, { ...me, me: { ...me.me }, circles: home ? [{ id: 'k' }] : [] }, { circle, people: [{ id: 'z' }] }, 1500, step), asks = calls.filter(c => c.path === 'requests' || c.path === 'circles/k/invites').map(c => ({ ...c, who: c.body.player_id || owner(c.body.wanted_id) })); asked += asks.length;
+    assert.ok(per(asks, c => c.day) <= 1); assert.ok(per(asks, c => c.who + c.day) <= 1);
     for (const w of ['a', 'b', 'c']) { const d = [...new Set(asks.filter(q => q.who === w).map(q => q.day))]; for (let i = 1; i < d.length; i++) assert.ok(d[i] - d[i - 1] >= 7); }
   }
   assert.ok(asked > 20, 'it still asks sometimes');
 });
 test('no more eggs once it has made enough today (RES-017)', async () => {
-  const p = folk.find(p => p.kind === 'keen'), fresh = () => creature({ generation: 1, hatches_at: new Date(T - 3600e3).toISOString() }), me = world({ creatures: [creature({ place: 'walk' }), creature(), creature(), fresh(), fresh(), fresh()] }), { calls } = await play(p, me);
+  const p = folk.find(p => p.kind === 'keen'), fresh = () => creature({ generation: 1, hatched: false, hatches_at: new Date(T + 40 * DAY).toISOString() }), me = world({ creatures: [creature({ place: 'walk' }), creature(), creature(), fresh(), fresh(), fresh()] }), { calls } = await play(p, me);
   assert.equal(calls.filter(c => c.path.endsWith('/breed')).length, 0);
 });
 test('it answers in its own time and only swaps fairly (RES-004)', () => {

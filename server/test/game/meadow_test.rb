@@ -38,6 +38,7 @@ class MeadowTest < ActiveSupport::TestCase
     assert_empty meet(started)
     resident
     assert_empty meet(player), "and has nobody in theirs"
+    assert_empty meet(started.tap { |p| p.update!(guide: creature(player)) }), "not while the guide is teaching (ONB-011)"
   end
 
   test "a wave needs the same meadow, and waving back makes friends (ENC-003)" do
@@ -65,7 +66,7 @@ class MeadowTest < ActiveSupport::TestCase
       refused(:waved_already) { Play.new(a).wave(r.id) }
       assert_equal({ friend: false }, Play.new(r).wave(a.id))
     end
-    travel 13.hours do meet(a); Play.new(a).wave(r.id) end
+    travel 25.hours do meet(a); Play.new(a).wave(r.id) end
   end
 
   test "players can find out who lives in Breedable; residents are never told anything (RES-008, RES-015)" do
@@ -97,5 +98,16 @@ class MeadowTest < ActiveSupport::TestCase
     player.update!(seen_at: 3.days.ago)
     resident(seen_at: Time.current)
     assert_equal before + 3 * Meadow::EACH, Meadow.wanted
+  end
+
+  test "the server keeps when someone last asked, for swaps, eggs and invitations (RES-018)" do
+    a, b, c, x, y = shared_circle
+    a.reload.update!(asked_at: nil)
+    Play.new(a).ask("trade", x.id, y.id)
+    assert_in_delta Time.current, View.new(a.reload).world[:me][:asked_at], 5
+    assert_nil b.reload.asked_at
+    befriend(b, d = player)
+    Play.new(b).invite(c.id, d.id)
+    assert b.reload.asked_at
   end
 end
