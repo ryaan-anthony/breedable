@@ -85,9 +85,9 @@
   }
   // How much detail this phone can draw, from .3 to 1. It goes by the middle of many frames, so one hiccup changes nothing. Three steps down that don't help are undone: then the phone isn't short of power, it just runs at a slower beat.
   function pacer() {
-    let t = [], skip = 12, from = null, stay = false, good = 0, wait = 5, rose = false; const me = { ease: 1, visit() { t = []; skip = 12; stay = false; from = null; good = 0; }, tick(ms) {
+    let t = [], skip = 12, from = null, stay = 0, good = 0, wait = 5, rose = false; const me = { ease: 1, visit() { if (from) me.ease = from.ease; t = []; skip = 12; stay = 0; from = null; good = 0; }, tick(ms) {
       if (skip > 0) { skip--; return false; } t.push(ms); const sum = t.reduce((a, b) => a + b, 0); if (t.length < 24 && !(t.length > 6 && sum > 900)) return false; const mid = t.sort((a, b) => a - b)[t.length >> 1], was = me.ease; t = [];
-      if (mid > 25) { good = 0; if (stay) return false; if (from && from.steps > 2 && mid > from.ms * .9) { me.ease = from.ease; from = null; stay = true; } else if (me.ease > .3) { from ??= { ease: me.ease, ms: mid, steps: 0 }; from.steps++; if (rose) wait = Math.min(80, wait * 3); rose = false; me.ease = Math.max(.3, me.ease * clamp(Math.sqrt(20 / mid), .45, .85)); } }
+      if (mid > 25) { good = 0; if (stay && mid < stay * 1.5) return false; stay = 0; if (from && from.steps > 2 && mid > from.ms * .9) { me.ease = from.ease; from = null; stay = mid; } else if (me.ease > .3) { from ??= { ease: me.ease, ms: mid, steps: 0 }; from.steps++; if (rose) wait = Math.min(80, wait * 3); rose = false; me.ease = Math.max(.3, me.ease * clamp(Math.sqrt(20 / mid), .45, .85)); } }
       else { from = null; if (mid < 17.5 && me.ease < 1 && ++good >= wait) { good = 0; rose = true; me.ease = Math.min(1, me.ease * 1.2); } } return me.ease !== was; } }; return me;
   }
   const pace = pacer(), SUN = 1024;
