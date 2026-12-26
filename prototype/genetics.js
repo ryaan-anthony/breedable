@@ -57,9 +57,20 @@
     return { genus, species, slots, seed, version: VERSION };
   }
 
-  // A starter is a wild creature that shows its owner's heirloom and always passes it on.
+  // A first egg gives every Common and Uncommon look the same chance to show, so no two players start alike (GEN-019).
+  // In a wild roll the dominant looks win too often. The second gene is a wild roll that can't cover the first. Auras stay special.
+  function varied(genus, species, seed) {
+    const r = rng(seed), slots = {};
+    for (const k of KEYS) {
+      const list = SLOTS[k].alleles.filter(a => WILD_WEIGHT[a[1]] > 0), see = k === 'aura' ? roll(k, WILD_WEIGHT, r) : list[Math.floor(r() * list.length)][0], other = roll(k, WILD_WEIGHT, r);
+      slots[k] = [see, rank(k, other) < rank(k, see) ? see : other];
+    }
+    return { genus, species, slots, seed, version: VERSION };
+  }
+
+  // A starter also shows its owner's heirloom and always passes it on.
   function starter(genus, species, seed, heirloom) {
-    const g = wild(genus, species, seed);
+    const g = varied(genus, species, seed);
     if (heirloom) g.slots[heirloom.slot] = [heirloom.name, heirloom.name];
     return g;
   }
@@ -101,6 +112,22 @@
     return { genus: first.genus, species, slots, seed, version: VERSION, novel, boost, mutated };
   }
 
+  // What anyone notices first: shape, body color, pattern, crest and tail.
+  const looks = g => [g.species, shown(g, 'color')[0], shown(g, 'pattern')[0] + (shown(g, 'pattern')[0] === 'Plain' ? '' : shown(g, 'ink')[0]), shown(g, 'crest')[0], shown(g, 'tail')[0]];
+  // Two creatures pass for copies when they share a shape and body color, or nearly everything else.
+  function alike(a, b, strict) { const x = looks(a), y = looks(b), n = x.filter((v, i) => v !== y[i]).length; return n < 2 || (x[0] === y[0] && x[1] === y[1] && (strict || n < 3)); }
+  // The guide's creature: one that shares none of those looks with yours, so your offspring is clearly a mix.
+  function guide(first, species, next) { let g, n = 0; const x = looks(first); do g = starter(first.genus, species[Math.floor(next() / 4294967296 * species.length)], next(), null); while (n++ < 80 && looks(g).some((v, i) => v === x[i])); return g; }
+  // Picks the seed for an egg. If the offspring passes for a copy of a parent, roll again, a few times at most (GEN-020).
+  // A second roll can't bring a mutation or change which Rare or better genes show, and parents who look alike get their first roll, so this can't be used to fish for rare genes.
+  // once: the egg with the guide, one per player. It is held to more, with more tries, and never has its parent's shape and body color together.
+  function fresh(first, second, opts, next, once = false) {
+    const seed = next(), one = breed(first, second, seed, opts);
+    const tries = once ? 400 : 12, rare = g => visibleSlots(g).flatMap(k => shown(g, k).filter(n => tierOf(k, n) > 1)).join(), good = c => (once || (!c.mutated.length && rare(c) === rare(one))) && !alike(c, first, once) && !alike(c, second, once);
+    if (!once && (one.mutated.length || alike(first, second))) return seed;
+    for (let s = seed, c = one, n = 0; ; s = next(), c = breed(first, second, s, opts)) { if (good(c)) return s; if (++n > tries) return seed; }
+  }
+
   // Where each visible look came from, and which hidden genes it gives away (GEN-015).
   function story(first, second, child) {
     return visibleSlots(child).map(slot => {
@@ -133,7 +160,7 @@
     return n;
   }
 
-  const api = { VERSION, TIERS, MUTATION, NOVELTY, SLOTS, KEYS, HEIRLOOMS, rng, wild, starter, shown, hidden,
+  const api = { VERSION, TIERS, MUTATION, NOVELTY, SLOTS, KEYS, HEIRLOOMS, rng, wild, varied, starter, looks, alike, guide, fresh, shown, hidden,
     visibleSlots, rarity, breed, story, related, cooldown, variants, tierOf, rank };
   if (typeof module !== 'undefined') module.exports = api; else root.Genetics = api;
 })(typeof self !== 'undefined' ? self : this);

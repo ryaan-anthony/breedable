@@ -46,6 +46,17 @@ module Genetics
     KEYS.to_h { |k| [ k, [ roll(k, WILD_WEIGHT, r), roll(k, WILD_WEIGHT, r) ] ] }
   end
 
+  # A first egg gives every Common and Uncommon look the same chance to show (GEN-019).
+  def varied(seed)
+    r = rng(seed)
+    KEYS.to_h do |k|
+      list = SLOTS[k]["alleles"].select { |_, t| WILD_WEIGHT[t] > 0 }
+      see = k == "aura" ? roll(k, WILD_WEIGHT, r) : list[(r.call * list.size).floor][0]
+      other = roll(k, WILD_WEIGHT, r)
+      [ k, [ see, rank(k, other) < rank(k, see) ? see : other ] ]
+    end
+  end
+
   def breed(first, second, first_species, second_species, seed, novel: false)
     r = rng(seed)
     mutated = []
@@ -65,6 +76,47 @@ module Genetics
     { slots:, mutated:, species: r.call < 0.5 ? first_species : second_species }
   end
 
+  # What anyone notices first: shape, body color, pattern, crest and tail.
+  def looks(slots, species)
+    pattern = shown(slots, "pattern")[0]
+    [ species, shown(slots, "color")[0], pattern == "Plain" ? pattern : pattern + shown(slots, "ink")[0], shown(slots, "crest")[0], shown(slots, "tail")[0] ]
+  end
+
+  # Two creatures pass for copies when they share a shape and body color, or nearly everything else.
+  def alike?(a, b, strict = false)
+    n = a.zip(b).count { |x, y| x != y }
+    n < 2 || (a[0] == b[0] && a[1] == b[1] && (strict || n < 3))
+  end
+
+  # The guide's creature: one that shares none of those looks with the player's. Returns its species and seed.
+  def guide(slots, species, others, pick: method(:seed))
+    mine = looks(slots, species)
+    81.times do |i|
+      kind = others[(pick.call / 4294967296.0 * others.size).floor]
+      s = pick.call
+      return [ kind, s ] if i == 80 || looks(varied(s), kind).zip(mine).none? { |x, y| x == y }
+    end
+  end
+
+  # Picks the seed for an egg. If the offspring passes for a copy of a parent, roll again, a few times at most (GEN-020).
+  # A second roll can't bring a mutation or change which Rare or better genes show, and parents who look alike get their first roll, so this can't be used to fish for rare genes.
+  # once: the egg with the guide, one per player. It is held to more, with more tries, and never has its parent's shape and body color together.
+  def fresh(first, second, first_species, second_species, novel: false, once: false, pick: method(:seed))
+    a, b = looks(first, first_species), looks(second, second_species)
+    kept = s = pick.call
+    child = breed(first, second, first_species, second_species, s, novel:)
+    rare = ->(slots) { seen(slots).select { |k, n| tier(k, n) > 1 } }
+    first_rares = rare.(child[:slots])
+    return kept if !once && (child[:mutated].any? || alike?(a, b))
+    (once ? 401 : 13).times do
+      c = looks(child[:slots], child[:species])
+      return s if (once || (child[:mutated].empty? && rare.(child[:slots]) == first_rares)) && !alike?(c, a, once) && !alike?(c, b, once)
+      s = pick.call
+      child = breed(first, second, first_species, second_species, s, novel:)
+    end
+    kept
+  end
+
   # What anyone can see: one allele, or two when both colors show (GEN-005).
   def shown(slots, slot)
     hi, lo = slots[slot].sort_by { |n| rank(slot, n) }
@@ -72,5 +124,6 @@ module Genetics
   end
 
   def hides?(slots, slot) = shown(slots, slot).size == 1 && slots[slot].uniq.size == 2
-  def rarity(slots) = KEYS.reject { |k| k == "ink" && shown(slots, "pattern") == [ "Plain" ] }.flat_map { |k| shown(slots, k).map { |n| tier(k, n) } }.max
+  def seen(slots) = KEYS.reject { |k| k == "ink" && shown(slots, "pattern") == [ "Plain" ] }.flat_map { |k| shown(slots, k).map { |n| [ k, n ] } }
+  def rarity(slots) = seen(slots).map { |k, n| tier(k, n) }.max
 end
