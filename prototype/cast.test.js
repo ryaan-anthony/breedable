@@ -8,6 +8,10 @@ test('the app, the server and the cast list hold the same 71, in ten families', 
   assert.deepEqual(app, server); const sorted = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v].sort()])); assert.deepEqual(sorted(app), sorted(cast));
   assert.equal(all.length, 71); assert.equal(new Set(all).size, 71); assert.equal(Object.keys(app).length, 10); for (const l of Object.values(app)) assert.ok(l.length > 1);
 });
+test('every body wears the skin its recipe says, and no two in a family share one (CRE-012)', async () => {
+  const page = { Genetics: {}, matchMedia: () => ({}) }; new Function('self', 'matchMedia', read('world/dress.js') + read('world/look.js'))(page, page.matchMedia); const said = Object.fromEntries([...read('data/creatures/cast.yml').matchAll(/^  (\w+):\n(?:    .*\n)*?    skin_recipe: \{kind: (\w+)/gm)].map(m => [m[1], m[2]]));
+  for (const l of Object.values(app)) assert.equal(new Set(l.map(s => said[s])).size, l.length); for (const s of all) { const b = fs.readFileSync(root(`prototype/model/${s}.bin`)), m = await page.Look.unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), () => false); assert.equal(m.kind, said[s], s); assert.ok(page.Dress.SKINS[m.kind], m.kind); }
+});
 test('residents know every family', () => assert.deepEqual([...require('../residents/persona.js').GENERA].sort(), Object.keys(app).sort()));
 test('every creature has its pictures and its model, and the app stays small', () => {
   let size = 0; for (const s of all) for (const f of [...['light', 'code', 'extra'].map(k => `prototype/creatures/${s}-${k}.webp`), `prototype/model/${s}.bin`]) { assert.ok(fs.existsSync(root(f)), `${f} is missing`); size += fs.statSync(root(f)).size; } assert.ok(size < 90e6, `${size} bytes`);

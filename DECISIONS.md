@@ -125,3 +125,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-26: The player's key is in the Keychain on iPhone and in the app's private storage on Android for now. Block Store, which survives reinstalling (PRV-002), comes before launch. Who: Claude. Why: first testers only.
 - 2026-12-26: The server remembers whether a player has watched each egg hatch, so an egg that hatches while the app is closed still waits for its moment. Who: Claude. Why: every hatch is a surprise.
 - 2026-12-26: Trees and circles never stand in a pond, and anyone wading leaves small splashes. Who: Ryan. Why: rendering quirks.
+- 2026-12-26: Skins kept: Shimmer, Ruffled, Ridged, Jagged, Soft spikes, Bristles, Twists, Feathers, Downy. Dropped: Scales, Big plates, Beads, Studs, Hooks, Quills, Ringed, Long, Wispy (CRE-012). Who: Ryan. Why: his ranking.

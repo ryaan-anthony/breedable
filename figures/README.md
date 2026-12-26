@@ -14,5 +14,7 @@ Cell order: still, happy, own mood, closed; Tuft, Nubs, Feelers, Curls, Antlers,
 
 `model.py`: the same bodies in 3D for Inspect, without their skin. `python3 model.py OUT Quizzle.body`, then copy OUT/Quizzle.body.bin to prototype/model/Quizzle.bin. A minute or two each. `Quizzle` alone sculpts the skin too, only to compare with. OUT/raw keeps the plain file, `pack.py` makes the small one.
 
-Skins: the phone puts them on (world/dress.js), each species' own by default. A new skin is a line in SKINS there, plus a look in KINDS and the shader in world/look.js if it is a new kind. `Mimbo.scales` is Mimbo's body in the skin of another in its family; that is a trial and not in the game.
+`bake.py`: the same three sheets, made with the phone's own drawing, for skins only the phone cuts (`WORN` in whims.py). `python3 bake.py OUT Fivesy`, a few minutes each. After a skin changes in cast.yml, `python3 bake.py --wear` notes it in the body file.
+
+Skins: the phone puts them on (world/dress.js), each species' own by default. A new skin is a line in SKINS there, plus a look in KINDS and the shader in world/look.js if it is a new kind. `Mimbo.shag` is Mimbo's body in the skin of another in its family; that is a trial and not in the game.
 Placing: crests sit on the real top of any body, and a Topknot or Bigtail wears the crest or tail gene beside its own (CAST-030). `fit` shrinks a creature until it all shows, and lifts Drifters.
