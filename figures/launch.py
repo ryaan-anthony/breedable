@@ -82,7 +82,7 @@ def moved(fn, M):
     for o in set(bpy.context.scene.objects) - had: o.matrix_world = M @ o.matrix_world
 
 # ---------------------------------------------------------------- crests and tails that find their own place on any body
-LEAN = dict(drop=.07, lean=.2); EARS = ('paddles', 'flops', 'spiky', 'tall', 'dishes', 'buttons'); XS = dict(ball=.5, egg=.37, cone=.3, lobes=.62, drop=.46, bell=.36, dome=.62, pear=.36, square=.62)
+LEAN = dict(drop=.07, lean=.2); EARS = ('paddles', 'flops', 'spiky', 'tall', 'dishes', 'buttons'); XS = dict(ball=.5, egg=.37, cone=.3, lobes=.62, drop=.46, bell=.36, dome=.62, pear=.43, square=.62)
 def seat(w, x, y=0.):
     p, n = bare(w).ray((x, y, 6), (0, 0, -1)); return (A(*p), A(*n)) if p else (A(x, y, w.tz - .3), A(np.sign(x) * .8, 0, .6))
 def crest(w, p, n, ear, xc, up, col='d'):
@@ -187,7 +187,8 @@ def sculpt(name):
     for n, t in CREST.items():
         if first: piece(w.kind, lambda p: H.top(p, t, ct, hw, random.Random(3)))
         elif fam == 'Topknots':
-            for s_ in (1, -1): x = XS[q['body']] * s_; o_, nn = seat(w, x, .02); tilt = min(46, .85 * math.degrees(math.acos(min(1, max(-1, nn[2]))))) * s_; moved(lambda: piece(w.kind, lambda p: sided(p, n, col)), Matrix.Translation(o_ + nn * w.lift_ * .8) @ Matrix.Rotation(math.radians(tilt), 4, 'Y') @ Matrix.Diagonal((.72 * s_, .72, .72, 1)))
+            k_ = .9 if fur > .15 or q['top'] == 'fan' else .72
+            for s_ in (1, -1): x = XS[q['body']] * s_; o_, nn = seat(w, x, .02); tilt = min(46, .85 * math.degrees(math.acos(min(1, max(-1, nn[2]))))) * s_; moved(lambda: piece(w.kind, lambda p: sided(p, n, col)), Matrix.Translation(o_ + nn * w.lift_ * 1.1) @ Matrix.Rotation(math.radians(tilt), 4, 'Y') @ Matrix.Diagonal((k_ * s_, k_, k_, 1)))
         else: piece(w.kind, lambda p: crest(w, p, n, q['top'], LEAN.get(q['body'], 0.), w.lift_, col))
         tag('crest-' + n)
     dx = sx - .62

@@ -3,9 +3,16 @@
 (function (root) {
   const G = root.Genetics, DIR = root.CREATURES || 'creatures/';
   const SPECIES = {   // sheet name = species name
-    Bobbin: ['Snozzle', 'Mooshi', 'Mimbo', 'Dorbit'],
-    Peeper: ['Quizzle', 'Glimpy', 'Lookalo', 'Fivesy'],
+    Bobbin: ['Snozzle', 'Mooshi', 'Mimbo', 'Dorbit', 'Gubbly', 'Pomplet', 'Tibbit', 'Wumby'],
+    Peeper: ['Quizzle', 'Glimpy', 'Lookalo', 'Fivesy', 'Ogglet', 'Triptik', 'Squintle'],
     Earhand: ['Flibbit', 'Earlo', 'Zuzzle', 'Flopsom'],
+    Wobbler: ['Bumbo', 'Jiggit', 'Tottle', 'Rockabo', 'Doddle', 'Hobnob'],
+    Loafer: ['Squonkle', 'Plomp', 'Lollop', 'Mellozo', 'Drowzle', 'Lazlump', 'Cushby'],
+    Drifter: ['Aerobo', 'Bobadrift', 'Zephlo', 'Nimbo', 'Ooloo'],
+    Topknot: ['Fringle', 'Coiffo', 'Zazzy', 'Twizzet', 'Plumadoo', 'Sproingo', 'Frazzle', 'Tasselin', 'Crownlet', 'Whiffy'],
+    Grinner: ['Chompadoo', 'Gnashley', 'Smirkle', 'Beamo', 'Toofus', 'Gigglesnap', 'Grumbo', 'Teeheelo', 'Blabbit'],
+    Oddlet: ['Quorb', 'Zibzab', 'Wonkle', 'Jumbix', 'Oddsworth', 'Glonk'],
+    Bigtail: ['Swooshi', 'Trailo', 'Curlywig', 'Dragonfluff', 'Taffeta', 'Swishkin', 'Tombolo', 'Whirly', 'Flickabee'],
   };
   // One color gene brings a whole outfit: main, pale, second, accent. With two, the second gene's main color takes the hands and feet.
   const COLOR = {

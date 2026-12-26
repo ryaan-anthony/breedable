@@ -1,5 +1,5 @@
 // One resident playing. It uses the same doors as the app and gets no favors (RES-002).
-const M = require('./mind.js'), { nextVisit, waking, awake, eggsToday, theirDay, dayOf } = require('./persona.js');
+const M = require('./mind.js'), { nextVisit, waking, awake, eggsToday, theirDay, dayOf, GENERA } = require('./persona.js');
 
 const MIN = 60e3, WAVE_EVERY = 5, ASK_EVERY = 7;   // days between bothering the same person (RES-018)
 class Resident {
@@ -20,7 +20,7 @@ class Resident {
     const t = this.now(), p = this.p, again = m => waking(p, t + m * MIN, this.random);
     if (this.met && !awake(p, t)) return again(0);
     let me = await this.api('GET', 'me');
-    if (!me.me.started) { await this.try('started', 'POST', 'me/start', { genus: this.chance(.6) ? p.loves : this.any(['Bobbin', 'Peeper', 'Earhand']) }); return t + this.rand(1, 4) * MIN; }
+    if (!me.me.started) { await this.try('started', 'POST', 'me/start', { genus: this.chance(.6) ? p.loves : this.any(GENERA) }); return t + this.rand(1, 4) * MIN; }
     if (me.me.guide) { await this.try('second egg', 'POST', 'me/guide_egg'); this.met = true; return t + this.rand(1, 6) * MIN; }
     // After a restart it doesn't start over: the next visit is somewhere in the hours to come.
     if (!this.visit) this.visit = this.met ? t : t + this.random() * (nextVisit(p, t, this.random) - t); this.met = true;

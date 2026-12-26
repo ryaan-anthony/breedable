@@ -20,7 +20,7 @@ Bobbins:
     seed: 0
     number: 1
   Gubbly:
-    release: later
+    release: launch
     line: Hums when it thinks it is alone.
     loved: []
     skin: Glossy skin
@@ -38,9 +38,8 @@ Bobbins:
     iris: violet
     seed: 1
     number: 2
-    needs: [skin glossy skin]
   Pomplet:
-    release: later
+    release: launch
     line: Collects hugs. Never returns them.
     loved: [skin]
     skin: Down
@@ -58,9 +57,8 @@ Bobbins:
     iris: amber
     seed: 2
     number: 3
-    needs: []
   Tibbit:
-    release: later
+    release: launch
     line: Small opinion, large volume.
     loved: []
     skin: Smooth skin
@@ -78,7 +76,6 @@ Bobbins:
     iris: pink
     seed: 3
     number: 4
-    needs: []
   Snozzle:
     release: launch
     line: Smells excitement from a mile off.
@@ -99,7 +96,7 @@ Bobbins:
     seed: 4
     number: 5
   Wumby:
-    release: later
+    release: launch
     line: Falls over on purpose.
     loved: []
     skin: Feathers
@@ -117,7 +114,6 @@ Bobbins:
     iris: brown
     seed: 5
     number: 6
-    needs: [skin feathers]
   Dorbit:
     release: launch
     line: Spins twice before sitting down.
@@ -235,7 +231,7 @@ Earhands:
     number: 20
 Peepers:
   Ogglet:
-    release: later
+    release: launch
     line: Sees both sides of every argument.
     loved: []
     skin: Wool
@@ -253,9 +249,8 @@ Peepers:
     iris: amber
     seed: 20
     number: 21
-    needs: [body cone]
   Triptik:
-    release: later
+    release: launch
     line: The middle one is the suspicious one.
     loved: [design]
     skin: Fluff
@@ -273,7 +268,6 @@ Peepers:
     iris: violet
     seed: 22
     number: 23
-    needs: [two-tone halves]
   Glimpy:
     release: launch
     line: Peeks first, asks later.
@@ -332,7 +326,7 @@ Peepers:
     seed: 26
     number: 27
   Squintle:
-    release: later
+    release: launch
     line: Always reading the small print.
     loved: []
     skin: Velvet
@@ -350,7 +344,6 @@ Peepers:
     iris: gold
     seed: 28
     number: 29
-    needs: [skin velvet]
   Fivesy:
     release: launch
     line: Counts everything in fives.
@@ -372,7 +365,7 @@ Peepers:
     number: 30
 Wobblers:
   Bumbo:
-    release: next
+    release: launch
     line: Gravity is more of a suggestion.
     loved: [design, skin]
     skin: Scales
@@ -390,9 +383,8 @@ Wobblers:
     iris: blue
     seed: 30
     number: 31
-    needs: [body tall, taller frame for long legs]
   Jiggit:
-    release: later
+    release: launch
     line: Dances to silence.
     loved: [design]
     skin: Pearl skin
@@ -410,9 +402,8 @@ Wobblers:
     iris: grey
     seed: 31
     number: 32
-    needs: []
   Tottle:
-    release: later
+    release: launch
     line: Late, but charming about it.
     loved: []
     skin: Soft bumps
@@ -430,9 +421,8 @@ Wobblers:
     iris: red
     seed: 35
     number: 36
-    needs: [body cone, taller frame for long legs, two-tone halves, skin soft bumps]
   Rockabo:
-    release: later
+    release: launch
     line: Rocks itself to sleep standing.
     loved: []
     skin: Lumps
@@ -450,9 +440,8 @@ Wobblers:
     iris: pink
     seed: 36
     number: 37
-    needs: [body tall]
   Doddle:
-    release: later
+    release: launch
     line: Takes the long way, twice.
     loved: []
     skin: Fur
@@ -470,9 +459,8 @@ Wobblers:
     iris: teal
     seed: 38
     number: 39
-    needs: [body lean, taller frame for long legs]
   Hobnob:
-    release: later
+    release: launch
     line: Knows everybody. Forgets every name.
     loved: []
     skin: Soft spikes
@@ -490,10 +478,9 @@ Wobblers:
     iris: red
     seed: 39
     number: 40
-    needs: []
 Loafers:
   Squonkle:
-    release: later
+    release: launch
     line: Professionally comfortable.
     loved: []
     skin: Soft spikes
@@ -511,9 +498,8 @@ Loafers:
     iris: brown
     seed: 40
     number: 41
-    needs: []
   Plomp:
-    release: later
+    release: launch
     line: Sat down in March.
     loved: []
     skin: Crinkles
@@ -531,9 +517,8 @@ Loafers:
     iris: grey
     seed: 41
     number: 42
-    needs: [skin crinkles]
   Lollop:
-    release: later
+    release: launch
     line: Moves only for snacks and thunder.
     loved: []
     skin: Fluff
@@ -551,9 +536,8 @@ Loafers:
     iris: gold
     seed: 44
     number: 45
-    needs: []
   Mellozo:
-    release: later
+    release: launch
     line: Has already forgiven you.
     loved: []
     skin: Glossy skin
@@ -571,9 +555,8 @@ Loafers:
     iris: amber
     seed: 45
     number: 46
-    needs: [skin glossy skin]
   Drowzle:
-    release: later
+    release: launch
     line: Blinks one eye at a time to save energy.
     loved: []
     skin: Down
@@ -591,9 +574,8 @@ Loafers:
     iris: teal
     seed: 46
     number: 47
-    needs: []
   Lazlump:
-    release: later
+    release: launch
     line: Will help tomorrow.
     loved: []
     skin: Smooth skin
@@ -611,9 +593,8 @@ Loafers:
     iris: orange
     seed: 47
     number: 48
-    needs: []
   Cushby:
-    release: later
+    release: launch
     line: Best seat in the house. It is the seat.
     loved: []
     skin: Shag
@@ -631,10 +612,9 @@ Loafers:
     iris: ice
     seed: 48
     number: 49
-    needs: []
 Drifters:
   Aerobo:
-    release: later
+    release: launch
     line: Afraid of heights. Copes.
     loved: []
     skin: Scales
@@ -653,9 +633,8 @@ Drifters:
     iris: orange
     seed: 52
     number: 53
-    needs: ['floating, with fringe']
   Bobadrift:
-    release: later
+    release: launch
     line: Follows people home, politely.
     loved: []
     skin: Jelly
@@ -674,9 +653,8 @@ Drifters:
     iris: violet
     seed: 54
     number: 55
-    needs: ['floating, with bubbles', skin jelly]
   Zephlo:
-    release: later
+    release: launch
     line: Never in the same photo twice.
     loved: []
     skin: Velvet
@@ -695,9 +673,8 @@ Drifters:
     iris: gold
     seed: 56
     number: 57
-    needs: [body drop, 'floating, with point', skin velvet]
   Nimbo:
-    release: later
+    release: launch
     line: Bumps into ceilings and apologizes.
     loved: []
     skin: Soft bumps
@@ -716,9 +693,8 @@ Drifters:
     iris: brown
     seed: 57
     number: 58
-    needs: ['floating, with fringe', skin soft bumps]
   Ooloo:
-    release: later
+    release: launch
     line: Floats higher when complimented.
     loved: []
     skin: Lumps
@@ -737,10 +713,9 @@ Drifters:
     iris: ice
     seed: 58
     number: 59
-    needs: [floating]
 Topknots:
   Fringle:
-    release: later
+    release: launch
     line: Spent all morning on this.
     loved: []
     skin: Big plates
@@ -758,9 +733,8 @@ Topknots:
     iris: green
     seed: 60
     number: 61
-    needs: [signature top, skin big plates]
   Coiffo:
-    release: later
+    release: launch
     line: Do not touch the hair.
     loved: []
     skin: Fur
@@ -778,9 +752,8 @@ Topknots:
     iris: blue
     seed: 61
     number: 62
-    needs: [body cone, signature top]
   Zazzy:
-    release: later
+    release: launch
     line: Dressed for a party you did not hear about.
     loved: []
     skin: Soft spikes
@@ -798,9 +771,8 @@ Topknots:
     iris: lime
     seed: 62
     number: 63
-    needs: [signature top]
   Twizzet:
-    release: later
+    release: launch
     line: Points at things with its head.
     loved: []
     skin: Crinkles
@@ -818,9 +790,8 @@ Topknots:
     iris: pink
     seed: 63
     number: 64
-    needs: [body drop, signature top, skin crinkles]
   Plumadoo:
-    release: later
+    release: launch
     line: Taller than you remember.
     loved: []
     skin: Wool
@@ -838,9 +809,8 @@ Topknots:
     iris: teal
     seed: 64
     number: 65
-    needs: [signature top]
   Sproingo:
-    release: later
+    release: launch
     line: Its hair arrives after it does.
     loved: []
     skin: Glass
@@ -858,9 +828,8 @@ Topknots:
     iris: red
     seed: 65
     number: 66
-    needs: [body bell, signature top, skin glass]
   Frazzle:
-    release: later
+    release: launch
     line: Woke up like this. Exactly like this.
     loved: [skin]
     skin: Fluff
@@ -878,9 +847,8 @@ Topknots:
     iris: gold
     seed: 66
     number: 67
-    needs: [signature top]
   Tasselin:
-    release: later
+    release: launch
     line: Bows first, always.
     loved: []
     skin: Glossy skin
@@ -898,9 +866,8 @@ Topknots:
     iris: pink
     seed: 67
     number: 68
-    needs: [signature top, skin glossy skin]
   Crownlet:
-    release: later
+    release: launch
     line: Politely in charge.
     loved: []
     skin: Down
@@ -918,9 +885,8 @@ Topknots:
     iris: ice
     seed: 68
     number: 69
-    needs: [signature top]
   Whiffy:
-    release: later
+    release: launch
     line: Changes its style mid-conversation.
     loved: []
     skin: Smooth skin
@@ -938,10 +904,9 @@ Topknots:
     iris: violet
     seed: 69
     number: 70
-    needs: [signature top]
 Grinners:
   Chompadoo:
-    release: later
+    release: launch
     line: Smiles with all of it.
     loved: []
     skin: Smooth skin
@@ -959,9 +924,8 @@ Grinners:
     iris: orange
     seed: 70
     number: 71
-    needs: [two-tone halves]
   Gnashley:
-    release: later
+    release: launch
     line: Harmless. Terrible at proving it.
     loved: []
     skin: Shag
@@ -979,9 +943,8 @@ Grinners:
     iris: grey
     seed: 71
     number: 72
-    needs: []
   Smirkle:
-    release: later
+    release: launch
     line: Knows what you did.
     loved: []
     skin: Feathers
@@ -999,9 +962,8 @@ Grinners:
     iris: amber
     seed: 72
     number: 73
-    needs: [skin feathers]
   Beamo:
-    release: later
+    release: launch
     line: Smiling since it hatched.
     loved: []
     skin: Velvet
@@ -1019,9 +981,8 @@ Grinners:
     iris: green
     seed: 73
     number: 74
-    needs: [skin velvet]
   Toofus:
-    release: later
+    release: launch
     line: One tooth. Very proud.
     loved: []
     skin: Scales
@@ -1039,9 +1000,8 @@ Grinners:
     iris: brown
     seed: 74
     number: 75
-    needs: []
   Gigglesnap:
-    release: later
+    release: launch
     line: Laughs at the word elbow.
     loved: []
     skin: Pearl skin
@@ -1059,9 +1019,8 @@ Grinners:
     iris: blue
     seed: 75
     number: 76
-    needs: []
   Grumbo:
-    release: next
+    release: launch
     line: That is its happy face.
     loved: [design, skin]
     skin: Powder skin
@@ -1079,9 +1038,8 @@ Grinners:
     iris: teal
     seed: 77
     number: 78
-    needs: [skin powder skin]
   Teeheelo:
-    release: later
+    release: launch
     line: Starts giggles, denies everything.
     loved: [design]
     skin: Rolls
@@ -1099,9 +1057,8 @@ Grinners:
     iris: teal
     seed: 78
     number: 79
-    needs: [skin rolls]
   Blabbit:
-    release: next
+    release: launch
     line: Cannot keep a surprise.
     loved: [design, skin]
     skin: Soft bumps
@@ -1119,10 +1076,9 @@ Grinners:
     iris: violet
     seed: 79
     number: 80
-    needs: [skin soft bumps]
 Oddlets:
   Quorb:
-    release: later
+    release: launch
     line: Nobody asks about the hole.
     loved: []
     skin: Soft bumps
@@ -1140,9 +1096,8 @@ Oddlets:
     iris: pink
     seed: 80
     number: 81
-    needs: [two-tone halves, skin soft bumps]
   Zibzab:
-    release: later
+    release: launch
     line: Made of leftover ideas.
     loved: []
     skin: Lumps
@@ -1160,9 +1115,8 @@ Oddlets:
     iris: amber
     seed: 81
     number: 82
-    needs: [body lean]
   Wonkle:
-    release: next
+    release: launch
     line: Slightly wrong in a lovely way.
     loved: [design, skin]
     skin: Fur
@@ -1180,9 +1134,8 @@ Oddlets:
     iris: lime
     seed: 83
     number: 84
-    needs: [body cone]
   Jumbix:
-    release: later
+    release: launch
     line: Assembled in the dark.
     loved: [design]
     skin: Soft spikes
@@ -1200,9 +1153,8 @@ Oddlets:
     iris: brown
     seed: 84
     number: 85
-    needs: []
   Oddsworth:
-    release: later
+    release: launch
     line: Very formal about being strange.
     loved: []
     skin: Crinkles
@@ -1220,9 +1172,8 @@ Oddlets:
     iris: red
     seed: 85
     number: 86
-    needs: [body stack, taller frame for long legs, skin crinkles]
   Glonk:
-    release: next
+    release: launch
     line: The noise it makes is glonk.
     loved: [design, skin]
     skin: Fluff
@@ -1240,10 +1191,9 @@ Oddlets:
     iris: orange
     seed: 88
     number: 89
-    needs: [taller frame for long legs]
 Bigtails:
   Swooshi:
-    release: later
+    release: launch
     line: The tail is driving.
     loved: []
     skin: Glossy skin
@@ -1261,9 +1211,8 @@ Bigtails:
     iris: gold
     seed: 90
     number: 91
-    needs: [signature tail, skin glossy skin]
   Trailo:
-    release: next
+    release: launch
     line: Leaves a very clean floor.
     loved: [design, skin]
     skin: Down
@@ -1281,9 +1230,8 @@ Bigtails:
     iris: blue
     seed: 91
     number: 92
-    needs: [body cone, signature tail]
   Curlywig:
-    release: next
+    release: launch
     line: Wound up and ready to go.
     loved: [design, skin]
     skin: Shag
@@ -1301,9 +1249,8 @@ Bigtails:
     iris: pink
     seed: 93
     number: 94
-    needs: [body drop, signature tail]
   Dragonfluff:
-    release: later
+    release: launch
     line: Not one bit dragon.
     loved: []
     skin: Feathers
@@ -1321,9 +1268,8 @@ Bigtails:
     iris: orange
     seed: 94
     number: 95
-    needs: [signature tail, skin feathers]
   Taffeta:
-    release: later
+    release: launch
     line: Says goodbye with a flourish.
     loved: []
     skin: Velvet
@@ -1341,9 +1287,8 @@ Bigtails:
     iris: violet
     seed: 95
     number: 96
-    needs: [signature tail, skin velvet]
   Swishkin:
-    release: later
+    release: launch
     line: Knocks things over with love.
     loved: []
     skin: Scales
@@ -1361,9 +1306,8 @@ Bigtails:
     iris: teal
     seed: 96
     number: 97
-    needs: [signature tail]
   Tombolo:
-    release: later
+    release: launch
     line: Balances by worrying.
     loved: [design]
     skin: Pearl skin
@@ -1381,9 +1325,8 @@ Bigtails:
     iris: lime
     seed: 97
     number: 98
-    needs: [signature tail]
   Whirly:
-    release: later
+    release: launch
     line: Chased it once. Caught it.
     loved: [skin]
     skin: Jelly
@@ -1401,9 +1344,8 @@ Bigtails:
     iris: amber
     seed: 98
     number: 99
-    needs: [signature tail, skin jelly]
   Flickabee:
-    release: later
+    release: launch
     line: Taps your shoulder, looks away.
     loved: [skin]
     skin: Fur
@@ -1421,4 +1363,3 @@ Bigtails:
     iris: ice
     seed: 99
     number: 100
-    needs: [signature tail]

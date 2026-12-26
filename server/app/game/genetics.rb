@@ -6,8 +6,17 @@ module Genetics
   SLOTS = JSON.parse(File.read(Rails.root.join("config/genes.json"))).freeze
   KEYS = SLOTS.keys.freeze
   SPECIES = {
-    "Bobbin" => %w[Snozzle Mooshi Mimbo Dorbit], "Peeper" => %w[Quizzle Glimpy Lookalo Fivesy], "Earhand" => %w[Flibbit Earlo Zuzzle Flopsom]
-  }.freeze                                      # launch cast (CAST-002)
+    "Bobbin" => %w[Snozzle Mooshi Mimbo Dorbit Gubbly Pomplet Tibbit Wumby],
+    "Peeper" => %w[Quizzle Glimpy Lookalo Fivesy Ogglet Triptik Squintle],
+    "Earhand" => %w[Flibbit Earlo Zuzzle Flopsom],
+    "Wobbler" => %w[Bumbo Jiggit Tottle Rockabo Doddle Hobnob],
+    "Loafer" => %w[Squonkle Plomp Lollop Mellozo Drowzle Lazlump Cushby],
+    "Drifter" => %w[Aerobo Bobadrift Zephlo Nimbo Ooloo],
+    "Topknot" => %w[Fringle Coiffo Zazzy Twizzet Plumadoo Sproingo Frazzle Tasselin Crownlet Whiffy],
+    "Grinner" => %w[Chompadoo Gnashley Smirkle Beamo Toofus Gigglesnap Grumbo Teeheelo Blabbit],
+    "Oddlet" => %w[Quorb Zibzab Wonkle Jumbix Oddsworth Glonk],
+    "Bigtail" => %w[Swooshi Trailo Curlywig Dragonfluff Taffeta Swishkin Tombolo Whirly Flickabee]
+  }.freeze                                      # all 71 (CAST-002), the same as in prototype/art.js
   MUTATION = 0.025                              # GEN-006
   NOVELTY = 1.5                                 # BRD-011
   MUTATION_WEIGHT = [ 50, 30, 14, 5, 1 ].freeze # GEN-007

@@ -119,3 +119,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-25: A player can find out who is a resident: "Lives in Breedable" in the details, and Pip mentions them once. No badge in the meadow (RES-008). Who: Ryan, on Claude's advice. Why: he first asked for no way to tell; many players are children.
 - 2026-12-25: Residents run on the same instance as the server, use rules rather than an AI model, and stop at 2,000 for now (RES-002, RES-011). Their key must be easy to replace (RES-016). Who: Ryan. Why: TBD (Ryan).
 - 2026-12-25: Residents are casual players at human speed, keep every breeding and hatching wait, and never harass people for the sake of breeding (RES-017, RES-018). The exact limits are Claude's. Who: Ryan. Why: hyper-optimized residents would pester human players.
+- 2026-12-26: All 71 creatures are available from the start, not added over time (CAST-002, CAST-004). Who: Ryan. Why: TBD (Ryan).
