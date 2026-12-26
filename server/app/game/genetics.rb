@@ -2,6 +2,7 @@
 # test/game/genetics_test.rb checks both engines against the same results.
 module Genetics
   VERSION = 1
+  VARIED = 2                                    # marks first eggs, which roll differently (GEN-019)
   SLOTS = JSON.parse(File.read(Rails.root.join("config/genes.json"))).freeze
   KEYS = SLOTS.keys.freeze
   SPECIES = {
@@ -99,13 +100,13 @@ module Genetics
   end
 
   # Picks the seed for an egg. If the offspring passes for a copy of a parent, roll again, a few times at most (GEN-020).
-  # A second roll can't bring a mutation or change which Rare or better genes show, and parents who look alike get their first roll, so this can't be used to fish for rare genes.
+  # A second roll can't bring a mutation or change which Rare or better genes it shows or carries, and parents who look alike get their first roll, so this can't be used to fish for rare genes.
   # once: the egg with the guide, one per player. It is held to more, with more tries, and never has its parent's shape and body color together.
   def fresh(first, second, first_species, second_species, novel: false, once: false, pick: method(:seed))
     a, b = looks(first, first_species), looks(second, second_species)
     kept = s = pick.call
     child = breed(first, second, first_species, second_species, s, novel:)
-    rare = ->(slots) { seen(slots).select { |k, n| tier(k, n) > 1 } }
+    rare = ->(slots) { KEYS.map { |k| [ slots[k], shown(slots, k) ].map { |l| l.select { |n| tier(k, n) > 1 }.sort } } << (shown(slots, "pattern") == [ "Plain" ]) }
     first_rares = rare.(child[:slots])
     return kept if !once && (child[:mutated].any? || alike?(a, b))
     (once ? 401 : 13).times do
@@ -124,6 +125,5 @@ module Genetics
   end
 
   def hides?(slots, slot) = shown(slots, slot).size == 1 && slots[slot].uniq.size == 2
-  def seen(slots) = KEYS.reject { |k| k == "ink" && shown(slots, "pattern") == [ "Plain" ] }.flat_map { |k| shown(slots, k).map { |n| [ k, n ] } }
-  def rarity(slots) = seen(slots).map { |k, n| tier(k, n) }.max
+  def rarity(slots) = KEYS.reject { |k| k == "ink" && shown(slots, "pattern") == [ "Plain" ] }.flat_map { |k| shown(slots, k).map { |n| tier(k, n) } }.max
 end

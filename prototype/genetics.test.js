@@ -116,3 +116,10 @@ test('GEN-020 rerolling never adds mutations and barely moves rare genes', () =>
   let one = 0, two = 0, rare = 0, plain = 0; for (let i = 0; i < N; i++) { const next = seeds(i), a = G.varied('A', 'x', next()), b = G.varied('A', 'y', next()); a.slots.crest = b.slots.crest = ['Tuft', 'Spire']; const f = G.breed(a, b, next()), g = G.breed(a, b, G.fresh(a, b, {}, next)); one += f.mutated.length > 0; two += g.mutated.length > 0; plain += G.shown(f, 'crest')[0] === 'Spire'; rare += G.shown(g, 'crest')[0] === 'Spire'; }
   near(two / N, one / N, 0.01, 'mutations'); near(rare / N, plain / N, 0.05, 'hidden Epic showing'); console.log('Spire shows', (plain / N).toFixed(3), 'then', (rare / N).toFixed(3));
 });
+
+test('GEN-020 rerolling never fishes for hidden rare genes', () => {
+  for (const [slot, gene, cover] of [['pattern', 'Stars', 'Plain'], ['crest', 'Spire', 'Tuft'], ['tail', 'Lantern', 'Stub'], ['ink', 'Glow', 'Cream'], ['eyes', 'Silver', 'Hazel']]) {
+    let one = 0, two = 0; for (let i = 0; i < N; i++) { const next = seeds(i), a = all({ color: ['Clay', 'Clay'] }), b = all({ color: ['Fern', 'Sky'], crest: ['Nubs', 'Nubs'], tail: ['Puff', 'Puff'], pattern: ['Spots', 'Spots'] }); b.species = 'y'; a.slots[slot] = [cover, gene]; const has = g => g.slots[slot].includes(gene); one += has(G.breed(a, b, next())); two += has(G.breed(a, b, G.fresh(a, b, {}, next))); }
+    near(two / N, one / N, 0.012, 'carried ' + gene);
+  }
+});

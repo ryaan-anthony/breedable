@@ -1,7 +1,7 @@
 // Breedable genetics engine. Pure functions, no DOM. Runs in the browser and in Node.
 // Same parents + seed + version + new-partner flag + circle boost always give the same child (GEN-012).
 (function (root) {
-  const VERSION = 1;
+  const VERSION = 1, VARIED = 2;   // VARIED marks first eggs, which roll differently (GEN-019)
   const TIERS = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
   const MUTATION = 0.025;          // per slot (GEN-006)
   const NOVELTY = 1.5;             // first-time partners (BRD-011)
@@ -65,7 +65,7 @@
       const list = SLOTS[k].alleles.filter(a => WILD_WEIGHT[a[1]] > 0), see = k === 'aura' ? roll(k, WILD_WEIGHT, r) : list[Math.floor(r() * list.length)][0], other = roll(k, WILD_WEIGHT, r);
       slots[k] = [see, rank(k, other) < rank(k, see) ? see : other];
     }
-    return { genus, species, slots, seed, version: VERSION };
+    return { genus, species, slots, seed, version: VARIED };
   }
 
   // A starter also shows its owner's heirloom and always passes it on.
@@ -119,11 +119,11 @@
   // The guide's creature: one that shares none of those looks with yours, so your offspring is clearly a mix.
   function guide(first, species, next) { let g, n = 0; const x = looks(first); do g = starter(first.genus, species[Math.floor(next() / 4294967296 * species.length)], next(), null); while (n++ < 80 && looks(g).some((v, i) => v === x[i])); return g; }
   // Picks the seed for an egg. If the offspring passes for a copy of a parent, roll again, a few times at most (GEN-020).
-  // A second roll can't bring a mutation or change which Rare or better genes show, and parents who look alike get their first roll, so this can't be used to fish for rare genes.
+  // A second roll can't bring a mutation or change which Rare or better genes it shows or carries, and parents who look alike get their first roll, so this can't be used to fish for rare genes.
   // once: the egg with the guide, one per player. It is held to more, with more tries, and never has its parent's shape and body color together.
   function fresh(first, second, opts, next, once = false) {
     const seed = next(), one = breed(first, second, seed, opts);
-    const tries = once ? 400 : 12, rare = g => visibleSlots(g).flatMap(k => shown(g, k).filter(n => tierOf(k, n) > 1)).join(), good = c => (once || (!c.mutated.length && rare(c) === rare(one))) && !alike(c, first, once) && !alike(c, second, once);
+    const tries = once ? 400 : 12, rare = g => KEYS.map(k => g.slots[k].filter(n => tierOf(k, n) > 1).sort() + '/' + shown(g, k).filter(n => tierOf(k, n) > 1)).join() + shown(g, 'pattern').includes('Plain'), good = c => (once || (!c.mutated.length && rare(c) === rare(one))) && !alike(c, first, once) && !alike(c, second, once);
     if (!once && (one.mutated.length || alike(first, second))) return seed;
     for (let s = seed, c = one, n = 0; ; s = next(), c = breed(first, second, s, opts)) { if (good(c)) return s; if (++n > tries) return seed; }
   }
@@ -160,7 +160,7 @@
     return n;
   }
 
-  const api = { VERSION, TIERS, MUTATION, NOVELTY, SLOTS, KEYS, HEIRLOOMS, rng, wild, varied, starter, looks, alike, guide, fresh, shown, hidden,
+  const api = { VERSION, VARIED, TIERS, MUTATION, NOVELTY, SLOTS, KEYS, HEIRLOOMS, rng, wild, varied, starter, looks, alike, guide, fresh, shown, hidden,
     visibleSlots, rarity, breed, story, related, cooldown, variants, tierOf, rank };
   if (typeof module !== 'undefined') module.exports = api; else root.Genetics = api;
 })(typeof self !== 'undefined' ? self : this);

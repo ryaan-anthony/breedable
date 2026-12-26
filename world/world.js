@@ -25,8 +25,9 @@ Kit.games = { world: K => {
   const put = (p, px, py) => { p.x = p.tx = px; p.y = p.ty = py; p.trail = []; p.team.forEach(c => { c.wx = c.wy = undefined; }); };
   // The meadow grows with the people in it, so there is always the same room to wander (ENC-038). It eases back when they leave, but never past you or your circles.
   function stretch(dt) {
-    const n = meadow.folk.length + circles.length * 1.5, far = Math.max(0, ...[me, ...circles].map(p => (p === me && here !== meadow ? 0 : Math.max(Math.abs(p.x - M / 2), Math.abs(p.y - M / 2)) + 220))), want = Math.max(M / 2, far, M / 2 * Math.sqrt(n / 9)); meadow.reach += clamp((want - meadow.reach) * dt * .6, -40 * dt, 400 * dt);
+    const n = meadow.folk.length + circles.length * 1.5, far = Math.max(0, ...[me, ...circles].map(p => (p === me && here !== meadow ? 0 : Math.max(Math.abs(p.x - M / 2), Math.abs(p.y - M / 2)) + (p === me ? 40 : 190)))), want = Math.max(M / 2, far, M / 2 * Math.sqrt(n / 9)); meadow.reach += clamp((want - meadow.reach) * dt * .6, -40 * dt, 400 * dt);
     while (grown < meadow.reach - 40) { const a = grown, e = Math.min(meadow.reach, a + 160); for (let i = Math.round(260 * (e * e - a * a) / (M * M / 4)); i > 0; i--) { let px, py; do { px = rand(-e, e); py = rand(-e, e); } while (Math.max(Math.abs(px), Math.abs(py)) < a); const k = Math.random(); deco.push({ x: M / 2 + px, y: M / 2 + py, k: k < .1 ? 'tree' : k < .23 ? 'bush' : 'flower', s: rand(.8, 1.3), c: any(['#ff9ec2', '#ffd36b', '#d3b0ff', '#fff']) }); } grown = e; }
+    if (grown > meadow.reach + 400) { grown = Math.max(M / 2, meadow.reach); for (let i = deco.length; i--;) if (Math.max(Math.abs(deco[i].x - M / 2), Math.abs(deco[i].y - M / 2)) > grown) deco.splice(i, 1); }
   }
   let grown = M / 2;
   // For trying things out until the app is connected: a meadow full of people who act on their own.
@@ -297,7 +298,7 @@ Kit.games = { world: K => {
     people(D); D.sort((q_, r) => q_[0] - r[0]).forEach(d => d[1]()); if (c.want && scr({ x: c.tx, y: c.ty }).y > -40) K.wish(c.want, 650, Math.max(c.ty - 92, cam.y - K.H / 2 + 150), 46, { pulse: 1, z: 13, col: '#fff3b0' }); x.restore();
   }
   return {
-    on, size() { S = clamp(Math.min(K.W, K.H) * .25, 90, 126); }, begin() { K.veil = 0; if (step === 'pick') return firstEgg(); if (step !== 'done') return meetGuide(saved.guide.g); goal(); bar(); },
+    on, size() { S = clamp(Math.min(K.W, K.H) * .25, 90, 126); }, begin() { K.veil = 0; if (step === 'pick') return firstEgg(); if (step !== 'done') { let p = saved.guide.g; const g = me.team[0].g, like = G.looks(p).some((v, i) => v === G.looks(g)[i]); if (['wave', 'egg'].includes(step) && like) p = G.guide(g, Art.GENERA[g.genus].filter(s => s !== g.species), K.seed); return meetGuide(p); } goal(); bar(); },
     down(p) {
       if (busy || sheet) return; const was = sel?.v; if (deal) on.nope(); hold = null;
       const a = arrows.find(a => Math.hypot(p.x - a.x, p.y - a.y) < 34); if (a) { me.tx = a.to.x; me.ty = a.to.y; K.sfx.pop(); return; }

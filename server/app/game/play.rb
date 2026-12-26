@@ -17,9 +17,9 @@ class Play
       @me.lock!
       refuse(:already_started) if @me.last_wild_on
       slot, gene = Genetics::HEIRLOOMS.sample(random: SecureRandom)
-      first = egg(genus:, species: species.sample, place: "walk", walk_order: 0, heirloom: true) { |s| s.merge(slot => [ gene, gene ]) }
+      first = egg(genus:, species: species.sample, varied: true, place: "walk", walk_order: 0, heirloom: true) { |s| s.merge(slot => [ gene, gene ]) }
       kind, seed = Genetics.guide(first.slots, first.species, species - [ first.species ])
-      guide = egg(genus:, species: kind, seed:, owner: nil, released_at: Time.current)
+      guide = egg(genus:, species: kind, seed:, varied: true, owner: nil, released_at: Time.current)
       @me.update!(last_wild_on: Date.current, guide:)
       [ first ]
     end
@@ -291,10 +291,10 @@ class Play
     ids.map { |i| found[i] }
   end
 
-  def egg(genus:, species:, owner: @me, seed: Genetics.seed, hatches_at: Time.current, **rest)
-    slots = Genetics.varied(seed)
+  def egg(genus:, species:, owner: @me, seed: Genetics.seed, hatches_at: Time.current, varied: false, **rest)
+    slots = varied ? Genetics.varied(seed) : Genetics.wild(seed)
     slots = yield(slots) if block_given?
-    Creature.create!(owner:, genus:, species:, seed:, slots:, version: Genetics::VERSION, hatches_at:, **rest)
+    Creature.create!(owner:, genus:, species:, seed:, slots:, version: varied ? Genetics::VARIED : Genetics::VERSION, hatches_at:, **rest)
   end
 
   # Each new player's first friend earns them an egg. Both are one species, and count as siblings (ONB-004, ONB-006, ONB-007).

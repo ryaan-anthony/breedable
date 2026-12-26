@@ -18,8 +18,8 @@ Status: Agreed. Server authority: TEC-002. Genome fixed after hatch: COL-003. Sa
 - GEN-015 Agreed: A creature's hidden gene shows as "?" to players until an offspring shows it. The hatch screen shows which parent each look came from and marks hidden genes and mutations.
 - GEN-016 Agreed: Each new player gets one heirloom: a Rare or Epic gene in pattern, eyes, crest, tail or aura. Their starter has two copies, so it shows and every offspring inherits a copy unless it mutates.
 - GEN-017 Agreed: Wild and starter-pool eggs hold only Common and Uncommon genes. Rare and better come from heirlooms and mutation. Legendary comes only from mutation.
-- GEN-019 Agreed: A first egg is random: every Common and Uncommon look has the same chance to show, except auras, which stay less common. The heirloom comes on top (GEN-016). The guide's creature shares no shape, body color, pattern, crest or tail with it.
-- GEN-020 Agreed: An offspring should never pass for a copy of a parent. If a roll does, the server rolls again, a few times at most. A second roll can't add a mutation or change which Rare or better genes show. The egg with the guide never has a parent's shape and body color together.
+- GEN-019 Agreed: A player's first egg is random: every Common and Uncommon look has the same chance to show, except auras, which stay less common. The heirloom comes on top (GEN-016). The guide's creature shares no shape, body color, pattern, crest or tail with it.
+- GEN-020 Agreed: An offspring should never pass for a copy of a parent. If a roll does, the server rolls again, a few times at most. A second roll can't add a mutation or change which Rare or better genes it shows or carries. The egg with the guide is held to more: it doesn't have a parent's shape and body color together.
 - GEN-018 Agreed: Before breeding, players see sample offspring drawn only from genes they know about. No odds are shown.
 
 ## Gene list

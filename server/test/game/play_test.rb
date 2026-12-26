@@ -156,6 +156,8 @@ class PlayTest < ActiveSupport::TestCase
       guide = me.reload.guide
       a, b = [ mine, guide ].map { |c| Genetics.looks(c.slots, c.species) }
       assert a.zip(b).none? { |x, y| x == y }
+      assert_equal [ 2, 2 ], [ mine.version, guide.version ]
+      assert_equal guide.slots, Genetics.varied(guide.seed)
       c = play.guide_egg
       [ a, b ].each { |p| assert_not Genetics.alike?(Genetics.looks(c.slots, c.species), p, true) }
     end
