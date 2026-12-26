@@ -45,6 +45,31 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "only the residents' program can sign up a resident (RES-002)" do
+    count = -> { Player.where(resident: true).count }
+    sign = ->(k) { post "/v1/players", params: { key: SecureRandom.urlsafe_base64(32), residents_key: k }, as: :json }
+    sign["x" * 40]
+    assert_response :unauthorized
+    ENV["RESIDENTS_KEY"] = "r" * 40
+    sign["x" * 40]
+    assert_response :unauthorized
+    assert_equal 0, count[]
+    sign["r" * 40]
+    assert_response :created
+    assert_no_match(/resident|lives_here/, response.body)
+    get "/v1/residents", headers: { "Authorization" => "Bearer #{'r' * 40}" }
+    assert_equal 1, response.parsed_body["here"]
+    key, = join
+    assert_equal 1, count[]
+    call(key, :get, "residents")
+    assert_response :unauthorized
+    call(key, :post, "me/start", genus: "Bobbin")
+    call(key, :get, "meadow")
+    assert_equal({ "people" => [] }, response.parsed_body)
+  ensure
+    ENV.delete("RESIDENTS_KEY")
+  end
+
   test "hidden genes, keys and family owners never leave the server (GEN-015, COL-010, PRV-004)" do
     a, b, circle, x, y = shared_circle
     x.update!(slots: x.slots.merge("tail" => %w[Stub Lantern], "aura" => %w[None Aurora]))

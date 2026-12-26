@@ -11,10 +11,20 @@ class View
     { me: { id: @me.id, name: @me.name, started: @me.last_wild_on.present?, guide: @me.guide&.as_seen }, creatures: @me.creatures.order(:walk_order, :created_at).map(&:as_mine), friends: friends.map { |p| person(p) },
       circles: @me.circles.order(:created_at).map { |c| brief(c) }, invites: Invite.where(to: @me).includes(:circle, :from).map { |i| { id: i.id, circle: brief(i.circle), from: person(i.from) } },
       requests: Request.live.where(from: @me).or(Request.live.where(to: @me)).includes(:from, :to, :offered, :wanted).order(:created_at).map { |r| ask(r) },
+      waves: Wave.live.where(to: @me).where.not(from_id: @me.hidden_ids).includes(:from).order(:sent_at).map { |w| person(w.from) },
       blocked: Block.where(player: @me).includes(:blocked).map { |b| person(b.blocked) } }
   end
 
-  def person(p) = { id: p.id, name: p.name }
+  # Players can find out who lives in Breedable (RES-008). Residents are never told who anyone is (RES-015).
+  def person(p) = { id: p.id, name: p.name, **(p.resident && !@me.resident ? { lives_here: true } : {}) }
+
+  def meadow
+    all, friends = Meadow.new(@me).people.to_a, @me.friend_ids
+    walkers = Creature.where(owner_id: all.map(&:id), place: "walk").order(:walk_order).group_by(&:owner_id)
+    sent, got = Wave.live.where(from: @me).pluck(:to_id), Wave.live.where(to: @me).pluck(:from_id)
+    { people: all.map { |p| person(p).merge(friend: friends.include?(p.id), waved: got.include?(p.id), you_waved: sent.include?(p.id), showcase: (walkers[p.id] || []).map(&:as_seen)) } }
+  end
+
   def brief(c) = { id: c.id, name: c.name, people: people[c.id].to_i, creatures: residents[c.id].to_i }
   # Everything one member keeps in a circle, a page at a time.
   def member(circle, player_id, after: 0)

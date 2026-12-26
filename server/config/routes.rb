@@ -5,6 +5,9 @@ Rails.application.routes.draw do
     post "players" => "players#create"
     post "me/start" => "players#start"
     post "me/guide_egg" => "players#guide_egg"
+    get "meadow" => "meadow#show"
+    post "players/:id/wave" => "meadow#wave"
+    get "residents" => "meadow#residents"
     post "code" => "friends#code"
     post "code/scan" => "friends#scan"
     resources :friends, only: :destroy

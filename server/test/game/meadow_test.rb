@@ -1,0 +1,100 @@
+require "test_helper"
+
+class MeadowTest < ActiveSupport::TestCase
+  def resident(**rest)
+    player.tap { |p| p.update!(resident: true, last_wild_on: Date.current, **rest); creature(p, place: "walk", walk_order: 0) }
+  end
+  def started = player.tap { |p| p.update!(last_wild_on: Date.current); creature(p, place: "walk", walk_order: 0) }
+  def meet(p) = View.new(p).meadow[:people].pluck(:id)
+
+  test "only residents turn up, and never in two meadows at once (RES-001, RES-011)" do
+    folk = Array.new(9) { resident }.map(&:id)
+    others = Array.new(3) { started }
+    a, b, c = others
+    seen = others.map { |p| meet(p) }
+    assert_equal [ 6, 3, 0 ], seen.map(&:size)
+    assert_equal folk.sort, seen.flatten.sort
+    assert_equal seen, others.map { |p| meet(p) }, "the same people stay a while"
+    travel 51.minutes do
+      assert_empty Visit.now
+      assert_equal 6, meet(c).size
+      assert_equal 3, meet(a).size
+    end
+    assert_raises(ActiveRecord::RecordNotUnique) { ApplicationRecord.transaction(requires_new: true) { 2.times { Visit.create!(guest_id: folk[0], host: b, leaves_at: 1.hour.from_now) } } }
+  end
+
+  test "residents keep each other company, and leave that for a player (RES-005)" do
+    folk = Array.new(4) { resident }
+    assert_equal 2, meet(folk[0]).size
+    assert_empty meet(folk[0]) & meet(folk.find { |r| !Visit.exists?(guest_id: r.id) && r != folk[0] })
+    assert_equal folk.map(&:id).sort, meet(started).sort
+    assert_equal 1, Visit.distinct.count(:host_id)
+  end
+
+  test "someone who hasn't finished the lesson is in nobody's meadow (RES-012)" do
+    resident(guide: creature(player))
+    player.update!(resident: true)
+    assert_empty meet(started)
+    resident
+    assert_empty meet(player), "and has nobody in theirs"
+  end
+
+  test "a wave needs the same meadow, and waving back makes friends (ENC-003)" do
+    a, r, far = started, resident, started
+    refused(:not_near) { Play.new(a).wave(r.id) }
+    meet(a)
+    assert_equal({ friend: false }, Play.new(a).wave(r.id))
+    refused(:waved_already) { Play.new(a).wave(r.id) }
+    refused(:not_near) { Play.new(a).wave(far.id) }
+    assert_equal [ a.id ], View.new(r).world[:waves].pluck(:id)
+    travel 55.minutes do assert_equal({ friend: true }, Play.new(r).wave(a.id), "it can be answered after they part") end
+    assert a.friend?(r)
+    assert_empty Wave.all
+    refused(:already_friends) { Play.new(a).wave(r.id) }
+    assert_not a.reload.first_friend_paid, "only a scan pays (ONB-004)"
+  end
+
+  test "a wave fades, and nobody can keep waving (ENC-003)" do
+    a, r = started, resident
+    meet(a)
+    Play.new(a).wave(r.id)
+    travel 4.hours do
+      assert_empty View.new(r).world[:waves]
+      meet(a)
+      refused(:waved_already) { Play.new(a).wave(r.id) }
+      assert_equal({ friend: false }, Play.new(r).wave(a.id))
+    end
+    travel 13.hours do meet(a); Play.new(a).wave(r.id) end
+  end
+
+  test "players can find out who lives in Breedable; residents are never told anything (RES-008, RES-015)" do
+    a, r, s = started, resident, resident
+    [ r, s ].each { |x| Friendship.create!(Pair.of(a.id, x.id)) }
+    Friendship.create!(Pair.of(r.id, s.id))
+    assert View.new(a).meadow[:people].all? { |p| p[:lives_here] }
+    assert View.new(a).world[:friends].all? { |p| p[:lives_here] }
+    [ View.new(r).meadow, View.new(r).world, View.new(s).meadow ].each { |v| assert_no_match(/lives_here|resident/, v.to_json) }
+    assert_not View.new(started).person(a).key?(:lives_here)
+  end
+
+  test "blocking and erasing end a visit and any waves (ENC-034)" do
+    a, r, s = started, resident, resident
+    meet(a)
+    Play.new(r).wave(a.id)
+    Play.new(a).block(r.id)
+    assert_equal [ s.id ], meet(a)
+    assert_empty Wave.all
+    refused(:not_found) { Play.new(a).wave(r.id) }
+    Play.new(s).wave(a.id)
+    Play.new(a).erase
+    assert_equal [ 0, 0 ], [ Visit.count, Wave.count ]
+  end
+
+  test "more players means more residents (RES-011)" do
+    before = Meadow.wanted
+    3.times { player.update!(seen_at: Time.current) }
+    player.update!(seen_at: 3.days.ago)
+    resident(seen_at: Time.current)
+    assert_equal before + 3 * Meadow::EACH, Meadow.wanted
+  end
+end
