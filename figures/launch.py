@@ -184,7 +184,7 @@ def sculpt(name):
         [w.look(*x, view) for x in w.sockets(ey)]; had = set(bpy.context.scene.objects); [f() for f in L]; [o.__setitem__('mouth', 1) for o in set(bpy.context.scene.objects) - had]; tag('face-' + ('own' if m == own else m))
     ct = tz - (.1 if q['body'] == 'lobes' else .04); w.slim = q['body'] in ('cone', 'drop') and q['body']; col = 'b' if q['mark'] == 'socks' else 'd'
     for n, t in CREST.items():
-        lost = first and (n == 'Nubs' and q['skin'][0] in ('fur', 'wool', 'down', 'fluff', 'shag', 'scales') or n in ('Tuft', 'Nubs') and q['mark'] == 'socks' or n in ('Feelers', 'Antlers', 'Plumes') and q['eyes'] == 'stalks' or n == 'Antlers' and name == 'Snozzle')   # placed by hand these sank out of sight, or matched the color under them
+        lost = first and (n == 'Nubs' and q['skin'][0] in ('spikes', 'fur', 'wool', 'down', 'fluff', 'shag', 'scales') or n in ('Tuft', 'Nubs') and q['mark'] == 'socks' or n in ('Feelers', 'Antlers', 'Plumes') and q['eyes'] == 'stalks' or n == 'Antlers' and name == 'Snozzle')   # placed by hand these sank out of sight, or matched the color under them
         if first and not lost: piece(w.kind, lambda p: H.top(p, t, ct, hw, random.Random(3)))
         elif fam == 'Topknots':
             k_ = .9 if fur > .15 or q['top'] == 'fan' else .72
