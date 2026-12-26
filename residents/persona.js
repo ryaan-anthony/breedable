@@ -1,7 +1,7 @@
 // Who a resident is. Worked out from its number and never stored, so it is the same person after every restart or change of key (RES-003, RES-004, RES-016).
 const G = require('../prototype/genetics.js');
 
-const GENERA = ['Bobbin', 'Peeper', 'Earhand'], RARE = Object.entries(G.SLOTS).flatMap(([slot, s]) => s.alleles.filter(a => a[1] >= 2).map(a => ({ slot, name: a[0] })));
+const GENERA = ['Bobbin', 'Peeper', 'Earhand', 'Wobbler', 'Loafer', 'Drifter', 'Topknot', 'Grinner', 'Oddlet', 'Bigtail'], RARE = Object.entries(G.SLOTS).flatMap(([slot, s]) => s.alleles.filter(a => a[1] >= 2).map(a => ({ slot, name: a[0] })));
 // Casual players (RES-017). visits: a day. stay, glance: minutes. eggs: the most it sets out to make in a day. fuzzy: how little it plans who to pair.
 const PACES = [
   { kind: 'casual', share: .55, visits: [1, 3], stay: [3, 10], glance: [15, 60], reply: [20, 300], eggs: [0, 1], fuzzy: 14 },

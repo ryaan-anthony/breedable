@@ -5,6 +5,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  SERVER_URL: ${{ vars.SERVER_URL }} # where the apps play; without it they are the self-contained game
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -21,7 +23,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: breedable-android, path: app/android/app/build/outputs/apk/debug/app-debug.apk }
   ios:
-    runs-on: macos-latest
+    runs-on: macos-26-intel # the Apple silicon ones never came free
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

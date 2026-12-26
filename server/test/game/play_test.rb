@@ -3,18 +3,18 @@ require "test_helper"
 class PlayTest < ActiveSupport::TestCase
   test "starting gives one heirloom, once (ONB-001, GEN-016)" do
     p = player
-    first, *rest = Play.new(p).start("Peeper")
+    first, *rest = Play.new(p).start(offered(p))
     assert first.heirloom && rest.empty? && first.hatched?
     assert Genetics::HEIRLOOMS.any? { |s, g| first.slots[s] == [ g, g ] }
-    refused(:already_started) { Play.new(p).start("Bobbin") }
+    refused(:already_started) { Play.new(p).start(offered(p)) }
   end
 
   test "the guide gives a second creature, once, then is gone (ONB-002, ONB-010)" do
     p = player
     refused(:no_guide) { Play.new(p).guide_egg }
-    first, = Play.new(p).start("Bobbin")
+    first, = Play.new(p).start(offered(p))
     guide = p.reload.guide
-    assert guide.owner_id.nil? && guide.genus == "Bobbin" && guide.species != first.species && !guide.related?(first)
+    assert guide.owner_id.nil? && guide.genus == first.genus && guide.species != first.species && !guide.related?(first)
     second = perform_enqueued_jobs { Play.new(p).guide_egg }
     assert second.hatched? && second.place == "walk" && second.generation == 1 && second.related?(first)
     slot = Genetics::HEIRLOOMS.map(&:first).find { |s| first.slots[s].uniq.size == 1 && Genetics::HEIRLOOMS.include?([ s, first.slots[s][0] ]) }
@@ -27,22 +27,23 @@ class PlayTest < ActiveSupport::TestCase
 
   test "a first friend can breed with a new player right away (ONB-002)" do
     a, b, circle, x, y = shared_circle
-    Play.new(a).start("Peeper")
+    Play.new(a).start(offered(a))
     second = Play.new(a.reload).guide_egg
+    y.update!(genus: second.genus, species: second.species)
     Play.new(a).move(second.id, "circle", circle_id: circle.id)
     assert Play.new(a).ask("breed", second.id, y.id)
   end
 
   test "erasing works while the guide is still around (REL-003)" do
     p = player
-    Play.new(p).start("Peeper")
+    Play.new(p).start(offered(p))
     Play.new(p.reload).erase
     assert_not Player.exists?(p.id)
   end
 
   test "wild eggs wait up to three, with no penalty (ONB-009)" do
     p = player
-    Play.new(p).start("Peeper")
+    Play.new(p).start(offered(p))
     travel 1.day do Play.new(p).wild_eggs; Play.new(p).wild_eggs; assert_equal 1, p.creatures.where(place: "wild").count end
     travel 30.days do
       Play.new(p).wild_eggs
@@ -152,7 +153,7 @@ class PlayTest < ActiveSupport::TestCase
     20.times do
       me = player
       play = Play.new(me)
-      mine = play.start("Peeper").first
+      mine = play.start(play.first_eggs.first.genus).first
       guide = me.reload.guide
       a, b = [ mine, guide ].map { |c| Genetics.looks(c.slots, c.species) }
       assert a.zip(b).none? { |x, y| x == y }
@@ -176,7 +177,7 @@ class PlayTest < ActiveSupport::TestCase
     assert_equal e.slots, Genetics.breed(x.slots, y.slots, x.species, y.species, e.seed, novel: true)[:slots]
     assert_in_delta 4.hours.from_now, x.ready_at, 5
     refused(:resting) { Play.new(a).ask("breed", x.id, y.id) }
-    travel 6.minutes do assert eggs.reload.all?(&:hatched?); refused(:related) { Play.new(a).ask("breed", *eggs.sort_by { |g| g.owner_id == a.id ? 0 : 1 }.map(&:id)) } end
+    travel 6.minutes do assert eggs.reload.all?(&:hatched?); eggs.each { |g| g.update!(opened: true) }; refused(:related) { Play.new(a).ask("breed", *eggs.sort_by { |g| g.owner_id == a.id ? 0 : 1 }.map(&:id)) } end
     travel 5.hours do
       r = Play.new(a).ask("breed", x.id, y.id)
       Play.new(b).accept(r.id)
@@ -251,5 +252,26 @@ class ReviewTest < ActiveSupport::TestCase
     assert_equal [ 71, [ true, false ] ], [ pages.flat_map { |g| g[:creatures].pluck(:id) }.uniq.size, pages.pluck(:more) ]
     assert seen[:table_more]
     refused(:not_found) { View.new(a).member(circle, player.id) }
+  end
+
+  test "every egg waits to be opened by whoever it belongs to, and a swapped one is already open" do
+    a = player
+    Play.new(a).start(Play.new(a).first_eggs.first.genus)
+    first = a.creatures.sole
+    assert_not first.as_mine[:opened]
+    Play.new(a).open(first.id)
+    assert first.reload.as_mine[:opened]
+    child = Play.new(a.reload).guide_egg
+    assert_not child.opened
+    assert_not_includes first.as_seen.keys, :opened
+    raw = creature(a, hatches_at: 5.minutes.from_now)
+    assert_equal "not_hatched", assert_raises(Refused) { Play.new(a).open(raw.id) }.code.to_s
+    assert_equal "not_found", assert_raises(Refused) { Play.new(player).open(first.id) }.code.to_s
+    a, b, _, x, y = shared_circle
+    [ x, y ].each { |c| c.update!(opened: false) }
+    refused(:not_hatched) { Play.new(a).ask("trade", x.id, y.id) } # nobody spoils a hatching
+    y.update!(opened: true)
+    Play.new(b).accept(Play.new(a).ask("trade", x.id, y.id).id)
+    assert [ x, y ].all? { |c| c.reload.opened }
   end
 end

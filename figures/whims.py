@@ -122,7 +122,9 @@ for f in range(10):
 pals, skins_, marks, irises, pups = [], [], deck(MARKS, 100), deck(['brown', 'amber', 'gold', 'green', 'blue', 'violet', 'teal', 'orange', 'pink', 'red', 'ice', 'lime', 'grey'], 100), deck(['round', 'round', 'round', 'slit', 'wide', 'round', 'cat', 'round', 'gecko', 'round', 'key'], 100)
 for f in range(10): a = f * 7 % 25; pals += [PAL[(a + i * 3) % 25] for i in range(10)]; skins_ += [SKIN[(f * 3 + i * 7) % 20] for i in range(10)]
 FIX = {57: dict(skin=SKIN[2]), 90: dict(mark='stripes', skin=SKIN[2]), 88: dict(mark='stripes'), 5: dict(mark='mask'), 28: dict(pal=PAL[2]), 84: dict(pal=PAL[4]), 77: dict(top='spiky'), 67: dict(body='egg', pal=PAL[19]), 100: dict(mark='belly', skin=SKIN[5]), 72: dict(eyes='big'), 98: dict(body='loaf', pal=PAL[7])}
-def recipe(i): return {**{p: cols[p][i] for p in ANY}, 'pal': pals[i], 'skin': skins_[i], 'mark': marks[i], 'iris': irises[i], 'pupil': pups[i], 'under': (OWN[FAM[i // 10]].get('under') or ['none'])[i % 5 % len(OWN[FAM[i // 10]].get('under') or [1])], 'seed': i, **FIX.get(i + 1, {})}
+# Skins chosen later, after Ryan ranked them. The phone cuts these (world/dress.js), so there is nothing to sculpt here.
+WORN = {n: (k, {}, l) for k, l, L in (('shimmer', 'Shimmer', 'Fivesy Aerobo Swishkin'), ('keeled', 'Ridged', 'Dorbit Toofus'), ('jagged', 'Jagged', 'Bumbo Fringle'), ('bristles', 'Bristles', 'Hobnob'), ('twists', 'Twists', 'Squonkle Zazzy'), ('ruffled', 'Ruffled', 'Wumby'), ('downy', 'Downy', 'Smirkle')) for n in L.split()}
+def recipe(i): return {**{p: cols[p][i] for p in ANY}, 'pal': pals[i], 'skin': skins_[i], 'mark': marks[i], 'iris': irises[i], 'pupil': pups[i], 'under': (OWN[FAM[i // 10]].get('under') or ['none'])[i % 5 % len(OWN[FAM[i // 10]].get('under') or [1])], 'seed': i, **FIX.get(i + 1, {}), **({'skin': WORN[n]} if (n := ROWS[i // 10][1][i % 10][0]) in WORN else {})}
 def make(i):
     q = recipe(i); r = random.Random(q['seed'] * 97 + 5); w = W(*q['pal']); parts, (fz, hw, tz, sx, sz, yb) = BODY[q['body']]; w.tz = tz; w.fy = .6; w.az = r.choice([-10, -16, -22]); fam = FAM[i // 10]
     for t in parts: w.p('a', t[1], t[2]) if t[0] == 'p' else w.e(*t)

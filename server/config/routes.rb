@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   namespace :v1 do
     resource :me, controller: "players", only: %i[show destroy]
     post "players" => "players#create"
+    get "me/eggs" => "players#eggs"
     post "me/start" => "players#start"
     post "me/guide_egg" => "players#guide_egg"
     get "meadow" => "meadow#show"
@@ -22,7 +23,7 @@ Rails.application.routes.draw do
     post "invites/:id/accept" => "circles#accept"
     delete "invites/:id" => "circles#decline"
     resources :creatures, only: :update do
-      member { post :take; post :breed; post :table, action: :list; delete :table, action: :unlist; post :give; post :release }
+      member { post :open; post :take; post :breed; post :table, action: :list; delete :table, action: :unlist; post :give; post :release }
     end
     resources :requests, only: %i[create destroy] do
       member { post :accept; post :decline }

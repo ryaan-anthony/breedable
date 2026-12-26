@@ -50,7 +50,7 @@ Order: see ROADMAP.md.
 
 ## Open questions
 - Names library (specs/names.md) predates the fictional cast: replace its nature-themed genera and names?
-- Topknots and Bigtails: how do crest and tail genes show (CAST-030)?
+- Topknots and Bigtails: is showing crest and tail genes beside their own top or tail right (CAST-030)?
 - Lawyer review of specs/privacy.md and residents before launch. Does Bluetooth move earlier than M4?
 - Pending bonuses (ONB-008): which badges exist, and can any repeat? Suggestions only: first circle joined, first trade, first gift.
 - Crowds: notification limits per hour? How soon can someone wave again after no answer (ENC-003)? Room mode and room size cap?

@@ -10,14 +10,18 @@ class Play
 
   def initialize(player) = @me = player
 
+  # The three eggs a new player picks from. Worked out from the player and a server secret, so the egg you pick is the one that hatches, and asking again never gives a better one.
+  def first_eggs = first_families.map { |genus| Creature.new(genus:, **first_egg(genus).slice(:species, :slots), hatches_at: 1.minute.from_now) }
+
   # The first egg holds an heirloom. The guide brings an unrelated creature of the same genus (ONB-001, ONB-010, GEN-016).
   def start(genus)
     species = Genetics::SPECIES[genus] or refuse(:unknown_genus)
+    refuse(:unknown_genus) unless first_families.include?(genus)
+    picked = first_egg(genus)
     tx do
       @me.lock!
       refuse(:already_started) if @me.last_wild_on
-      slot, gene = Genetics::HEIRLOOMS.sample(random: SecureRandom)
-      first = egg(genus:, species: species.sample, varied: true, place: "walk", walk_order: 0, heirloom: true) { |s| s.merge(slot => [ gene, gene ]) }
+      first = egg(genus:, species: picked[:species], seed: picked[:seed], varied: true, place: "walk", walk_order: 0, heirloom: true) { picked[:slots] }
       kind, seed = Genetics.guide(first.slots, first.species, species - [ first.species ])
       guide = egg(genus:, species: kind, seed:, varied: true, owner: nil, released_at: Time.current)
       @me.update!(last_wild_on: Date.current, guide:)
@@ -51,6 +55,9 @@ class Play
       @me.update!(last_wild_on: Date.current)
     end
   end
+
+  # The player watched it hatch.
+  def open(id) = tx { mine(id).tap { |c| c.hatched? ? c.update!(opened: true) : refuse(:not_hatched) } }
 
   def take_wild(id) = tx { mine(id, place: "wild").tap { |c| c.update!(place: "home", hatches_at: Time.current) } }
 
@@ -194,6 +201,7 @@ class Play
       refuse(:not_found) unless ours&.owner_id == @me.id && theirs&.place == "circle" && theirs.owner_id == owner.id
       circle = my_circle(theirs.circle_id)
       refuse(:not_found) if @me.hidden_from?(owner)
+      refuse(:not_hatched) unless theirs.opened # nobody spoils a hatching
       check(kind, ours, theirs, circle)
       Request.where(offered_id: ours.id, status: "open").where(expires_at: ..Time.current).update_all(status: "expired")
       refuse(:already_asking) if Request.where(offered_id: ours.id, status: "open").exists?
@@ -244,7 +252,7 @@ class Play
       refuse(:heirloom) if c.heirloom
       refuse(:gifted_lately) if c.gifted_at && c.gifted_at > GIFT_WAIT.ago
       close_requests(c.id)
-      c.update!(owner: to, gifted_at: Time.current, listed: false)
+      c.update!(owner: to, gifted_at: Time.current, listed: false, opened: true)
       note(c.circle, "gifted", c)
       settle(c.circle_id, @me, leave:)
       c
@@ -287,6 +295,16 @@ class Play
 
   private
 
+  FIRST = 3
+  def first_families = Genetics::SPECIES.keys.sample(FIRST, random: own_roll("families"))
+  def own_roll(what) = Random.new(OpenSSL::HMAC.hexdigest("SHA256", Rails.application.key_generator.generate_key("first eggs", 32), "#{@me.id} #{what}").to_i(16))
+  def first_egg(genus)
+    roll = own_roll(genus)
+    slot, gene = Genetics::HEIRLOOMS.sample(random: roll)
+    seed = roll.rand(Genetics::M + 1)
+    { species: Genetics::SPECIES[genus].sample(random: roll), seed:, slots: Genetics.varied(seed).merge(slot => [ gene, gene ]) }
+  end
+
   def tx(&) = ApplicationRecord.transaction(&)
   def refuse(code) = raise(Refused, code)
   def verifier = Rails.application.message_verifier(:play)
@@ -321,7 +339,7 @@ class Play
   def egg(genus:, species:, owner: @me, seed: Genetics.seed, hatches_at: Time.current, varied: false, **rest)
     slots = varied ? Genetics.varied(seed) : Genetics.wild(seed)
     slots = yield(slots) if block_given?
-    Creature.create!(owner:, genus:, species:, seed:, slots:, version: varied ? Genetics::VARIED : Genetics::VERSION, hatches_at:, **rest)
+    Creature.create!(owner:, genus:, species:, seed:, slots:, version: varied ? Genetics::VARIED : Genetics::VERSION, hatches_at:, opened: false, **rest)
   end
 
   # Each new player's first friend earns them an egg. Both are one species, and count as siblings (ONB-004, ONB-006, ONB-007).
@@ -382,8 +400,8 @@ class Play
     close_requests([ a.id, b.id ])
     keep = %w[owner_id place circle_id walk_order]
     was_a, was_b = a.attributes.slice(*keep), b.attributes.slice(*keep)
-    a.update!(**was_b, listed: false)
-    b.update!(**was_a, listed: false)
+    a.update!(**was_b, listed: false, opened: true)
+    b.update!(**was_a, listed: false, opened: true)
     changed(was_a["circle_id"], was_b["circle_id"])
     note(circle, "traded", a)
     [ a ]
@@ -393,7 +411,7 @@ class Play
     seed = Genetics.fresh(a.slots, b.slots, a.species, b.species, novel:, once:)
     child = Genetics.breed(a.slots, b.slots, a.species, b.species, seed, novel:)
     Creature.create!(owner_id:, genus: a.genus, species: child[:species], slots: child[:slots], mutated: child[:mutated], seed:, version: Genetics::VERSION, novel:,
-      parent_a: a, parent_b: b, generation: [ a.generation, b.generation ].max + 1, **rest)
+      parent_a: a, parent_b: b, generation: [ a.generation, b.generation ].max + 1, opened: false, **rest)
   end
 
   # Both players get an egg, rolled separately (BRD-008). It starts life where that player's parent lives (CIR-034).

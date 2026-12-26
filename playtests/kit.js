@@ -55,7 +55,7 @@ const Kit = (() => {
   async function work() { working = true; while (todo.length) { const [id, f] = todo.shift(); try { const p = await f(); pics.set(id, p); } catch { pics.delete(id); } await new Promise(r => setTimeout(r, 3)); } working = false; }
   function pic(id, f, first) { if (pics.has(id)) { const p = pics.get(id); return p; } pics.set(id, null); first ? todo.unshift([id, f]) : todo.push([id, f]); if (!working) work(); if (pics.size > 260) for (const k of pics.keys()) { if (pics.size < 220) break; if (pics.get(k)) pics.delete(k); } return null; }
   const PX = 256;
-  K.pic = (c, face = 'still') => { const k = c.key ||= Art.key(c.g), p = pic(k + face, () => Art.draw(c.g, face, PX), face === 'still'); return p || (face !== 'still' ? pics.get(k + 'still') : null); };
+  K.pic = (c, face = 'still') => { if (c.g.egg) return K.egg(c.g); const k = c.key ||= Art.key(c.g), p = pic(k + face, () => Art.draw(c.g, face, PX), face === 'still'); return p || (face !== 'still' ? pics.get(k + 'still') : null); };
   K.egg = (g, cracks = 0) => { const k = 'egg' + G.shown(g, 'color').join() + cracks; return pic(k, () => Art.eggPic(g, cracks, PX), true) || pics.get('egg' + G.shown(g, 'color').join() + 0); };
 
   const shade = (px, py, w, a = .22) => { x.fillStyle = `rgba(20,30,60,${a})`; x.beginPath(); x.ellipse(px, py, w, w * .3, 0, 0, TAU); x.fill(); };

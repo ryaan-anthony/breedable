@@ -3,9 +3,16 @@
 (function (root) {
   const G = root.Genetics, DIR = root.CREATURES || 'creatures/';
   const SPECIES = {   // sheet name = species name
-    Bobbin: ['Snozzle', 'Mooshi', 'Mimbo', 'Dorbit'],
-    Peeper: ['Quizzle', 'Glimpy', 'Lookalo', 'Fivesy'],
+    Bobbin: ['Snozzle', 'Mooshi', 'Mimbo', 'Dorbit', 'Gubbly', 'Pomplet', 'Tibbit', 'Wumby'],
+    Peeper: ['Quizzle', 'Glimpy', 'Lookalo', 'Fivesy', 'Ogglet', 'Triptik', 'Squintle'],
     Earhand: ['Flibbit', 'Earlo', 'Zuzzle', 'Flopsom'],
+    Wobbler: ['Bumbo', 'Jiggit', 'Tottle', 'Rockabo', 'Doddle', 'Hobnob'],
+    Loafer: ['Squonkle', 'Plomp', 'Lollop', 'Mellozo', 'Drowzle', 'Lazlump', 'Cushby'],
+    Drifter: ['Aerobo', 'Bobadrift', 'Zephlo', 'Nimbo', 'Ooloo'],
+    Topknot: ['Fringle', 'Coiffo', 'Zazzy', 'Twizzet', 'Plumadoo', 'Sproingo', 'Frazzle', 'Tasselin', 'Crownlet', 'Whiffy'],
+    Grinner: ['Chompadoo', 'Gnashley', 'Smirkle', 'Beamo', 'Toofus', 'Gigglesnap', 'Grumbo', 'Teeheelo', 'Blabbit'],
+    Oddlet: ['Quorb', 'Zibzab', 'Wonkle', 'Jumbix', 'Oddsworth', 'Glonk'],
+    Bigtail: ['Swooshi', 'Trailo', 'Curlywig', 'Dragonfluff', 'Taffeta', 'Swishkin', 'Tombolo', 'Whirly', 'Flickabee'],
   };
   // One color gene brings a whole outfit: main, pale, second, accent. With two, the second gene's main color takes the hands and feet.
   const COLOR = {
@@ -20,9 +27,9 @@
   const out = Uint8ClampedArray.from({ length: 2049 }, (_, i) => { const v = i / 2048; return 255 * (v > .0031308 ? 1.055 * v ** (1 / 2.4) - .055 : v * 12.92) + .5; });
   const hex = h => [1, 3, 5].map(i => lin[parseInt(h.slice(i, i + 2), 16)]);
 
-  /* Photo sheets, loaded once each */
-  const sheets = {}, img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  const sheet = n => sheets[n] ??= Promise.all(['light', 'code', ...(n === 'Egg' ? [] : ['extra'])].map(k => img(`${DIR}${n}-${k}.webp`)));
+  /* Photo sheets. One species is about 38 MB once opened, so only the last few stay; the finished pictures are kept elsewhere. */
+  const FEW = 6, sheets = new Map(), img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  const sheet = n => { let s = sheets.get(n); sheets.delete(n); s ??= Promise.all(['light', 'code', ...(n === 'Egg' ? [] : ['extra'])].map(k => img(`${DIR}${n}-${k}.webp`))); sheets.set(n, s); s.catch(() => sheets.delete(n)); for (const k of sheets.keys()) { if (sheets.size <= FEW) break; if (k !== 'Egg') sheets.delete(k); } return s; };
   const pad = document.createElement('canvas'), pc = pad.getContext('2d', { willReadFrequently: true });
   function cell(im, k, S) { pad.width = pad.height = S; pc.drawImage(im, k % 5 * CELL, Math.floor(k / 5) * CELL, CELL, CELL, 0, 0, S, S); return pc.getImageData(0, 0, S, S); }
 
@@ -105,7 +112,7 @@
   root.Art = {
     a: w => (/^[AEIO]/.test(w) ? 'an ' : 'a ') + w, key: keyOf, draw, parts, aura, eggPic: egg,
     GENERA: SPECIES, COLOR: Object.fromEntries(Object.entries(COLOR).map(([k, [m, p, s]]) => [k, [m, s, p]])), label,
-    creature(g, o = {}) { const k = keyOf(g); genomes.set(k, g); return tag(k, 'creature', o.still ? 200 : 400, o.face || 'still', label(g)); },
+    creature(g, o = {}) { if (g.egg) return this.egg(g); const k = keyOf(g); genomes.set(k, g); return tag(k, 'creature', o.still ? 200 : 400, o.face || 'still', label(g)); },
     egg(g, cracks = 0) { const k = 'egg' + G.shown(g, 'color').join('+'); genomes.set(k, g); return tag(k, 'egg', 400, cracks, 'Egg'); },
   };
 })(self);
