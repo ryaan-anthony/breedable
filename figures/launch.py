@@ -150,7 +150,8 @@ FY = {'ball': .74, 'egg': .6, 'pear': .47, 'loaf': .63, 'square': .64, 'lobes': 
 def order(name):
     """What to make: a species in its own skin (Mimbo), or its body in the skin of another in its family (Mimbo.scales)."""
     name, _, skin = name.partition('.'); i = H.ORDER.index(name); q = H.recipe(i); f = i // 10 * 10
-    if skin: q['skin'] = next(H.recipe(j)['skin'] for j in range(f, f + 10) if H.ORDER[j] in CAST and H.recipe(j)['skin'][0] == skin)
+    if skin == 'body': q['skin'] = ('skin', {}, 'Bare, for the phone to dress')
+    elif skin: q['skin'] = next(H.recipe(j)['skin'] for j in range(f, f + 10) if H.ORDER[j] in CAST and H.recipe(j)['skin'][0] == skin)
     return name, i, q, not skin and name in FIRST
 def sculpt(name):
     name, i, q, first = order(name); own = CAST[name]; r = random.Random(q['seed'] * 97 + 5); w = C(); parts, (fz, hw, tz, sx, sz, yb) = H.BODY[q['body']]; w.tz = tz; fam = H.FAM[i // 10]; w.trunk = len(parts); fur = q['skin'][1].get('L', .09) if q['skin'][0] in ('fuzz', 'down', 'fur', 'fluff', 'shag', 'wool') else 0.; w.lift_ = fur * .45
@@ -172,7 +173,7 @@ def sculpt(name):
         if q['top'] == 'mop': col_, f_ = w.pts.pop()[1:]; w.mark(col_, lambda P: f_(P) * A(*[bare(w).at(p)[0] is not None and (bare(w).at(p)[0] - V(p)).length < .035 for p in P]))   # the locks keep their own colors
     if mk == 'mask': w.patch('c', (0, -w.fy, fz - .06), (hw * 1.75, .55, .36), .08, 0, 0)
     if mk == 'halves': w.mark('b', lambda P: step(-.05, .05, P[:, 0] + .12 * np.sin(P[:, 2] * 5)))
-    H.eyes(w, q['eyes'], fz, hw, 'code', q['pupil'], r); w.sm = 45 if q['body'] == 'square' else 14; k = q['mouth']; mz = fz if q['eyes'] not in ('stalks', 'bump') else fz + .12
+    H.eyes(w, q['eyes'], fz, hw, 'code', q['pupil'], r); w.sm = 45 if q['body'] == 'square' else 14; k = q['mouth']; not first and fur > .06 and q['eyes'] == 'tiny' and [e.update(R=.108, emb=.08) for e in w.eyes]; mz = fz if q['eyes'] not in ('stalks', 'bump') else fz + .12   # small eyes must not drown in fur
     if k == 'snoot': w.e('c', (0, -w.fy * .96, mz - .22), (.2, .16, .15))
     low = 'b' if r.random() < .5 else None; M = {m: mouths(w, k, m, mz, hw, low) for m in ('still', 'happy', own, 'closed')}
     w.kind = (q['skin'][0], q['skin'][1]); w.solid(); tag('body'); a, e_ = math.radians(AZ), math.radians(EL); view = V((-math.sin(a) * math.cos(e_), -math.cos(a) * math.cos(e_), math.sin(e_))) * 11 + V((0, 0, 1.2))
@@ -181,7 +182,7 @@ def sculpt(name):
         if m == 'wink' and not w.eyes[0]['m'] and len(ey) > 1: ey[1].update(up=-.42, upL=None, upR=None); ey[0].update(up=.9, upL=None, upR=None)
         if m == 'curious' and not w.eyes[0]['m'] and len(ey) > 1: ey[1].update(up=.46, upL=None, upR=None); ey[0].update(up=.98, upL=None, upR=None)
         if m != 'closed': [e.update(up=min(e['up'], .98) if e['iris'] < .92 else e['up']) for e in ey]
-        [w.look(*x, view) for x in w.sockets(ey)]; [f() for f in L]; tag('face-' + ('own' if m == own else m))
+        [w.look(*x, view) for x in w.sockets(ey)]; had = set(bpy.context.scene.objects); [f() for f in L]; [o.__setitem__('mouth', 1) for o in set(bpy.context.scene.objects) - had]; tag('face-' + ('own' if m == own else m))
     ct = tz - (.1 if q['body'] == 'lobes' else .04); w.slim = q['body'] in ('cone', 'drop') and q['body']; col = 'b' if q['mark'] == 'socks' else 'd'
     for n, t in CREST.items():
         if first: piece(w.kind, lambda p: H.top(p, t, ct, hw, random.Random(3)))

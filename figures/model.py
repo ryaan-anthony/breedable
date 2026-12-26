@@ -26,7 +26,7 @@ wild.soup = lean_soup; import skins; skins.soup = lean_soup
 _dress = W.dress
 def dress(w, o):
     """Soft bumps become small round domes, and crinkles are drawn by the phone, so both stay sharp up close."""
-    kind, k = w.kind; keep = lambda P: w.clear(P) * w.bare(P, k.get('bare', '')); rs = np.random.RandomState(6)
+    o['dressed'] = 1; kind, k = w.kind; keep = lambda P: w.clear(P) * w.bare(P, k.get('bare', '')); rs = np.random.RandomState(6)
     def note(): P = verts(o); c = np.ones((len(P), 4), np.float32); c[:, 0] = keep(P) * (step(.2, .36, P[:, 2]) if kind == 'bands' else 1); c[:, 1] = 1; (o.data.attributes.get('q') or o.data.attributes.new('q', 'FLOAT_COLOR', 'POINT')).data.foreach_set('color', c.ravel()); o['noted'] = 1
     if kind == 'wrinkle': C_, _ = scatter(o, k.get('sp', .12), rs); P = verts(o); push(o, np.zeros(len(P)), w.color(P)); o.data.materials.append(surf(**{**SMOOTH['skin'], 'rough': .55, 'coat': .1})); o['cells'] = C_.ravel().tolist(); return note()
     if kind == 'bands': _dress(w, o); return note()
@@ -104,12 +104,14 @@ def pieces(w, k, objs, goal):
         if len(Q) < len(P): D, j = cKDTree(P).query(Q, k=4); q = 1 / (D + 1e-4); q /= q.sum(1)[:, None]; mix = lambda a: (a[j] * q[..., None]).sum(1); N = mix(N); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9; at = {a: mix(b) for a, b in at.items()}
         if big and w.kind[0] not in ('lumps', 'scales', 'bigscales', 'plume', 'spikes', 'bumps', 'bands'):       # soften the seams between the balls a body is made of, but not the face or thin arms
             c = np.cumsum([len(x[0]) for _, x in w.parts[:w.trunk]])[-1]; X_ = np.concatenate([x[0] for _, x in w.parts]); limb = cKDTree(X_[c:]).query(Q)[0] if len(X_) > c else np.full(len(Q), 9.); go = (step(.5, 1., w.clear(Q)) * step(.06, .2, limb))[:, None]; Q = relax(Q, G, go, 40 if w.level else 26); N = facing(Q, G)
+            if w.kind[0] in ('wet', 'glass', 'jelly', 'pearl'): N = relax(N, G, .2 + .8 * go, 10); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9   # a mirror shows every wobble
         elif k[:4] == 'face' and len(P) > 12000: Q = relax(Q, G, 1., 2); N = facing(Q, G)
         v = np.zeros(len(Q), VERT); v['p'] = np.round((Q * w.fit[0] + A(0, 0, w.fit[1])) * SIZE); v['n'] = np.round(N * 127); v['kind'] = KIND[soup_ or ('skin' if big or (hair or m.startswith('skin')) and k[:4] != 'face' else 'plain')]; v['shade'] = 255; v['clear'] = 0
         if 'col' in at: C_ = np.clip(at['col'], 0, 1); d = C_.min(1); K = C_ - d[:, None]; s = np.clip(K.sum(1) + d, 1e-4, None); v['code'] = byte(np.column_stack([K, d]) / s[:, None])[:, [0, 1, 2, 3]]; v['shade'] = byte(s / (.92 if hair else 1.))
         elif mt['code'] is not None: C_ = A(*mt['code']); d = C_.min(); v['code'] = byte(A(*(C_ - d), d))
         v['own'] = byte(enc(np.tile(A(*mt['own']), (len(Q), 1)))); v['rough'] = byte(mt['rough']); v['coat'] = byte(mt['coat']); v['glow'] = byte(mt['glow'] / 2)
         if 'q' in at and (o.get('noted') or soup_ or w.kind[0] not in ('wrinkle', 'bands')): v['uv'] = byte(at['q'][:, :2])
+        if w.bare_: v['uv'] = (255 * bool(o.get('dressed')), 255 * bool(o.get('mouth')))   # a bare body notes what a skin covers, and what must move out of its way
         if o.get('cells'): M_ = np.array(o.matrix_world); w.cells.setdefault(k, []).extend((A(*o['cells']).reshape(-1, 3) @ M_[:3, :3].T + M_[:3, 3]).round(3).ravel().tolist())
         if k == 'body': c = w.clear(Q); v['clear'] = byte(c); v['fur'] = np.round((.16 + .84 * c) * (c > .04) * 65535) if hair else 0
         elif hair: v['fur'] = 65535
@@ -125,10 +127,10 @@ def marks(w):
     return out
 
 def save(name, out):
-    reset(); L._m.clear(); H._m.clear() if hasattr(H, '_m') else 0; SEEN.clear(); TAGS.clear(); SEEN.update(bpy.context.scene.objects); t = time.time(); w = sculpt(name); bpy.context.view_layer.update(); kind, opt = w.kind; furry = kind in FUR; b_ = L.order(name)[2]['body']; w.trunk = len(H.BODY[b_][0]); w.level = b_ == 'square'; w.cells = {}   # boxy bodies show ridges through fur
+    reset(); L._m.clear(); H._m.clear() if hasattr(H, '_m') else 0; SEEN.clear(); TAGS.clear(); SEEN.update(bpy.context.scene.objects); t = time.time(); w = sculpt(name); bpy.context.view_layer.update(); kind, opt = w.kind; furry = kind in FUR; b_ = L.order(name)[2]['body']; w.trunk = len(H.BODY[b_][0]); w.level = b_ == 'square'; w.cells = {}; w.bare_ = name.endswith('.body')   # boxy bodies show ridges through fur
     alive = lambda O: [o for o in O if o.name in bpy.context.scene.objects]
     for k in TAGS: TAGS[k] = [o for o in TAGS[k] if any(o is q for q in bpy.context.scene.objects)]
-    M = marks(w); got = {k: pieces(w, k, O, 9000 if furry else 26000 if kind == 'bands' else 15000) for k, O in TAGS.items()}; pt = lambda v: v['p'].astype(float) / SIZE; tree_ = lambda ks: BVHTree.FromPolygons(*(lambda X: (np.concatenate([x[0] for x in X]).tolist(), np.concatenate([x[1] + n for x, n in zip(X, np.cumsum([0] + [len(x[0]) for x in X[:-1]]))]).tolist()))([(pt(got[k][0]), np.concatenate(got[k][1:3])) for k in ks]))
+    M = marks(w); got = {k: pieces(w, k, O, 9000 if furry else 26000 if kind == 'bands' else 20000 if w.bare_ else 15000) for k, O in TAGS.items()}; pt = lambda v: v['p'].astype(float) / SIZE; tree_ = lambda ks: BVHTree.FromPolygons(*(lambda X: (np.concatenate([x[0] for x in X]).tolist(), np.concatenate([x[1] + n for x, n in zip(X, np.cumsum([0] + [len(x[0]) for x in X[:-1]]))]).tolist()))([(pt(got[k][0]), np.concatenate(got[k][1:3])) for k in ks]))
     for k, (v, h, s, e) in got.items():
         if len(v): v['ao'] = np.clip(shade_of(pt(v), v['n'] / 127., tree_(['body', 'face-still'] if k == 'body' else [q for q in dict.fromkeys(['body', k]) if len(got[q][0])])), 0, 1) * 255
     P = bytearray(); head = dict(name=name, kind=kind, fur=round(opt.get('L', FUR.get(kind, 0)) * w.fit[0], 4) if furry else 0, fit=w.fit, roll=opt.get('f', 0) if kind == 'bands' else 0, size=SIZE, marks=M, layers={})
