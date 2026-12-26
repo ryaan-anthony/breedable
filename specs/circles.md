@@ -6,8 +6,8 @@ Status: Agreed, except CIR-022 and CIR-027–CIR-030 Proposed. Names: PRV-006. N
 - CIR-003 Agreed: Circle members can trade, gift and breed remotely, using the creatures living in the circle. Breeding: BRD-006. Trading: TRD-003.
 - CIR-037 Agreed: Players leave creatures in a circle when they go. Other members find them there and request a trade or a breed (TRD-006, BRD-009). The circle's place grows with its members and creatures, with no ceiling.
 - CIR-004 Agreed: Circles can grow large, including a whole school. No hard size cap.
-- CIR-005 Agreed: A player can be in multiple circles. Each creature is a citizen of one circle at a time. Creatures can move between circles.
-- CIR-006 Agreed: A player cannot remain in a circle with no creature in it. Moving, trading, or gifting away the last creature in a circle removes the player from it.
+- CIR-005 Agreed: A circle is a group, shown as a place only its members can see. There can be thousands. A player can be in as many as they have creatures to leave there; nothing else limits it. Each creature is a citizen of one circle at a time. Creatures can move between circles.
+- CIR-006 Agreed: A player cannot remain in a circle with no creature in it. Moving, trading, or gifting away the last creature in a circle removes the player from it for good, unless someone invites them again. In a swap, the creature received takes the place of the one given.
 - CIR-010 Agreed: Circle UI shows a member list and which circles a member is in. Invite to a circle is per friend: on the friends list, or by tapping their creature (ENC-035). Circle invites can only be sent to an existing friend. Joining a circle requires an existing friendship with the inviter. The member list has no invite.
 - CIR-011 Agreed: Member list shows generated names and showcase creatures. No member stats. No chat. No PII.
 - CIR-033 Agreed: Anyone can start a circle by moving a creature in. Its name is picked from three generated ones, never typed, and sets its place.
