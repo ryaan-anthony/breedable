@@ -1,7 +1,7 @@
 class Residents < ActiveRecord::Migration[8.1]
   def change
-    add_column :players, :resident, :boolean, null: false, default: false   # played by the game (RES-001)
-    add_index :players, :resident, where: "resident"
+    add_column :players, :resident_number, :integer   # only for those played by the game (RES-001)
+    add_index :players, :resident_number, unique: true
     add_index :players, :seen_at
     create_table :visits, id: :uuid do |t|                                  # a resident in someone's meadow
       t.references :guest, type: :uuid, null: false, foreign_key: { to_table: :players }, index: { unique: true }   # never in two at once (RES-011)

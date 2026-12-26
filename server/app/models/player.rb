@@ -4,7 +4,11 @@ class Player < ApplicationRecord
   has_many :memberships
   has_many :circles, through: :memberships
 
-  # The program that plays residents proves itself with a key the server also has. Without one set, there are no residents.
+  scope :residents, -> { where.not(resident_number: nil) }
+  scope :people, -> { where(resident_number: nil) }
+  def resident? = resident_number.present?
+
+  # One key plays every resident. It says nothing about who they are, so it can be replaced any time (RES-016). Without one, nobody can play them.
   def self.resident_key?(key) = ENV["RESIDENTS_KEY"].to_s.size >= 32 && key.is_a?(String) && ActiveSupport::SecurityUtils.secure_compare(digest(key), digest(ENV["RESIDENTS_KEY"]))
 
   def self.digest(key) = Digest::SHA256.hexdigest(key)

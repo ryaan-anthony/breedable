@@ -16,7 +16,7 @@ class View
   end
 
   # Players can find out who lives in Breedable (RES-008). Residents are never told who anyone is (RES-015).
-  def person(p) = { id: p.id, name: p.name, **(p.resident && !@me.resident ? { lives_here: true } : {}) }
+  def person(p) = { id: p.id, name: p.name, **(p.resident? && !@me.resident? ? { lives_here: true } : {}) }
 
   def meadow
     all, friends = Meadow.new(@me).people.to_a, @me.friend_ids

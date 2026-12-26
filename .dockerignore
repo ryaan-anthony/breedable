@@ -2,7 +2,9 @@
 **/node_modules
 app
 figures
-prototype
+prototype/*
+!prototype/genetics.js
+residents/*.test.js
 playtests
 world
 server/log

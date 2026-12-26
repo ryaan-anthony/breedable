@@ -1,8 +1,9 @@
 require "test_helper"
 
 class MeadowTest < ActiveSupport::TestCase
+  def number = Player.maximum(:resident_number).to_i + 1
   def resident(**rest)
-    player.tap { |p| p.update!(resident: true, last_wild_on: Date.current, **rest); creature(p, place: "walk", walk_order: 0) }
+    player.tap { |p| p.update!(resident_number: number, last_wild_on: Date.current, **rest); creature(p, place: "walk", walk_order: 0) }
   end
   def started = player.tap { |p| p.update!(last_wild_on: Date.current); creature(p, place: "walk", walk_order: 0) }
   def meet(p) = View.new(p).meadow[:people].pluck(:id)
@@ -33,7 +34,7 @@ class MeadowTest < ActiveSupport::TestCase
 
   test "someone who hasn't finished the lesson is in nobody's meadow (RES-012)" do
     resident(guide: creature(player))
-    player.update!(resident: true)
+    player.update!(resident_number: number)
     assert_empty meet(started)
     resident
     assert_empty meet(player), "and has nobody in theirs"

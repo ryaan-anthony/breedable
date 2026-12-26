@@ -8,9 +8,7 @@ module V1
     def create
       key = params.require(:key).to_s
       return render_code(:weak_key, 422) unless key.match?(/\A[A-Za-z0-9_-]{43,128}\z/)
-      resident = params.key?(:residents_key)
-      return render_code(:unknown_player, 401) if resident && !Player.resident_key?(params[:residents_key])
-      @me = Player.find_by(key_digest: Player.digest(key)) || Player.create!(key_digest: Player.digest(key), name: Names.player, resident:)
+      @me = Player.find_by(key_digest: Player.digest(key)) || Player.create!(key_digest: Player.digest(key), name: Names.player)
       render json: View.new(@me).world, status: :created
     end
 

@@ -7,7 +7,7 @@ Rails.application.routes.draw do
     post "me/guide_egg" => "players#guide_egg"
     get "meadow" => "meadow#show"
     post "players/:id/wave" => "meadow#wave"
-    get "residents" => "meadow#residents"
+    resources :residents, only: %i[index create]
     post "code" => "friends#code"
     post "code/scan" => "friends#scan"
     resources :friends, only: :destroy

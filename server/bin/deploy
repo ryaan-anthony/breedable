@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts a built commit of main on the server: bin/deploy [commit]. An older commit is a rollback. See DEPLOY.md.
+# Puts a built commit of main on the server: bin/deploy [--new-residents-key] [commit]. An older commit is a rollback. See DEPLOY.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 settings="${BREEDABLE_DEPLOY_ENV:-$HOME/.config/breedable/deploy.env}"
@@ -12,6 +12,7 @@ DEPLOY_USER='engineer'
 APP_HOST=''
 DATABASE_PASSWORD=''
 SECRET_KEY_BASE='$(openssl rand -hex 64)'
+RESIDENTS_KEY='$(openssl rand -hex 32)'
 # A GitHub token (classic) that can only read packages. It is on the server while a deploy runs, so never use a wider one.
 REGISTRY_USERNAME='ryaan-anthony'
 KAMAL_REGISTRY_PASSWORD=''
@@ -20,8 +21,16 @@ EOF
   echo "Made $settings. Fill in the empty values, then run this again."
   exit 1
 fi
+# A new key for the residents: --new-residents-key. They stay who they are (RES-016).
+if [ "${1:-}" = --new-residents-key ] || ! grep -q '^RESIDENTS_KEY=.' "$settings"; then
+  [ "${1:-}" = --new-residents-key ] && shift
+  rest="$(grep -v '^RESIDENTS_KEY=' "$settings")"
+  (umask 077; printf "%s\nRESIDENTS_KEY='%s'\n" "$rest" "$(openssl rand -hex 32)" > "$settings.new")
+  mv "$settings.new" "$settings"
+  echo "Made a new key for the residents"
+fi
 set -a; . "$settings"; set +a
-for name in DEPLOY_HOST DEPLOY_USER APP_HOST DATABASE_PASSWORD SECRET_KEY_BASE REGISTRY_USERNAME KAMAL_REGISTRY_PASSWORD; do
+for name in DEPLOY_HOST DEPLOY_USER APP_HOST DATABASE_PASSWORD SECRET_KEY_BASE RESIDENTS_KEY REGISTRY_USERNAME KAMAL_REGISTRY_PASSWORD; do
   [ -n "${!name:-}" ] || { echo "Set $name in $settings"; exit 1; }
 done
 command -v kamal > /dev/null || { echo "Install Kamal first: gem install kamal -v 2.13.0"; exit 1; }

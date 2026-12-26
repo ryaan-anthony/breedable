@@ -1,0 +1,51 @@
+const test = require('node:test'), assert = require('node:assert');
+const { persona, awake, nextVisit, eggsToday, theirDay, PACES } = require('./persona.js'), M = require('./mind.js'), { Resident } = require('./resident.js'), G = require('../prototype/genetics.js');
+
+const DAY = 864e5, T = Date.UTC(2027, 0, 5, 18), folk = Array.from({ length: 2000 }, (_, i) => persona(i + 1));
+let n = 0; const creature = (o = {}) => { const g = G.wild('Bobbin', 'Mimbo', ++n); return { id: 'c' + n, genus: 'Bobbin', species: 'Mimbo', place: 'home', hatched: true, generation: 0, rarity: 1, hides: [], hatches_at: new Date(T - 9 * DAY).toISOString(), looks: Object.fromEntries(Object.keys(G.SLOTS).map(k => [k, G.shown(g, k)])), ...o }; };
+const world = (o = {}) => ({ me: { id: 'me', started: true }, creatures: [], friends: [], circles: [], invites: [], requests: [], waves: [], ...o });
+
+test('a resident is the same person every time, and they differ (RES-004, RES-016)', () => {
+  assert.deepEqual(persona(7), persona(7)); assert.ok(new Set(folk.map(p => JSON.stringify([p.up, p.loves, p.dream]))).size > 1900);
+  for (const k of PACES) { const share = folk.filter(p => p.kind === k.kind).length / folk.length; assert.ok(Math.abs(share - k.share) < .04, `${k.kind} ${share}`); }
+});
+test('most are casual: a few short visits, only when awake (RES-017)', () => {
+  const daily = folk.map(p => p.visits * (p.stay[0] + p.stay[1]) / 2), mean = daily.reduce((a, b) => a + b) / daily.length; assert.ok(mean < 45, `${mean} minutes a day`);
+  for (const p of folk.slice(0, 300)) assert.ok(awake(p, nextVisit(p, T)) && nextVisit(p, T) > T);
+});
+test('about one egg a day at most, and three for the keenest (RES-017)', () => {
+  let sum = 0; for (const p of folk) for (let d = 0; d < 30; d++) { const e = eggsToday(p, T + d * DAY); assert.ok(e >= p.eggs[0] && e <= p.eggs[1]); sum += e; }
+  assert.ok(sum / folk.length / 30 < 1);
+});
+test('each person has one day in seven, whatever the hour (RES-018)', () => {
+  for (const p of folk.slice(0, 200)) { let days = 0; for (let d = 0; d < 7; d++) days += theirDay(p, 'someone', 7, T + d * DAY); assert.equal(days, 1); }
+});
+
+// A pretend server that says yes to everything and remembers what it was asked.
+const play = async (p, me, extra = {}, turns = 400, step) => {
+  let t = T; const calls = [], api = async (m, path, body) => { if (m !== 'GET') calls.push({ day: Math.floor(t / DAY), path, body }); if (path === 'me') return me; if (path === 'meadow') return { people: extra.people || [] }; if (path === 'circle_names') return { names: [{ ticket: 'x' }] }; if (path.startsWith('circles/') && m === 'GET') return extra.circle; return { id: 'new' }; };
+  const r = new Resident(p, api, { now: () => t, real: () => T, random: G.rng(p.i) }); for (let i = 0; i < turns; i++) { const at = await r.turn(); assert.ok(at > t, 'time moves on'); t = at; step?.(r); } return { calls, days: (t - T) / DAY };
+};
+const per = (calls, key) => { const c = {}; for (const q of calls) { const k = key(q); c[k] = (c[k] || 0) + 1; } return Math.max(0, ...Object.values(c)); };
+
+test('the keenest never pesters: one thing asked a day, once a week per person (RES-018)', async () => {
+  const theirs = ['a', 'b', 'c'].flatMap(o => [creature({ owner_id: o, place: 'circle', circle_id: 'k', listed: true }), creature({ owner_id: o, place: 'circle', circle_id: 'k', species: 'Dorbit' })]), mine = [creature({ place: 'walk' }), creature(), creature(), creature({ place: 'circle', circle_id: 'k' }), creature({ place: 'circle', circle_id: 'k', species: 'Dorbit' })];
+  const me = world({ creatures: mine, circles: [{ id: 'k' }], friends: ['a', 'b', 'c'].map(id => ({ id })) }), circle = { id: 'k', people: 4, table: [], residents: theirs }, owner = id => theirs.find(c => c.id === id)?.owner_id; let asked = 0;
+  for (const p of folk.filter(p => p.kind === 'keen').slice(0, 12)) {
+    const { calls } = await play(p, me, { circle, people: [{ id: 'z' }] }, 1500), asks = calls.filter(c => c.path === 'requests' || c.path === 'circles/k/invites').map(c => ({ ...c, who: c.body.player_id || owner(c.body.wanted_id) })); asked += asks.length;
+    assert.ok(per(asks, c => c.day) <= 1); assert.ok(per(asks, c => c.who + Math.floor((c.day + 0) / 7)) <= 2); assert.ok(per(asks, c => c.who + c.day) <= 1); assert.ok(per(calls.filter(c => c.path.endsWith('/wave')), c => c.day) <= 1);
+    for (const w of ['a', 'b', 'c']) { const d = [...new Set(asks.filter(q => q.who === w).map(q => q.day))]; for (let i = 1; i < d.length; i++) assert.ok(d[i] - d[i - 1] >= 7); }
+  }
+  assert.ok(asked > 20, 'it still asks sometimes');
+});
+test('no more eggs once it has made enough today (RES-017)', async () => {
+  const p = folk.find(p => p.kind === 'keen'), fresh = () => creature({ generation: 1, hatches_at: new Date(T - 3600e3).toISOString() }), me = world({ creatures: [creature({ place: 'walk' }), creature(), creature(), fresh(), fresh(), fresh()] }), { calls } = await play(p, me);
+  assert.equal(calls.filter(c => c.path.endsWith('/breed')).length, 0);
+});
+test('it answers in its own time and only swaps fairly (RES-004)', () => {
+  const p = { ...folk.find(p => p.kind === 'regular'), fuzzy: 0 }, poor = creature({ rarity: 0, looks: {} }), rich = creature({ rarity: 4 }), ask = (offered, wanted, age) => ({ id: 'ffffff', kind: 'trade', offered, wanted, expires_at: new Date(T + DAY - age * 60e3).toISOString() });
+  assert.ok(M.answer(ask(rich, poor, 0), p, T).wait > 0); assert.equal(M.answer(ask(rich, poor, 600), p, T), 'yes'); for (let i = 0; i < 50; i++) assert.notEqual(M.answer(ask(poor, rich, 600), p, T), 'yes');
+});
+test('a restart does not wake everyone to play at once', async () => {
+  let at = 0; for (const p of folk.slice(0, 200)) { const r = new Resident(p, async () => world({ creatures: [creature({ place: 'walk' })] }), { now: () => T }); await r.turn(); if (r.visit <= T + 60e3) at++; } assert.ok(at < 10, `${at} at once`);
+});
