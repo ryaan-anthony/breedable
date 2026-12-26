@@ -90,13 +90,13 @@ def crest(w, p, n, ear, xc, up, col='d'):
     Z = lambda x, y=0.: seat(w, xc + x, y)[0][2] + up; z = max(Z(0), Z(.07), Z(-.07)) - .02; close = ear in ('paddles', 'tall', 'spiky', 'buttons'); narrow = w.slim
     if n == 'Tuft': [p.e(col, (xc + .12 * i, -.02, Z(.12 * i) + .08 - .02 * abs(i)), (.125, .115, .19), (0, 18 * i, 0)) for i in (-1, 0, 1)]
     if n == 'Nubs':
-        for x in A(-.42, -.21, 0, .21, .42) * (.45 if w.slim == 'drop' else .62 if narrow else .8 if ear in EARS else 1.): q, nn = seat(w, xc + x, -.06); d = nn * .7 + A(0, 0, .6); d /= np.linalg.norm(d); q = q + A(0, 0, up); p.horn(col, [q - d * .08, q + d * .19], .085, .062)
+        for x in A(*((-.76, -.6, 0, .6, .76) if ear == 'stalks' else (-.42, -.21, 0, .21, .42))) * (.45 if w.slim == 'drop' else .62 if narrow else .8 if ear in EARS else 1.): q, nn = seat(w, xc + x, -.06); d = nn * .7 + A(0, 0, .6); d /= np.linalg.norm(d); q = q + A(0, 0, up); p.horn(col, [q - d * .08, q + d * .19], .085, .062)
     if n == 'Feelers':
-        L = [(.09, 0, Z(.09) - .08), (.13, -.03, z + .42), (.17, -.05, z + .74)] if close else [(.13, 0, Z(.13) - .08), (.22, -.02, z + .32), (.46, -.05, z + .54)]; L = [(xc * 0 + a, b, c) for a, b, c in L]
+        L = [(.09, 0, Z(.09) - .08), (.13, -.03, z + .42), (.17, -.05, z + .74)] if close or ear == 'stalks' else [(.13, 0, Z(.13) - .08), (.22, -.02, z + .32), (.46, -.05, z + .54)]; L = [(xc * 0 + a, b, c) for a, b, c in L]
         for s_ in (1, -1): p.hairs('b', [[(xc + a * s_, b, c) for a, b, c in L]], .035, 0); p.ball('d', (xc + L[-1][0] * s_, L[-1][1], L[-1][2] + .06), .13)
     if n == 'Curls': moved_up = lambda q: (q[0] + xc, q[1], q[2] + z); p.p('b', [moved_up(q) for q in [(0, 0, -.08), (0, .02, .3)] + [(.2 - .2 * (1 - i / 14) * math.cos(i * .5), .02, .36 + .2 * (1 - i / 16) * math.sin(i * .5)) for i in range(12)]], .1, .05)
     if n == 'Antlers':
-        a, b, c = dict(paddles=(.6, .86, .82), tall=(.44, .7, .68), spiky=(.13, .19, .12), buttons=(.12, .2, .13)).get(ear, (.17, .33, .29) if narrow else (.26, .42, .36))
+        a, b, c = dict(paddles=(.6, .86, .82), stalks=(.6, .86, .8), tall=(.44, .7, .68), spiky=(.13, .19, .12), buttons=(.12, .2, .13)).get(ear, (.17, .33, .29) if narrow else (.26, .42, .36))
         if narrow: k = min(1., (.13 if w.slim == 'drop' else .3) / a); a, b, c = a * k, b * k + .1, c * k + .06
         for s_ in (1, -1): r = seat(w, xc + a * s_, -.05)[0]; r[2] += up; h = .46 if ear in ('spiky', 'buttons') else .4; p.horn('#fff0cf', [r + A(0, 0, -.1), r + A((b - a) * s_, -.03, h * .55 - .02), r + A((c - a) * s_, -.06, h)], .11, .03, rings=('d', 4))
     if n == 'Spire': p.horn('d', [(xc, -.06, z - .1), (xc, -.12, z + .32), (xc, -.06, z + .64)], .13, .035, rings=('w', 5))
@@ -184,12 +184,12 @@ def sculpt(name):
         [w.look(*x, view) for x in w.sockets(ey)]; had = set(bpy.context.scene.objects); [f() for f in L]; [o.__setitem__('mouth', 1) for o in set(bpy.context.scene.objects) - had]; tag('face-' + ('own' if m == own else m))
     ct = tz - (.1 if q['body'] == 'lobes' else .04); w.slim = q['body'] in ('cone', 'drop') and q['body']; col = 'b' if q['mark'] == 'socks' else 'd'
     for n, t in CREST.items():
-        lost = first and (n == 'Nubs' and q['skin'][0] in ('fur', 'wool', 'down', 'fluff', 'shag', 'scales') or n == 'Antlers' and name in ('Snozzle', 'Lookalo'))   # placed by hand these sank out of sight
+        lost = first and (n == 'Nubs' and q['skin'][0] in ('fur', 'wool', 'down', 'fluff', 'shag', 'scales') or n in ('Tuft', 'Nubs') and q['mark'] == 'socks' or n in ('Feelers', 'Antlers', 'Plumes') and q['eyes'] == 'stalks' or n == 'Antlers' and name == 'Snozzle')   # placed by hand these sank out of sight, or matched the color under them
         if first and not lost: piece(w.kind, lambda p: H.top(p, t, ct, hw, random.Random(3)))
         elif fam == 'Topknots':
             k_ = .9 if fur > .15 or q['top'] == 'fan' else .72
             for s_ in (1, -1): x = XS[q['body']] * s_; o_, nn = seat(w, x, .02); tilt = min(46, .85 * math.degrees(math.acos(min(1, max(-1, nn[2]))))) * s_; moved(lambda: piece(w.kind, lambda p: sided(p, n, col)), Matrix.Translation(o_ + nn * w.lift_ * 1.1) @ Matrix.Rotation(math.radians(tilt), 4, 'Y') @ Matrix.Diagonal((k_ * s_, k_, k_, 1)))
-        else: piece(w.kind, lambda p: crest(w, p, n, 'spiky' if q['eyes'] == 'stalks' else q['top'], LEAN.get(q['body'], 0.), w.lift_ + .12 * (q['eyes'] == 'bump' and n == 'Nubs'), col))
+        else: piece(w.kind, lambda p: crest(w, p, n, 'stalks' if q['eyes'] == 'stalks' else q['top'], LEAN.get(q['body'], 0.), w.lift_ + .12 * (q['eyes'] == 'bump' and n == 'Nubs') + .24 * (q['eyes'] == 'stalks' and n == 'Plumes'), col))
         tag('crest-' + n)
     dx = sx - .62
     def tails(p, t):
@@ -207,7 +207,7 @@ def sculpt(name):
         if fam == 'Bigtails': k_ = 1.12 if n == 'Stub' else .95; o_ = V((0, yb - .1, .45)); moved(lambda: whole(n, t), Matrix.Translation(o_ + V((-.12 if n == 'Stub' else -.3, 0, 0))) @ Matrix.Rotation(math.radians(24), 4, 'Z') @ Matrix.Diagonal((-k_, k_, k_, 1)) @ Matrix.Translation(-o_))   # on the other side, a little smaller (CAST-030)
         else: whole(n, t)
         tag('tail-' + n)
-    w.fit = (1., 0.) if first else fit(w, .4 if fam == 'Drifters' else 0., fur); return w
+    w.fit = (1., 0.) if first and name != 'Mimbo' else fit(w, .4 if fam == 'Drifters' else 0., fur); return w
 
 def fit(w, floor, fur):
     """How much smaller, and how much higher, a creature must be to stand on the ground with everything inside the picture."""

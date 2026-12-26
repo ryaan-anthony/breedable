@@ -12,8 +12,7 @@ Recipe words: `mark: socks` is a colored top, `dip` is dipped feet, `mask` a pal
 Each species gives three sheets, 5 by 4 cells of 400 px. Light: the shading. Code: red main color, green pale, blue second; the last two cells hold the markings. Extra: red accent, green iris.
 Cell order: still, happy, own mood, closed; Tuft, Nubs, Feelers, Curls, Antlers, Spire, Plumes; Stub, Puff, Fan, Ribbon, Lantern; Spots, Stripes, Patches; Swirls, Rings, Stars.
 
-`model.py`: the same sculpts as 3D models for Inspect. `python3 model.py OUT Quizzle`, then copy OUT/Quizzle.bin to prototype/model/. A minute or two each. A new kind of skin needs its look added to KINDS and the shader in world/look.js.
-`pack.py`: model.py uses it to pack each model to about a sixth of its size with every point where it was. OUT/raw keeps the plain one.
+`model.py`: the same bodies in 3D for Inspect, without their skin. `python3 model.py OUT Quizzle.body`, then copy OUT/Quizzle.body.bin to prototype/model/Quizzle.bin. A minute or two each. `Quizzle` alone sculpts the skin too, only to compare with. OUT/raw keeps the plain file, `pack.py` makes the small one.
 
-Placing: crests sit on the real top of any body, and a Topknot or Bigtail wears the crest or tail gene beside its own (CAST-030). `fit` shrinks a creature until it all shows, and lifts Drifters. The first twelve (`FIRST`) are placed by hand.
-Skins: `Mimbo.scales` makes Mimbo's body in the skin of another in its family, and `Mimbo.body` a bare one for world/dress.js, a trial that puts skins on in the phone. Neither is in the game.
+Skins: the phone puts them on (world/dress.js), each species' own by default. A new skin is a line in SKINS there, plus a look in KINDS and the shader in world/look.js if it is a new kind. `Mimbo.scales` is Mimbo's body in the skin of another in its family; that is a trial and not in the game.
+Placing: crests sit on the real top of any body, and a Topknot or Bigtail wears the crest or tail gene beside its own (CAST-030). `fit` shrinks a creature until it all shows, and lifts Drifters.
