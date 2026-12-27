@@ -11,7 +11,7 @@ async function person(until) {
   while (Date.now() < until) { await call(key, 'GET', 'me'); await call(key, 'GET', 'meadow'); await sleep(20e3); }
 }
 (async () => {
-  const have = (await call(RESIDENTS_KEY, 'GET', 'residents')).numbers.length; for (let i = have; i < +MANY; i++) { await call(RESIDENTS_KEY, 'POST', 'residents'); await sleep(25); }   // under the server's limit for one address
+  const have = (await call(RESIDENTS_KEY, 'GET', 'residents')).numbers.length; for (let i = have; i < +MANY; i++) { await call(RESIDENTS_KEY, 'POST', 'residents'); await sleep(260); }   // under the server's limit for one address: 9 minutes for 2,000
   const { numbers } = await call(RESIDENTS_KEY, 'GET', 'residents') || { numbers: [] }; if (numbers.length < +MANY) throw new Error(`only ${numbers.length} residents`); console.log('residents ready', numbers.length); await sleep(60e3); for (const k in wrong) delete wrong[k];
   const until = Date.now() + MINUTES * 60e3, run = spawn('node', [path.join(__dirname, '..', 'run.js')], { env: { ...process.env, SPEED: '1' }, stdio: ['ignore', 'pipe', 'inherit'] }); let said = ''; run.stdout.on('data', d => said += d);
   await Promise.all(Array.from({ length: +PEOPLE }, () => person(until))); run.kill('SIGTERM'); await sleep(1000);
