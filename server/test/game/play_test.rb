@@ -41,18 +41,6 @@ class PlayTest < ActiveSupport::TestCase
     assert_not Player.exists?(p.id)
   end
 
-  test "wild eggs wait up to three, with no penalty (ONB-009)" do
-    p = player
-    Play.new(p).start(offered(p))
-    travel 1.day do Play.new(p).wild_eggs; Play.new(p).wild_eggs; assert_equal 1, p.creatures.where(place: "wild").count end
-    travel 30.days do
-      Play.new(p).wild_eggs
-      eggs = p.creatures.where(place: "wild")
-      assert_equal 3, eggs.count
-      assert Play.new(p).take_wild(eggs.first.id).hatched?
-    end
-  end
-
   test "friends are made by a fresh code, and never by an old or your own one (ENC-004, ENC-008)" do
     a, b, c = player, player, player
     refused(:own_code) { Play.new(a).scan(Play.new(a).code) }
@@ -66,7 +54,7 @@ class PlayTest < ActiveSupport::TestCase
 
   test "a first friend brings an egg like one of theirs, only to whoever is new to having friends (ONB-004, ONB-006, ONB-007)" do
     old, pal, fresh, later = Array.new(4) { player }
-    creature(old, genus: "Bobbin", species: "Snozzle"); creature(old, genus: "Bobbin", species: "Mimbo", place: "wild"); creature(pal, genus: "Bobbin", species: "Snozzle")
+    creature(old, genus: "Bobbin", species: "Snozzle"); creature(pal, genus: "Bobbin", species: "Snozzle")
     creature(old, species: "Glimpy", hatches_at: 1.minute.from_now); creature(old, species: "Ogglet", opened: false)
     befriend(old, pal)
     egg, = eggs = befriend(old, fresh)[:eggs]

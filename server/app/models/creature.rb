@@ -5,7 +5,7 @@ class Creature < ApplicationRecord
   belongs_to :parent_a, class_name: "Creature", optional: true
   belongs_to :parent_b, class_name: "Creature", optional: true
 
-  def hatched? = hatches_at <= Time.current && place != "wild"
+  def hatched? = hatches_at <= Time.current
   def parent_ids = [ parent_a_id, parent_b_id ].compact
   def cooling? = ready_at.present? && ready_at > Time.current
 

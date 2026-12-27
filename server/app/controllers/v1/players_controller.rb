@@ -12,10 +12,7 @@ module V1
       render json: View.new(@me).world, status: :created
     end
 
-    def show
-      play.wild_eggs
-      render json: View.new(@me.reload).world
-    end
+    def show = render(json: View.new(@me).world)
 
     def eggs = render(json: { eggs: @me.last_wild_on ? [] : play.first_eggs.map { |e| e.as_seen.slice(:genus, :looks) } })
     def start = render(json: { creatures: play.start(params.require(:genus)).map(&:as_mine), guide: @me.guide.as_seen }, status: :created)
