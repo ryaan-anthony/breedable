@@ -296,10 +296,8 @@ class Play
   def my_circle(id) = @me.circles.find_by(id:) || refuse(:not_found)
   def note(circle, kind, creature = nil) = Event.create!(circle:, kind:, player: @me, species: creature&.species, created_at: Time.current).tap { circle.touch }
 
-  def mine(id, place: nil)
-    c = Creature.lock.find_by(id:, owner_id: @me.id)
-    refuse(:not_found) unless c && (place.nil? || c.place == place)
-    c
+  def mine(id)
+    Creature.lock.find_by(id:, owner_id: @me.id) || refuse(:not_found)
   end
 
   # Both players' own locks, always in the same order. Blocks, friendships and memberships can't change while they're held.

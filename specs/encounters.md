@@ -1,5 +1,5 @@
 # Encounters and friends
-Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030–ENC-038 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
+Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030–ENC-039 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
 
 - ENC-001 Agreed: The meadow and the other places (ENC-039) are where players meet someone nearby. Residents are there too (RES-001). BLE proximity in the same room brings two players together wherever each of them is. A passing encounter disappears from both within a few hours unless you become friends. Hours TBD. There is no encounters list.
 - ENC-039 Agreed: There are a few other places to explore beyond the meadow. Residents linger there. Each is previewed from outside the way a circle is (CIR-038): who is there shows before you go in. Friends can see each other in any place. Which places, and how many: TBD.
