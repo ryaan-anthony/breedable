@@ -46,7 +46,7 @@ self.Live = (() => {
       for (const c of circles) { c.res = mineIn(c).filter(v => !v.d.listed); const row = v => { let t = c.rows.get(v.sid); if (!t) c.rows.set(v.sid, t = { c: v }); return t; }; c.table = [...mineIn(c).filter(v => v.d.listed).map(v => Object.assign(row(v), { mine: true, offers: offers.filter(q => q.a === v).map(q => ({ p: q.p, c: q.o, rid: q.rid })) })), ...c.others.map(({ v, p }) => Object.assign(row(v), { mine: false, p, offers: [], offered: out.find(q => q.o === v)?.a || null }))]; if (X.here !== c) X.grow(c, 0); }
       const pals = w.friends.map(f => person(f)).filter(seen); for (const p of friends) if (!pals.includes(p)) p.friend = false; for (const p of pals) p.friend = true; fill(friends, pals); invites = w.invites.map(i => ({ id: i.id, p: person(i.from), cid: i.circle.id, name: i.circle.name, people: i.circle.people })).filter(i => seen(i.p));
       const wavers = w.waves.map(q => person(q)).filter(seen); for (const p of folk.values()) if (p.waved && !wavers.includes(p)) p.waved = 0; for (const p of wavers) { p.waved = LONG; p.awake = true; if (X.step === 'done' && !listOf(p)) X.arrive(p, K.rand(260, 480)); }
-      news({ offers, wavers, pals }); first = false; X.save(); again();
+      news({ offers, wavers, pals }); if (first && w.me.started) been(X.here.land ? X.here.key : 'meadow'); first = false; X.save(); again();
     }
     const being2 = d => { const v = all.get(d.id); return v && mine.includes(v) ? v : being(d); };
     // Things that happened since the last look, each told once.
@@ -76,10 +76,9 @@ self.Live = (() => {
     function around({ people }) {
       const l = people.map(d => { const p = person(d, true); p.friend = d.friend; p.awake = d.here ?? true; p.hail = d.you_waved && !d.friend ? LONG : 0; p.place = d.place; return p; }).filter(seen), busy = p => p === X.sel?.p || p === X.deal?.p;
       // Someone who leaves is never whisked away: they finish with you, then stroll off.
-      const leaving = (list, stay) => { for (const p of list) if (!stay(p)) { p.going ||= Date.now(); p.wait = 0; } const now = list.filter(p => stay(p) || Date.now() - p.going < 9e3); if (now.some(p => p.going)) next = Math.min(next, Date.now() + 9500); return now; };
-      for (const p of l) p.going = 0;
+      const leaving = (list, stay) => { for (const p of list) if (stay(p)) p.going = 0; else { p.going ||= Date.now(); p.wait = 0; } const now = list.filter(p => stay(p) || Date.now() - p.going < 9e3); return now; };
       for (const land of X.lands) {
-        const want = l.filter(p => landOf(p) === land && !(meadow.folk.includes(p) && busy(p))); if (X.here !== land) { land.members = want; continue; }
+        const want = l.filter(p => landOf(p) === land && !(meadow.folk.includes(p) && busy(p))); if (X.here !== land) { land.members = want.filter(p => !(X.here.land && X.here.members.includes(p))); continue; }
         land.members = leaving(land.members, p => p.waved || want.includes(p) || busy(p)); for (const p of want) if (!land.members.includes(p)) { land.members.push(p); X.settle(land, p); }
       }
       const out = l.filter(p => !X.lands.some(land => land.members.includes(p))); meadow.folk = leaving(meadow.folk.filter(p => !X.lands.some(land => land.members.includes(p) && X.here === land)), p => p.guide || p.waved || out.includes(p) || busy(p)); const start = meadow.folk.filter(p => !p.guide).length === 0;
@@ -92,7 +91,7 @@ self.Live = (() => {
     }
     // The server doesn't know this player anymore, so start again as a new one with the same key.
     const restart = () => { if (!world) return; world = null; clearInterval(timer); local.again(); };
-    const tick = () => { if (document.hidden || !world) return; if (X.here.sid && !X.busy && !circles.includes(X.here)) return X.go(meadow); const t = Date.now(); if (t > due + 1500) { due = Infinity; next = 0; } if (t > next) pull(); };
+    const tick = () => { if (document.hidden || !world) return; if (X.here.sid && !X.busy && !circles.includes(X.here)) return X.go(meadow); const t = Date.now(), off = p => p.going && t - p.going > 9e3 && p !== X.sel?.p && p !== X.deal?.p; for (const q of [meadow, X.here.land && X.here]) if (q) { const k = q === meadow ? 'folk' : 'members'; if (q[k].some(off)) { q[k] = q[k].filter(p => !off(p)); next = 0; } } if (t > due + 1500) { due = Infinity; next = 0; } if (t > next) pull(); };
     addEventListener('visibilitychange', () => { if (!document.hidden) next = Math.min(next, Date.now() + 300); });
 
     // One thing at a time: ask, then show what the server made of it.

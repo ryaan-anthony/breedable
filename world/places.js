@@ -1,4 +1,4 @@
-// Places to explore beyond the meadow (ENC-039). Each has one trick of its own. Mockups: Ryan picks which stay.
+// Places to explore beyond the meadow (ENC-039). Each has one trick of its own.
 // Day and night follow the phone's own clock, so they match wherever you are and nobody's location is needed. d: how dark, w: how much sunrise or sunset.
 const Sky = { d: 0, w: 0, hour: null, now() { const t = new Date(); return this.hour ?? t.getHours() + t.getMinutes() / 60; },
   // Days are longer in summer. Which half of the year is summer shows in the phone's clock change; places without one get even days.
@@ -50,7 +50,7 @@ const Places = { attach(C) {
     }]);
   }
 
-  /* Mirror Lake, at nightfall: water as thin as glass over something very deep. Reflections show before their owners do, yours slips away to show you where, flowers wake as you pass, and something enormous and gentle swims below. */
+  /* Mirror Lake, at nightfall: water as thin as glass over something very deep. Reflections show before their owners do, flowers wake as you pass, and something enormous and gentle swims below. */
   const FL = [['#ff9fd0', '#ffd3ea'], ['#8ff0e0', '#d8fff8'], ['#c9a6ff', '#eadcff'], ['#ffc98a', '#ffeccb']];
   const lake = land('lake', 'Mirror Lake', 1640, 900, {
     say: 'Find who the water shows', wet: true, R: 760, homes: [[4.25, .56], [5.45, .64], [3.4, .66], [.15, .6], [2.55, .56]], glow: [], lights: [],
@@ -124,7 +124,7 @@ const Places = { attach(C) {
     enter() {
       this.prints = []; this.track = []; this.puffs = []; this.spray = []; this.roll(); this.ball.x = 560; this.ball.y = 960;
     },
-    settled(p) { const i = p.slot, seat = SEATS[[0, 2].indexOf(i)]; if (seat) { p.nook_ = { x: seat[0], y: seat[1] }; C.put(p, ...seat); } p.bath = !!seat; p.out = p.spied || p.bath ? 1 : 0; const n = p.nook_, s = { x: 650 + (i - 2.5) * 56, y: 1040 - Math.abs(i - 2.5) * 26 }; if (!p.bath) for (let k = 0; k < 26; k++) { const u = k / 26, bend = Math.sin(u * Math.PI) * (n.x < 650 ? -120 : 120); this.prints.push({ x: lerp(s.x, n.x, u) + bend + (k % 2 ? 8 : -8), y: lerp(s.y, n.y, u) + Math.sin(u * 5 + i) * 14, s: 1, w: 5 + p.team[0].id % 3 }); } },
+    settled(p) { const i = p.slot, seat = SEATS[[0, 2].indexOf(i)]; if (seat) { p.nook_ = { x: seat[0], y: seat[1] }; C.put(p, ...seat); } p.bath = !!seat; p.out = p.spied || p.bath ? 1 : 0; const n = p.nook_, s = { x: 650 + (i - 2.5) * 56, y: 1040 - Math.abs(i - 2.5) * 26 }; if (!p.bath) for (let k = 0; k < 26; k++) { const u = k / 26, bend = Math.sin(u * Math.PI) * (n.x < 650 ? -120 : 120); this.prints.push({ x: lerp(s.x, n.x, u) + bend + (k % 2 ? 8 : -8), y: lerp(s.y, n.y, u) + Math.sin(u * 5 + i) * 14, s: 1, w: 5 + p.team[0].id % 3 }); } this.prints.splice(0, this.prints.length - 620); },
     think(p, dt) { if (!p.out || p.bath) { p.tx = p.x; p.ty = p.y; return true; } },
     burst(px, py, n, r) { for (let i = 0; i < n; i++) this.spray.push({ x: px + rand(-r, r), y: py, h: rand(8, r), vx: rand(-130, 130), vh: rand(60, 200), u: 0 }); },
     step(dt) {

@@ -120,6 +120,7 @@ class Play
       circle = my_circle(circle_id)
       refuse(:not_friends) unless @me.friend?(friend)
       refuse(:already_member) if friend.in_circle?(circle)
+      give_space(friend)
       @me.update!(asked_at: Time.current)
       Invite.create_or_find_by!(circle:, to: friend) { |i| i.from = @me }
     end
@@ -197,6 +198,7 @@ class Play
       Request.where(offered_id: ours.id, status: "open").where(expires_at: ..Time.current).update_all(status: "expired")
       refuse(:already_asking) if Request.where(offered_id: ours.id, status: "open").exists?
       wait_turn(owner.id) if kind == "breed"
+      give_space(owner)
       @me.update!(asked_at: Time.current)
       Request.create!(kind:, circle:, from: @me, to: owner, offered: ours, wanted: theirs, expires_at: REQUEST_LIFE.from_now)
     end
@@ -353,6 +355,19 @@ class Play
 
   # One they've already met, if they can, so the egg doesn't spoil a hatching.
   def like(friend) = friend.creatures.select(&:hatched?).then { |l| l.select(&:opened).presence || l }.sample(random: SecureRandom)
+
+  ENOUGH = 2                  # asks and invitations a day from all residents together (RES-018)
+  LEFT_LYING = 3              # unanswered, and residents leave that person be
+
+  # Each resident paces itself, but only the server can see what all of them add up to. It works the same whoever is asked, so it tells a resident nothing (RES-015).
+  def give_space(other)
+    return unless @me.resident?
+    fresh = other.reached_at.nil? || other.reached_at < 1.day.ago
+    lately = Request.where(to: other, created_at: 7.days.ago..)
+    ignoring = lately.where(status: %w[open expired], from_id: Player.residents.select(:id)).count >= LEFT_LYING && lately.where(status: %w[accepted declined]).none?
+    refuse(:not_today) if (!fresh && other.reached >= ENOUGH) || ignoring || Invite.where(to: other).count >= LEFT_LYING
+    other.update_columns(reached_at: fresh ? Time.current : other.reached_at, reached: fresh ? 1 : other.reached + 1)
+  end
 
   def enter(circle, creature_id, invited_by_id)
     Membership.create_or_find_by!(circle:, player: @me) { |m| m.invited_by_id = invited_by_id }
