@@ -226,10 +226,11 @@ class MeadowTest < ActiveSupport::TestCase
     a = started
     ask = -> { r = resident; befriend(a, r); Play.new(r).ask("trade", creature(r).id, creature(a).id) }
     ask.()
-    travel 25.hours
+    travel 20.hours
     second = ask.()
-    travel 25.hours
+    travel 5.hours
     ask.()
+    travel 1.hour
     assert_equal 1, Play.new(a).decline(second.id)
     travel 25.hours
     3.times { assert ask.(); travel 25.hours }
