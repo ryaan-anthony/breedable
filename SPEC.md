@@ -12,7 +12,7 @@ A social mobile game (iOS, Android) where players collect, breed and trade creat
 - Offspring or hatchling: a creature made by breeding. Never "baby".
 - Genome: a creature's full set of alleles. Expressed alleles are its traits.
 - Hybrid: not in the product yet. Cross-species offspring follow GEN-011.
-- Encounter: BLE proximity that puts two players in each other's meadow for a few hours.
+- Encounter: BLE proximity that puts two players in each other's meadow or other places for a few hours.
 - Friend: a mutual accepted connection. QR can create friendship directly in person.
 - Circle: an opt-in group. Details: specs/circles.md.
 
@@ -54,7 +54,7 @@ Order: see ROADMAP.md.
 - Lawyer review of specs/privacy.md and residents before launch. Does Bluetooth move earlier than M4?
 - Pending bonuses (ONB-008): which badges exist, and can any repeat? Suggestions only: first circle joined, first trade, first gift.
 - Crowds: notification limits per hour? How soon can someone wave again after no answer (ENC-003)? Room mode and room size cap?
-- Friend list cap? Meadow cap (ENC-009)? How many hours does a passing encounter stay (ENC-001)?
+- Friend list cap? Meadow cap (ENC-009)? How many hours does a passing encounter stay (ENC-001)? Which other places, and how many (ENC-039)?
 - Circles: multi-circle bonus (CIR-030), inviter rewards (CIR-027) and giver standing (CIR-028)?
 - Circles: vote-out quorum, cost, rejoin and abuse safeguards (CIR-029)?
 - Are quests (CIR-032) weekly, and how many people should one need? Playtest first.

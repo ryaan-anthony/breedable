@@ -8,8 +8,8 @@ const odd = c => Object.entries(c.looks || {}).reduce((s, [slot, l]) => s + Math
 // What a creature is worth to this one: rare, unusual, a favorite family, its dream, and a mystery.
 const worth = (c, p) => VALUE[c.rarity ?? 0] + odd(c) * .5 + (c.hides?.length || 0) * .5 + (c.genus === p.loves ? 1 : 0) + (shows(c, p.dream) ? 8 : 0) + Math.min(3, (c.generation || 0) * .25);
 
-const ready = c => c.hatched && c.place !== 'wild' && !c.ready_at;
-const spare = me => { const l = me.creatures.filter(c => c.hatched && c.place !== 'wild' && c.place !== 'circle'), walking = l.filter(c => c.place === 'walk'); return l.filter(c => c.place === 'home' || walking.length > 1); };
+const ready = c => c.hatched && !c.ready_at;
+const spare = me => { const l = me.creatures.filter(c => c.hatched && c.place !== 'circle'), walking = l.filter(c => c.place === 'walk'); return l.filter(c => c.place === 'home' || walking.length > 1); };
 const different = (a, b) => Object.keys(a.looks).reduce((n, k) => n + (a.looks[k].join() !== b.looks[k].join()), 0);
 
 // Two of its own that would make something new. More of a hunch than a plan. A few, because some pairs turn out to be family.
@@ -43,6 +43,6 @@ function match(circle, me, p, may = () => true) {
 }
 
 // Offspring that began in the last day, its own and those with someone else, and one it is still asking for.
-const lately = (me, now) => me.requests.filter(r => r.mine && r.kind === 'breed').length + me.creatures.filter(c => c.generation > 0 && now - Date.parse(c.hatches_at) < 864e5 || !c.hatched && c.place !== 'wild').length;
+const lately = (me, now) => me.requests.filter(r => r.mine && r.kind === 'breed').length + me.creatures.filter(c => c.generation > 0 && now - Date.parse(c.hatches_at) < 864e5 || !c.hatched).length;
 
 module.exports = { worth, odd, spare, pairs, answer, wish, match, ready, lately };

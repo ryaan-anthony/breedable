@@ -1,11 +1,12 @@
 # Encounters and friends
-Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030–ENC-038 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
+Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030–ENC-039 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
 
-- ENC-001 Agreed: The meadow is the only place to meet someone nearby. Residents are there too (RES-001). BLE proximity in the same room puts them in your meadow, and you in theirs. A passing encounter disappears from both within a few hours unless you become friends. Hours TBD. There is no encounters list.
+- ENC-001 Agreed: The meadow and the other places (ENC-039) are where players meet someone nearby. Residents are there too (RES-001). BLE proximity in the same room brings two players together wherever each of them is. A passing encounter disappears from both within a few hours unless you become friends. Hours TBD. There is no encounters list.
+- ENC-039 Agreed: There are a few other places to explore beyond the meadow. Residents linger there. Each is previewed from outside the way a circle is (CIR-038): who is there shows before you go in. Friends can see each other in any place. Which places, and how many: TBD.
 - ENC-002 Agreed: A person in the meadow shows only generated name and creatures. No location or distance.
-- ENC-003 Agreed: The only way forward from an encounter is a wave. The other player is notified, and waving back makes them friends. A wave with no answer fades quietly, and nobody is told. Waves happen only out in the meadow, never at home or in a circle; one that arrives while you're away waits outside. The same person can't keep waving at someone who doesn't answer.
-- ENC-035 Agreed: Tapping any creature brings up what can be done with it. Your follower: take the lead, inspect, send home. Your leader: inspect. A stranger's: inspect, wave. A friend's in the same room: swap, make an egg, inspect, invite to a circle (one they aren't in, or a new one).
-- ENC-036 Agreed: A player is notified when a friend in the same room asks to swap or make an egg. Both must say yes (BRD-006, TRD-003). The notice leaves by itself, and the request stays on the Friends screen.
+- ENC-003 Agreed: The only way forward from an encounter is a wave. The other player is notified, and waving back makes them friends. A wave with no answer fades quietly, and nobody is told. Waves happen only out in the meadow and the other places (ENC-039), never at home or in a circle; one that arrives while you're away waits outside. The same person can't keep waving at someone who doesn't answer.
+- ENC-035 Agreed: Tapping any creature brings up what can be done with it. Your follower: take the lead, inspect, send home. Your leader: inspect. A stranger's: inspect, wave. A friend's: swap, make an egg, inspect, invite to a circle (one they aren't in, or a new one).
+- ENC-036 Agreed: A player is notified when a friend asks to swap or make an egg. Both must say yes (BRD-006, TRD-003). The notice leaves by itself, and the request stays on the Friends screen.
 - ENC-037 Agreed: Discovering people nearby is off until the player chooses it. The guide asks (ONB-010), and yes brings up the phone's own Bluetooth prompt. A player who ignores the guide can start it from the meadow or the Friends screen. The prompt never appears by itself.
 - ENC-034 Agreed: One tap blocks a player from the meadow, a request, or the friends list. It is silent and mutual: neither sees the other, in circles too. Only the player who blocked can undo it, from a blocked list.
 - ENC-004 Agreed: A QR scan skips the meadow and makes the two players friends directly. Mutual and in person. Scan is on-device; frames are not stored.
@@ -24,7 +25,7 @@ Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030�
 
 ## Friends
 - ENC-030 Agreed: A player can unfriend anytime, silently.
-- ENC-031 Agreed: The friends list does not show creatures remotely. Friends in the same room can see each other's creatures as if in a circle, including creatures not placed in any circle. Breeding: BRD-006. Trading: TRD-003.
+- ENC-031 Agreed: Friends can always see each other and each other's creatures, near or apart, including creatures not in any circle. They can start and join circles together, breed (BRD-006) and trade (TRD-003). Becoming friends still happens in person (CIR-002).
 - ENC-032 Agreed: Invite to a circle is per friend: on the friends list, or by tapping their creature. Circle invites can only be sent to an existing friend. Joining a circle requires an existing friendship with the inviter. The friends list has no vote-out.
 
 ## Crowds (e.g. school)

@@ -1,7 +1,7 @@
 # Residents
 Players run by the game, so the world is alive before and between real people. A permanent part of the game, not a beta stopgap. Status: Agreed, except RES-009 Proposed. Real people: ENC-001. The guide is separate (ONB-010).
 
-- RES-001 Agreed: Residents are the only characters who can be in someone's meadow without being near them. A real player appears only through proximity or an encounter such as a QR scan (ENC-001, ENC-004).
+- RES-001 Agreed: Residents are the only characters who can be in someone's meadow without being near them. A real player appears only through proximity, an encounter such as a QR scan (ENC-001, ENC-004), or because they are already a friend (ENC-031).
 - RES-002 Agreed: Residents run outside the server, as a group of clients that play on their own. The server gives them no special powers: same endpoints, same rules, same limits as anyone. One instance holds both, in separate containers. Rules and chance decide what they do, not an AI model.
 - RES-003 Agreed: They are a realistic mix of new and veteran players. Each has its own creatures, lineage, friends and circles, earned by playing.
 - RES-004 Agreed: Each has its own pace for wandering, trading and breeding. They don't always answer at once, but are generally active.

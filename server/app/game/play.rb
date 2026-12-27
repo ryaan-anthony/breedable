@@ -5,7 +5,6 @@ class Play
   INCUBATION = 5.minutes       # BRD-007
   GIFT_WAIT = 7.days           # TRD-004
   FIRST_WAIT = 30.minutes      # BRD-005
-  WILD_WAITING = 3             # ONB-009
   NAME_LIFE = 10.minutes
 
   def initialize(player) = @me = player
@@ -44,22 +43,8 @@ class Play
     end
   end
 
-  # One wild egg a day, up to three waiting (ONB-009).
-  def wild_eggs
-    return if @me.last_wild_on.nil? || @me.last_wild_on >= Date.current
-    tx do
-      @me.lock!
-      days = (Date.current - @me.last_wild_on).to_i
-      room = WILD_WAITING - @me.creatures.where(place: "wild").count
-      [ days, room ].min.times { genus = Genetics::SPECIES.keys.sample; egg(genus:, species: Genetics::SPECIES[genus].sample, place: "wild") } if days > 0
-      @me.update!(last_wild_on: Date.current)
-    end
-  end
-
   # The player watched it hatch.
   def open(id) = tx { mine(id).tap { |c| c.hatched? ? c.update!(opened: true) : refuse(:not_hatched) } }
-
-  def take_wild(id) = tx { mine(id, place: "wild").tap { |c| c.update!(place: "home", hatches_at: Time.current) } }
 
   # --- Friends, only in person (ENC-003, ENC-004) ---
   # Encrypted, so a code gives away nothing about who made it.
@@ -214,7 +199,7 @@ class Play
     tx do
       @me.lock!
       a, b = lock(a_id, b_id)
-      refuse(:not_found) unless a && b && a.id != b.id && [ a, b ].all? { |c| c.owner_id == @me.id && c.place != "wild" }
+      refuse(:not_found) unless a && b && a.id != b.id && [ a, b ].all? { |c| c.owner_id == @me.id }
       check_breed(a, b)
       close_requests([ a.id, b.id ], kind: "breed")
       hatchlings(a, b, a.circle_id == b.circle_id ? a.circle : nil, parents: [ a ])
@@ -311,10 +296,8 @@ class Play
   def my_circle(id) = @me.circles.find_by(id:) || refuse(:not_found)
   def note(circle, kind, creature = nil) = Event.create!(circle:, kind:, player: @me, species: creature&.species, created_at: Time.current).tap { circle.touch }
 
-  def mine(id, place: nil)
-    c = Creature.lock.find_by(id:, owner_id: @me.id)
-    refuse(:not_found) unless c && (place ? c.place == place : c.place != "wild")
-    c
+  def mine(id)
+    Creature.lock.find_by(id:, owner_id: @me.id) || refuse(:not_found)
   end
 
   # Both players' own locks, always in the same order. Blocks, friendships and memberships can't change while they're held.
