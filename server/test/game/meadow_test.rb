@@ -190,19 +190,35 @@ class MeadowTest < ActiveSupport::TestCase
     assert_equal 5, new_faces.size
   end
 
-  test "all residents together ask at most two things a day of anyone, and leave alone whoever isn't answering (RES-018)" do
+  test "all residents together ask at most two things in any day of anyone (RES-018)" do
     a = started
     ask = -> { r = resident; befriend(a, r); Play.new(r).ask("trade", creature(r).id, creature(a).id) }
-    2.times { ask.() }
+    ask.()
+    travel 23.hours
+    ask.()
     refused(:not_today) { ask.() }
     b = started
     befriend(a, b)
     assert Play.new(b).ask("trade", creature(b).id, creature(a).id), "people can always ask"
-    travel 25.hours
-    ask.()
-    travel 25.hours
+    travel 2.hours
+    assert ask.(), "the first was a day ago by now"
     refused(:not_today) { ask.() }
-    Request.where(to: a).order(:created_at).last.update!(status: "declined")
-    assert ask.()
+  end
+
+  test "residents leave alone whoever isn't answering them, asks and invitations together (RES-018)" do
+    a = started
+    ask = -> { r = resident; befriend(a, r); Play.new(r).ask("trade", creature(r).id, creature(a).id) }
+    invite = -> { r = resident; befriend(a, r); c = Circle.create!(name: "C#{number}"); Membership.create!(player: r, circle: c); Play.new(r).invite(c.id, a.id) }
+    [ ask, invite, ask ].each { |f| f.(); travel 25.hours }
+    refused(:not_today) { ask.() }
+    refused(:not_today) { invite.() }
+    b = started
+    befriend(a, b)
+    Play.new(a).decline(Play.new(b).ask("trade", creature(b).id, creature(a).id).id)
+    refused(:not_today) { ask.() } # answering a person says nothing about residents
+    travel 10.days
+    refused(:not_today) { ask.() }
+    travel 25.days
+    assert ask.(), "a month later they try again"
   end
 end

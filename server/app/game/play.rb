@@ -356,17 +356,17 @@ class Play
   # One they've already met, if they can, so the egg doesn't spoil a hatching.
   def like(friend) = friend.creatures.select(&:hatched?).then { |l| l.select(&:opened).presence || l }.sample(random: SecureRandom)
 
-  ENOUGH = 2                  # asks and invitations a day from all residents together (RES-018)
-  LEFT_LYING = 3              # unanswered, and residents leave that person be
+  LEFT_LYING = 3              # unanswered, and residents leave that person be until they answer one, or a month passes (RES-018)
 
-  # Each resident paces itself, but only the server can see what all of them add up to. It works the same whoever is asked, so it tells a resident nothing (RES-015).
+  # Each resident paces itself, but only the server can see what all of them add up to: two asks or invitations in any day. It works the same whoever is asked, so it tells a resident nothing (RES-015).
   def give_space(other)
     return unless @me.resident?
-    fresh = other.reached_at.nil? || other.reached_at < 1.day.ago
-    lately = Request.where(to: other, created_at: 7.days.ago..)
-    ignoring = lately.where(status: %w[open expired], from_id: Player.residents.select(:id)).count >= LEFT_LYING && lately.where(status: %w[accepted declined]).none?
-    refuse(:not_today) if (!fresh && other.reached >= ENOUGH) || ignoring || Invite.where(to: other).count >= LEFT_LYING
-    other.update_columns(reached_at: fresh ? Time.current : other.reached_at, reached: fresh ? 1 : other.reached + 1)
+    refuse(:not_today) if other.reached_before && other.reached_before > 1.day.ago
+    theirs = Request.where(to: other, from_id: Player.residents.select(:id), created_at: 30.days.ago..)
+    answered = theirs.where(status: %w[accepted declined]).maximum(:updated_at) || 30.days.ago
+    lying = theirs.where(status: %w[open expired], created_at: answered..).count + Invite.where(to: other, from_id: Player.residents.select(:id), created_at: 30.days.ago..).count
+    refuse(:not_today) if lying >= LEFT_LYING
+    other.update_columns(reached_before: other.reached_at, reached_at: Time.current)
   end
 
   def enter(circle, creature_id, invited_by_id)

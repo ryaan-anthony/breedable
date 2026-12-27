@@ -70,7 +70,7 @@ self.Live = (() => {
       if (world) apply(world);
     }
     // Friends see which place you're in.
-    let was_ = null; const been = place => { if (place !== was_ && world) { was_ = place; call('PATCH', 'me/place', { place }).catch(() => { was_ = null; }); } };
+    let was_ = null; const been = place => { if (place !== was_ && world) { was_ = place; call('PATCH', 'me/place', { place }).catch(() => { was_ = null; K.after(20e3, () => { if (was_ === null) been(X.here.land ? X.here.key : 'meadow'); }); }); } };
     // Where someone is: out in the meadow, or in one of the places to explore (ENC-039).
     const landOf = p => X.lands.find(l => l.key === p.place), listOf = p => X.lands.find(l => l.members.includes(p))?.members || (meadow.folk.includes(p) ? meadow.folk : null);
     function around({ people }) {
@@ -82,7 +82,7 @@ self.Live = (() => {
         land.members = leaving(land.members, p => p.waved || want.includes(p) || busy(p)); for (const p of want) if (!land.members.includes(p)) { land.members.push(p); X.settle(land, p); }
       }
       const out = l.filter(p => !X.lands.some(land => land.members.includes(p))); meadow.folk = leaving(meadow.folk.filter(p => !X.lands.some(land => land.members.includes(p) && X.here === land)), p => p.guide || p.waved || out.includes(p) || busy(p)); const start = meadow.folk.filter(p => !p.guide).length === 0;
-      for (const p of out) if (!meadow.folk.includes(p)) X.arrive(p, start ? K.rand(280, 620) : 640);
+      for (const p of out) if (!meadow.folk.includes(p)) p.going = 0, X.arrive(p, start ? K.rand(280, 620) : 640);
     }
     // Redraw what's open, so a list never points at something that moved.
     function again() { const s = X.sheet; if (!s) return X.goal(), X.bar(); if (['pals', 'table', 'mine', 'homes', 'bring'].includes(s.k)) { if (s.c && !circles.includes(s.c) && s.k !== 'homes' || s.k === 'mine' && !s.c.table.includes(s.t)) return X.show(null); const e = document.getElementById('sheet'), y = e.firstElementChild?.scrollTop; X.show(s); if (e.firstElementChild) e.firstElementChild.scrollTop = y; } }
