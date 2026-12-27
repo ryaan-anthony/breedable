@@ -61,7 +61,7 @@ Kit.games = { world: K => {
     if (step !== 'done') return K.goal(!guide ? '' : inside() ? `${PIP} is waiting outside` : near === guide || ['lead', 'code'].includes(step) ? GOAL[step] : dist(me, guide) > REACH + 60 ? `Hold the ground to walk to ${PIP}` : `Tap ${PIP}`);
     if (here.land) return K.goal(waves().length ? 'Someone waved at you' : here.members.some(p => !p.spied) ? here.say || 'Follow the eyes' : here.name);
     if (here === den) return K.goal(called ? '' : den.res.length ? 'Tap one to bring it along' : 'New friends will live here');
-    if (self.MOCK) return K.goal(waves().length ? 'Someone waved at you' : 'Six places to explore');
+    if (self.MOCK) return K.goal(waves().length ? 'Someone waved at you' : 'Four places to explore');
     const c = circles.find(c => c.want), f = friends.length;
     K.goal(!f ? (!meadow.folk.length ? 'The meadow is all yours' : waves().length ? 'Someone waved at you' : 'Tap someone and wave') : !circles.length ? 'Start a circle with your friend' : !circles.some(c => c.seen) ? `Step into ${circles[0].name}` : inside() ? (!tried ? 'Walk up to the Swap Table' : here.want ? `This circle wishes for ${K.say(here.want)}` : here.name) : c ? `${c.name} wishes for ${K.say(c.want)}` : 'See who is nearby');
   }
@@ -264,7 +264,7 @@ Kit.games = { world: K => {
   // For trying the cave out: skips the first egg, with a friend and some residents already in there.
   function mockUp() {
     const T = Art.GENERA, of = (g, sp, h) => K.make(G.starter(g, sp || any(T[g]), Math.random() * 2 ** 31 | 0, h ? any(G.HEIRLOOMS) : null), { gen: h ? 0 : 1, kids: 0 }), [a, b_, c_] = K.kinds; step = 'done'; seek = false; me.team.push(of(a, null, 1), of(b_)); den.res.push(of(c_), of(a)); pretend = true; for (const k in clock) if (k !== 'probe' && k !== 'wake') clock[k] = 1e9;
-    const pal = someone({ lives: false, friend: true, team: [of(a), of(c_)] }); friends.push(pal); K.kinds.concat(K.kinds).slice(0, 6).forEach((g, i) => cave.members.push(someone({ team: i === 2 ? [of(g, null, 1), of(any(K.kinds))] : [of(g, T[g][i % T[g].length], i === 4)] }))); cave.members.splice(3, 0, pal); const pal2 = someone({ lives: false, friend: true, team: [of(b_), of(a)] }); friends.push(pal2); places_.all.forEach((l, j) => { for (let i = 0; i < 5; i++) { const g = K.kinds[(i * 2 + j) % K.kinds.length]; l.members.push(someone({ team: i === 1 ? [of(g, null, 1), of(any(K.kinds))] : [of(j === 0 && i === 0 ? 'Drifter' : g, null, i === 3)] })); } if (j === 1) l.members[0] = pal2; });
+    const pal = someone({ lives: false, friend: true, team: [of(a), of(c_)] }); friends.push(pal); K.kinds.concat(K.kinds).slice(0, 6).forEach((g, i) => cave.members.push(someone({ team: i === 2 ? [of(g, null, 1), of(any(K.kinds))] : [of(g, T[g][i % T[g].length], i === 4)] }))); cave.members.splice(3, 0, pal); const pal2 = someone({ lives: false, friend: true, team: [of(b_), of(a)] }); friends.push(pal2); places_.all.forEach((l, j) => { for (let i = 0; i < l.homes.length; i++) { const g = K.kinds[(i * 2 + j) % K.kinds.length]; l.members.push(someone({ team: i === 1 ? [of(g, null, 1), of(any(K.kinds))] : [of(g, null, i === 3)] })); } if (j === 1) l.members[0] = pal2; });
     for (let i = 0; i < 4; i++) { const p = someone(), q = [[-230, 170], [210, 300], [-330, 420], [430, 60]][i]; put(p, me.x + q[0], me.y + q[1]); meadow.folk.push(p); } goal(); bar();
   }
 
