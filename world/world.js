@@ -65,22 +65,23 @@ Kit.games = { world: K => {
   const b = (a, t, c = '', d = '') => `<button type="button" data-a="${a}" class="${c}" ${d}>${t}</button>`, th = (c, a, on) => `<button type="button" data-a="${a}" aria-pressed="${!!on}" aria-label="${c.g.species}" class="th">${Art.creature(c.g, { still: 1 })}${need(c) ? '<i>★</i>' : ''}</button>`;
   /* Tap any creature to see what you can do with it: your leader, a follower, a stranger, a friend, or one left in a circle (ENC-035). */
   const waves = () => here === meadow ? meadow.folk.filter(p => p.waved && !p.friend) : [], rooms = p => circles.filter(c => !c.members.includes(p));
+  const gone = q => q.here ? !folk().includes(q.p) && !(inside() && here.members.includes(q.p)) || !q.p.team.includes(q.v) : q.p ? !q.p.left.includes(q.v) : !owned(q.v);
   function pick(q) { sel = q; near = q?.here ? q.p : null; if (q) { q.v.face = 'happy'; q.v.mood = 1.6; } goal(); bar(); }
   function options() {
     const l = live?.options(sel); if (l) return K.html(`<div class="bar"><b>${l[0]}${l[1] ? ` <small>${l[1]}</small>` : ''}</b><div>${l[2]}</div></div>`);
-    const { v, p } = sel, looks = K.looks(v).map(K.say).slice(0, 3).join(', '), out = (title, sub, acts) => K.html(`<div class="bar"><b>${title}${sub ? ` <small>${sub}</small>` : ''}</b><div>${acts}</div></div>`), see = '';
+    const { v, p } = sel, looks = K.looks(v).map(K.say).slice(0, 3).join(', '), out = (title, sub, acts) => K.html(`<div class="bar"><b>${title}${sub ? ` <small>${sub}</small>` : ''}</b><div>${acts}</div></div>`);
     if (p?.guide) { const [say, act] = TALK[step](); return K.html(`<div class="bar guide"><b>${PIP} <small>your guide</small></b><p>${say}</p><div>${act}${see}</div></div>`); }
     if (!p) {
       const q = waiting(v), ask = q ? b('pals', `See ${K.short(q.p.name)}'s ask`, 'go') : '';
-      if (v === me.team[0]) return out(`Your ${v.g.species}`, looks, ask + see);
-      if (me.team.includes(v)) return out(`Your ${v.g.species}`, looks, ask + b('lead', 'Take the lead', 'go') + see + (guide ? '' : b('stay', here === den ? 'Stay home' : 'Send home')));
-      return out(`Your ${v.g.species}`, looks, ask + b('along', 'Walk with me', 'go') + see + (here === den ? circles.slice(0, 2).map((c, i) => b('send:' + i, `Leave in ${c.name}`)).join('') : ''));
+      if (v === me.team[0]) return out(`Your ${v.g.species}`, looks, ask);
+      if (me.team.includes(v)) return out(`Your ${v.g.species}`, looks, ask + b('lead', 'Take the lead', 'go') + (guide ? '' : b('stay', here === den ? 'Stay home' : 'Send home')));
+      return out(`Your ${v.g.species}`, looks, ask + b('along', 'Walk with me', 'go') + (here === den ? circles.slice(0, 2).map((c, i) => b('send:' + i, `Leave in ${c.name}`)).join('') : ''));
     }
-    if (!sel.here) { const asked = sent.some(q => q.o === v); return out(`${K.short(p.name)}'s ${v.g.species}`, asked ? 'asked' : looks, (asked ? '' : b('ask:swap', 'Ask to swap') + b('ask:egg', 'Ask for an egg')) + see); }
-    if (inside() && !p.awake) return out(p.name, 'away right now', see);
-    if (!p.friend && !inside()) return out(p.name, p.waved ? 'waved at you' : p.hail ? 'you waved' : `with a ${v.g.species}`, (p.waved ? b('wave', 'Wave back', 'go') : p.hail ? '' : b('wave', 'Wave', 'go')) + see);
+    if (!sel.here) { const asked = sent.some(q => q.o === v); return out(`${K.short(p.name)}'s ${v.g.species}`, asked ? 'asked' : looks, (asked ? '' : b('ask:swap', 'Ask to swap') + b('ask:egg', 'Ask for an egg'))); }
+    if (inside() && !p.awake) return out(p.name, 'away right now', '');
+    if (!p.friend && !inside()) return out(p.name, p.waved ? 'waved at you' : p.hail ? 'you waved' : `with a ${v.g.species}`, (p.waved ? b('wave', 'Wave back', 'go') : p.hail ? '' : b('wave', 'Wave', 'go')));
     const more = p.friend && (inside() ? rooms(p).length : true);
-    out(p.name, p.friend ? (p.asked ? 'friend, invited' : 'friend') : chain(p).slice(0, -1).join(' › '), b('deal:swap', 'Swap') + b('deal:egg', 'Make an egg') + see + (more && !p.asked ? b('bring', 'Invite to a circle') : ''));
+    out(p.name, p.friend ? (p.asked ? 'friend, invited' : 'friend') : chain(p).slice(0, -1).join(' › '), b('deal:swap', 'Swap') + b('deal:egg', 'Make an egg') + (more && !p.asked ? b('bring', 'Invite to a circle') : ''));
   }
 
   /* A small card when someone waves or asks you something. It leaves by itself, and what it said stays under the heart. */
@@ -359,24 +360,24 @@ Kit.games = { world: K => {
   return {
     on, size() { S = clamp(Math.min(K.W, K.H) * .25, 90, 126); }, begin() { K.veil = 0; if (live) return live.begin(); if (step === 'pick') return firstEgg(); if (step !== 'done') { let p = saved.guide.g; const g = me.team[0].g, like = G.looks(p).some((v, i) => v === G.looks(g)[i]); if (['wave', 'egg'].includes(step) && like) p = G.guide(g, Art.GENERA[g.genus].filter(s => s !== g.species), K.seed); return meetGuide(p); } goal(); bar(); },
     down(p) {
-      if (busy || sheet) return; const was = sel?.v; if (deal) on.nope(); hold = null;
+      if (busy || sheet) return; const was = sel?.v; if (deal) on.nope(); hold = press = null;
       const a = arrows.find(a => Math.hypot(p.x - a.x, p.y - a.y) < 34); if (a) { me.tx = a.to.x; me.ty = a.to.y; K.sfx.pop(); return; }
       const at = v => scr(v.wx !== undefined && (me.team.includes(v) || folk().some(q => q.team.includes(v))) ? { x: v.wx, y: v.wy } : { x: v.px, y: v.py });
       const l = [...me.team.map(v => ({ v })), ...folk().flatMap(q => q.team.slice(0, 3).map(v => ({ v, p: q, here: true }))), ...living()].map(q => { const t = at(q.v), big = q.v === me.team[0] || q.p?.team[0] === q.v; return [Math.hypot(p.x - t.x, p.y - t.y + S * (big ? .42 : .3)) / (big ? 1.2 : 1), q]; }).filter(q => q[0] < S * .42).sort((q, r) => q[0] - r[0])[0]?.[1];
       const said = !l && here === meadow && shown_.find(q => Math.abs(p.x - q.x) < q.w / 2 && Math.abs(p.y - q.y) < 24); if (said) { if (sel) pick(null); me.tx = said.c.x; me.ty = said.c.y; K.sfx.pop(); return; }
       if (!l) { hold = p; if (sel) pick(null); return; }
-      press = { q: l, t: 0 };   // keep holding to look closer (ENC-035)
+      press = { q: { ...l, walks: me.team.includes(l.v) || !!l.here }, t: 0 };   // keep holding to look closer (ENC-035)
       K.sfx.pop(); if (l.v === was) return pick(null); pick(l);
       if (l.here && dist(l.p, me) > 125) { const d = me.x < l.p.x ? -1 : 1; me.tx = l.p.x + d * 98; me.ty = l.p.y + 6; } else { me.tx = me.x; me.ty = me.y; }   // walk over to whoever you tapped
     },
     up(p) { hold = press = null; },
     step(dt) {
-      if (press) { const { q } = press; if (busy || sheet || deal || q.v.egg || K.ptr?.moved) press = null; else if ((press.t += dt) > HOLD) { press = null; pick(q); me.tx = me.x; me.ty = me.y; on.closer(); } }
+      if (press) { const { q } = press; if (busy || sheet || deal || q.v.egg || K.ptr?.moved || gone(q)) press = null; else if ((press.t += dt) > HOLD) { press = null; pick(q); me.tx = me.x; me.ty = me.y; on.closer(); } }
       stretch(dt); wade(dt); if (!sheet && !busy) pretend ? life(dt) : clock.probe -= dt; if (!busy && !Look.on && !deal && (!sheet || ['table', 'look', 'mine'].includes(sheet.k))) market(dt);
       if (hold && !busy) { const s = scr(me); me.tx = me.x + hold.x - s.x; me.ty = me.y + hold.y - s.y; } if (!busy && !sheet) walk(me, dt, 330 * (inside() ? clamp(here.R / 480, 1, 1.8) : 1)); for (const p of folk()) { think(p, dt); walk(p, dt, 95); p.team.forEach(c => K.live(c, dt)); const d = dist(p, me); if (d < 78 && d > 1) { if (p.guide) me.x -= (p.x - me.x) / d * 340 * dt; else p.x += (p.x - me.x) / d * 60 * dt; } if (inside() && Math.hypot(p.x - here.tx, (p.y - here.ty) * 1.6) < 135) { p.y += 80 * dt; p.ty = Math.max(p.ty, here.ty + 95); } } mine().forEach(c => K.live(c, dt));
       const Q = inside() ? here.R * 1.1 : 0, west = inside() ? 650 - Q : lo(), east = inside() ? 650 + Q : hi(), fit = (v, w, a, z) => z - a < w ? (a + z) / 2 : clamp(v, a + w / 2, z - w / 2); cam.x = lerp(cam.x, fit(me.x, K.W, west, east), 1 - Math.exp(-dt * 5)); cam.y = lerp(cam.y, fit(me.y + (near || deal ? 40 : 0), K.H, inside() ? 650 - Q * .72 - 210 : lo(), inside() ? 650 + Q * .72 + 190 : hi() + K.H * .12), 1 - Math.exp(-dt * 5)); if (busy || sheet) return;
       const sp = inside() && here !== den && dist(me, { x: here.tx, y: here.ty + 20 }) < 135 ? 'table' : null; if (sp !== spot) { spot = sp; bar(); } else if (!sel && !deal && !spot && here === meadow && lure() !== lured) bar();
-      if (sel && (sel.here ? !folk().includes(sel.p) && !(inside() && here.members.includes(sel.p)) || !sel.p.team.includes(sel.v) : sel.p ? !sel.p.left.includes(sel.v) : !owned(sel.v))) pick(null);
+      if (sel && gone(sel)) pick(null);
       if (here !== meadow) for (const p of meadow.folk) { if (p.waved) p.waved += dt; if (p.hail) p.hail += dt; }
       for (const p of meadow.folk) if ((p.waved && p.waved < K.t) || (p.hail && p.hail < K.t)) { p.waved = p.hail = 0; notes = notes.filter(n => n.p !== p || n.act !== 'Wave back'); goal(); bar(); }
       if (here === meadow && notes.length && (notes[0].t -= dt) < 0) { notes.shift(); tell(); }
@@ -385,7 +386,7 @@ Kit.games = { world: K => {
     },
     paint() { if (sheet?.k === 'closer') return; inside() ? paintCircle() : paintMeadow();
       arrows = []; { const pt = (p, f, m = 0) => { const s = scr(p); if (s.x > 10 - m && s.x < K.W - 10 + m && s.y > 90 - m && s.y < K.H - 40 + m) return;  let px = clamp(s.x, 44, K.W - 44), py = clamp(s.y, 130, K.H * .74); const side = px < 45 || px > K.W - 45, x0 = px, y0 = py, low = K.H * .74, free_ = (u, v) => u > 43 && u < K.W - 43 && v > 129 && v < low + 1 && !arrows.some(o => Math.hypot(o.x - u, o.y - v) < 53); search: for (let row = 0; row < 3; row++) for (let i = 0; i < 26; i++) { const k = Math.ceil(i / 2) * 27 * (i % 2 ? 1 : -1), into = row * 54, u = side ? x0 + (x0 < K.W / 2 ? into : -into) : x0 + k, v = side ? y0 + k : y0 + (y0 < K.H / 2 ? into : -into); if (free_(u, v)) { px = u; py = v; break search; } } const a = Math.atan2(s.y - py, s.x - px); arrows.push({ x: px, y: py, to: p }); f(px, py); x.save(); x.translate(px, py); x.rotate(a); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(33, 0); x.lineTo(23, -8); x.lineTo(23, 8); x.fill(); x.restore(); }; if (inside()) { pt({ x: 650, y: 650 + here.R * .72 * .9 }, (px, py) => { K.pill(px, py, 44, 44, '#8fd694'); bloom(px, py, 2, '#fff'); }); if (here !== den) pt({ x: here.tx, y: here.ty + 60 }, (px, py) => { K.pill(px, py, 44, 44, '#e6ccff'); K.text('⇄', px, py, 22, { edge: 0, col: '#5b3a8c' }); }); } else { pt({ x: den.x, y: den.y + 40 }, (px, py) => { K.pill(px, py, 44, 44, '#fff'); x.save(); x.beginPath(); x.arc(px, py, 21, 0, TAU); x.clip(); house(px, py + 14, .2); x.restore(); }); circles.map(c => [c, talk(c)]).sort((q, r) => r[1].n - q[1].n || r[1].say.length - q[1].say.length).forEach(([c, { n, say }]) => pt(c, (px, py) => { if (say.length) { x.globalAlpha = .55 + (K.still ? 0 : .25 * Math.sin(K.t * 3)); K.pill(px, py, 60, 60, '#fff3a8'); x.globalAlpha = 1; } K.pill(px, py, 44, 44, c.hue[1]); if (say.length) { x.save(); x.beginPath(); x.arc(px, py, 21, 0, TAU); x.clip(); K.draw(say[0].v, px, py + 18, 38, { flat: 1 }); x.restore(); } else K.shape('star', px, py, 12, '#fff6c8'); if (n) { K.pill(px + 17, py - 17, 24, 24, '#fff'); K.pill(px + 17, py - 17, 20, 20, '#ff5f94'); K.text(n > 9 ? '9+' : n, px + 17, py - 16, 12, { edge: 0 }); } }, 60)); const v = waves()[0] || meadow.folk.find(p => !p.friend && mateOf(p).length) || (!friends.length && !near && [...meadow.folk].sort((q, r) => dist(q, me) - dist(r, me))[0]); if (v) pt(v, (px, py) => { K.pill(px, py, 48, 48, '#fff'); K.draw(v.team[0], px, py + 19, 40, { flat: 1 }); }); } }
-      if (press?.t > .12) { const { v } = press.q, at = v.wx !== undefined ? { x: v.wx, y: v.wy } : { x: v.px, y: v.py }, s = scr(at), u = clamp((press.t - .12) / (HOLD - .12), 0, 1); x.lineCap = 'round'; for (const [w, c, e] of [[9, 'rgba(255,255,255,.35)', 1], [6, '#fff', u]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.arc(s.x, s.y - S * .44, S * .66, -TAU / 4, -TAU / 4 + TAU * e); x.stroke(); } }
+      if (press?.t > .12) { const { v } = press.q, s = scr(press.q.walks ? { x: v.wx, y: v.wy } : { x: v.px, y: v.py }), u = clamp((press.t - .12) / (HOLD - .12), 0, 1); x.lineCap = 'round'; for (const [w, c, e] of [[9, 'rgba(255,255,255,.35)', 1], [6, '#fff', u]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.arc(s.x, s.y - S * .44, S * .66, -TAU / 4, -TAU / 4 + TAU * e); x.stroke(); } }
       if (K.veil > 0) { const r = Math.hypot(K.W, K.H) * K.veil; oval(K.W / 2, K.H / 2, r, r, '#fff6dc'); } },
     peek: () => ({ open: show, deco, talk, heard, make, step, guide, save, den, asks, sent, living, sel, notes, waves, hail, me, meadow, circles, friends, here, near, spot, busy, sheet, deal, clock, on, go, mine, okSwap, inside: inside() }),
   };
