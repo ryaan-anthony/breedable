@@ -79,7 +79,8 @@ class Meadow
 
   # Residents who can come over, never friends, who are around anyway (ENC-031). A player comes first: a resident only keeping another resident company is free to leave, and so is one lingering in a place when a meadow is short (RES-011).
   def free(place)
-    busy = Visit.joins(:host)
+    # Whoever became the host's friend during the visit is free too: a friend is around anyway.
+    busy = Visit.joins(:host).where("not exists (select 1 from friendships f where f.low_id = least(guest_id, host_id) and f.high_id = greatest(guest_id, host_id))")
     busy = busy.where(players: { resident_number: nil }) unless @me.resident?
     busy = busy.where(place: "meadow").or(busy.where(host_id: @me.id)) if place == "meadow" && !@me.resident?
     all = Player.residents.where(guide_id: nil).where.not(last_wild_on: nil).where.not(id: [ @me.id, *@me.hidden_ids, *@me.friend_ids ]).where.not(id: Parting.recent.where(player_id: @me.id).select(:resident_id)).where.not(id: busy.select(:guest_id))

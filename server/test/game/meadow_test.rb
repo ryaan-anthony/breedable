@@ -294,4 +294,19 @@ class MeadowTest < ActiveSupport::TestCase
     assert_equal 6, (Visit.where(host: a, place: "meadow").pluck(:guest_id) - met).size
     assert_operator now.size, :>, first.size
   end
+
+  test "many sociable players at once leave enough faces for a newcomer (RES-011)" do
+    social = Array.new(10) { started.tap { |p| p.update!(seen_at: Time.current) } }
+    top_up = -> { resident while Player.residents.count < Meadow.wanted }
+    2.times do
+      top_up.()
+      social.each { |p| meet(p) }
+      social.each { |p| Visit.where(host: p, place: "meadow").pluck(:guest_id).each { |id| p.friend_ids.include?(id) || befriend(p, Player.find(id)) } }
+    end
+    top_up.()
+    fresh = started.tap { |p| p.update!(seen_at: Time.current) }
+    top_up.()
+    [ fresh, *social ].each { |p| meet(p) }
+    [ fresh, *social ].each { |p| assert_equal 6, (Visit.where(host: p, place: "meadow").pluck(:guest_id) - p.friend_ids).size }
+  end
 end
