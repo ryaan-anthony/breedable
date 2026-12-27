@@ -271,6 +271,12 @@ class Play
     end
   end
 
+  # Only friends are told which place someone is in (ENC-039).
+  def go(place)
+    refuse(:not_found) unless [ "meadow", *Meadow::HAUNTS ].include?(place)
+    @me.update_columns(place:)
+  end
+
   # Erases the player. Creatures stay in family histories as released (REL-003).
   def erase
     tx do

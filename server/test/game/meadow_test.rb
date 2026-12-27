@@ -138,4 +138,38 @@ class MeadowTest < ActiveSupport::TestCase
     Wave.delete_all
     travel_to(v.leaves_at + 1) { refused(:not_near) { Play.new(a).wave(r.id) } }
   end
+
+  test "each place to explore has its own residents, mostly the same ones, once the meadow has its visitors (ENC-039, RES-011)" do
+    a = started
+    all = Array.new(40) { resident }
+    seen = View.new(a).meadow[:people].group_by { |p| p[:place] }
+    assert_equal({ "meadow" => 6, "cave" => 3, "lake" => 3, "snow" => 3 }, seen.transform_values(&:size))
+    Meadow::HAUNTS.each_with_index { |h, i| assert seen[h].all? { |p| all.find { |r| r.id == p[:id] }.resident_number % 3 == i }, h }
+    assert_equal 15, Visit.distinct.count(:guest_id)
+    assert_equal seen, View.new(a).meadow[:people].group_by { |p| p[:place] }, "nobody hops around between looks"
+    w = seen["cave"].first[:id]
+    assert_equal({ friend: false }, Play.new(a).wave(w))
+  end
+
+  test "with few residents around, the meadow comes first and other players' meadows keep some to spare (ENC-039)" do
+    a = started
+    Array.new(14) { resident }
+    assert_equal({ "meadow" => 6 }, View.new(a).meadow[:people].map { |p| p[:place] }.tally)
+  end
+
+  test "friends see which place you are in while you play, and nobody else is told (ENC-031, ENC-039)" do
+    a, b = started, started
+    befriend(a, b)
+    Play.new(b).go("lake")
+    place = -> { View.new(a.reload).meadow[:people].find { |p| p[:id] == b.id }[:place] }
+    b.update!(seen_at: Time.current)
+    assert_equal "lake", place.()
+    b.update!(seen_at: 1.hour.ago)
+    assert_equal "meadow", place.()
+    refused(:not_found) { Play.new(b).go("nowhere") }
+    r = resident
+    b.update!(seen_at: Time.current)
+    Visit.create!(guest: r, host: b, leaves_at: 1.hour.from_now)
+    assert_equal [ "meadow" ], View.new(r).meadow[:people].map { |p| p[:place] }
+  end
 end

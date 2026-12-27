@@ -135,3 +135,7 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-26: Everyone has their own meadow. If A and B are friends and B and C are friends, B sees both, and A and C don't see each other unless all three are in the same room. Positions are local to each phone (ENC-031, ENC-040). Who: Ryan. Why: TBD (Ryan).
 - 2026-12-26: Someone who leaves mid-moment stays until you finish, then strolls off, and what you asked still reaches them (ENC-041). Who: Claude. Why: nobody should be snatched away; Ryan asked what should happen and may change it.
 - 2026-12-26: Inspect is a long press on a creature, not a button (ENC-035). Who: Ryan. Why: TBD (Ryan).
+- 2026-12-26: Day, sunset and night follow the phone's own clock everywhere but the cave, with shorter days in winter. No location is used (PRV-003). Who: Ryan (day and night), Claude (seasons). Why: Ryan likes both the day and the night mood.
+- 2026-12-26: A player's reflection in Mirror Lake always matches them. Echo Canyon and Windy Ridge are out (ENC-039). Who: Ryan. Why: a reflection that doesn't match is too weird; he isn't a fan of the other two.
+- 2026-12-26: The places to explore are Glimmer Cave, Mirror Lake and Snowy Hollow. The Tall Grass is out (ENC-039). Who: Ryan. Why: TBD (Ryan).
+- 2026-12-27: The guide says once, at goodbye, that holding a creature shows it up close (ENC-035, ONB-010). Who: Claude. Why: nothing else in the game tells players.

@@ -45,7 +45,7 @@ self.Live = (() => {
       for (const r of w.requests) { const p = person(r.mine ? r.to : r.from), a = being2(r.mine ? r.offered : r.wanted), o = being2(r.mine ? r.wanted : r.offered), q = { rid: r.id, p, a, o, kind: r.kind === 'trade' ? 'swap' : 'egg', at: circles.find(c => c.sid === r.circle_id), list: [o] }; if (r.mine) { sent.push(q); out.push(q); } else if (r.wanted.listed && r.kind === 'trade') offers.push(q); else asks.push(q); }
       for (const c of circles) { c.res = mineIn(c).filter(v => !v.d.listed); const row = v => { let t = c.rows.get(v.sid); if (!t) c.rows.set(v.sid, t = { c: v }); return t; }; c.table = [...mineIn(c).filter(v => v.d.listed).map(v => Object.assign(row(v), { mine: true, offers: offers.filter(q => q.a === v).map(q => ({ p: q.p, c: q.o, rid: q.rid })) })), ...c.others.map(({ v, p }) => Object.assign(row(v), { mine: false, p, offers: [], offered: out.find(q => q.o === v)?.a || null }))]; if (X.here !== c) X.grow(c, 0); }
       const pals = w.friends.map(f => person(f)).filter(seen); for (const p of friends) if (!pals.includes(p)) p.friend = false; for (const p of pals) p.friend = true; fill(friends, pals); invites = w.invites.map(i => ({ id: i.id, p: person(i.from), cid: i.circle.id, name: i.circle.name, people: i.circle.people })).filter(i => seen(i.p));
-      const wavers = w.waves.map(q => person(q)).filter(seen); for (const p of folk.values()) if (p.waved && !wavers.includes(p)) p.waved = 0; for (const p of wavers) { p.waved = LONG; p.awake = true; if (X.step === 'done' && !meadow.folk.includes(p)) X.arrive(p, K.rand(260, 480)); }
+      const wavers = w.waves.map(q => person(q)).filter(seen); for (const p of folk.values()) if (p.waved && !wavers.includes(p)) p.waved = 0; for (const p of wavers) { p.waved = LONG; p.awake = true; if (X.step === 'done' && !listOf(p)) X.arrive(p, K.rand(260, 480)); }
       news({ offers, wavers, pals }); first = false; X.save(); again();
     }
     const being2 = d => { const v = all.get(d.id); return v && mine.includes(v) ? v : being(d); };
@@ -53,7 +53,7 @@ self.Live = (() => {
     function news({ offers, wavers, pals }) {
       const was = (k, l) => { const s = known[k]; known[k] = new Set(l.map(q => q.rid || q.id || q.sid)); return s ? l.filter(q => !s.has(q.rid || q.id || q.sid)) : []; };
       const before = known.mine; known.mine = new Set(mine.map(v => v.sid)); const gift = before && ready().find(v => !before.has(v.sid) && !v.gen && !v.heirloom && !taken.has(v.sid));   // the egg a first friend brings (ONB-004)
-      for (const p of was('friends', pals)) if (!p.met_) { p.met_ = true; if (X.sheet?.k === 'code') on.shut(); celebrate(p); if (X.here === meadow && X.step === 'done' && !meadow.folk.includes(p)) X.arrive(p, 150); if (gift && !gift.told) { gift.told = true; K.after(1200, () => open(gift, ['You', K.short(p.name)])); } }   // they scanned your code, or waved back
+      for (const p of was('friends', pals)) if (!p.met_) { p.met_ = true; if (X.sheet?.k === 'code') on.shut(); celebrate(p); if (X.here === meadow && X.step === 'done' && !listOf(p)) X.arrive(p, 150); if (gift && !gift.told) { gift.told = true; K.after(1200, () => open(gift, ['You', K.short(p.name)])); } }   // they scanned your code, or waved back
       for (const p of was('waves', wavers)) { p.hi = K.t + 2.6; K.sfx.wave(); X.tell({ p, say: `<b>${p.name}</b> waved at you`, act: 'Wave back', go: () => wave(p) }); }
       for (const i of was('invites', invites)) X.tell({ p: i.p, say: `<b>${i.p.name}</b> invited you to ${i.name}`, act: 'See', go: () => X.show(asked(i)) });
       for (const q of was('asks', [...asks, ...offers])) X.tell({ p: q.p, say: `<b>${q.p.name}</b> ${q.kind === 'egg' ? 'would like an egg with' : 'would swap for'} your ${q.a.g.species}`, act: 'See', go: () => X.show({ k: 'pals' }) });
@@ -69,16 +69,26 @@ self.Live = (() => {
       for (const e of news_.slice(0, 4).reverse()) { const p = who(e), v = p?.team[0]; if (v && ['joined', 'bred'].includes(e.kind)) X.heard(c, e.kind, `${K.short(p.name)} ${e.kind === 'joined' ? 'joined' : 'made an egg'}`, v); } const n = had && c.others.find(o => !before.has(o.v)); if (n) X.heard(c, 'table', 'New on the table', n.v);
       if (world) apply(world);
     }
+    // Friends see which place you're in.
+    let was_ = null; const been = place => { if (place !== was_ && world) { was_ = place; call('PATCH', 'me/place', { place }).catch(() => { was_ = null; }); } };
+    // Where someone is: out in the meadow, or in one of the places to explore (ENC-039).
+    const landOf = p => X.lands.find(l => l.key === p.place), listOf = p => X.lands.find(l => l.members.includes(p))?.members || (meadow.folk.includes(p) ? meadow.folk : null);
     function around({ people }) {
-      const l = people.map(d => { const p = person(d, true); p.friend = d.friend; p.awake = d.here ?? true; p.hail = d.you_waved && !d.friend ? LONG : 0; return p; }).filter(seen), stay = p => p.guide || p.waved || l.includes(p) || p === X.near || p === X.deal?.p;
+      const l = people.map(d => { const p = person(d, true); p.friend = d.friend; p.awake = d.here ?? true; p.hail = d.you_waved && !d.friend ? LONG : 0; p.place = d.place; return p; }).filter(seen), busy = p => p === X.sel?.p || p === X.deal?.p;
       // Someone who leaves is never whisked away: they finish with you, then stroll off.
-      for (const p of l) p.going = 0; for (const p of meadow.folk) if (!stay(p)) { p.going ||= Date.now(); p.wait = 0; } meadow.folk = meadow.folk.filter(p => stay(p) || Date.now() - p.going < 9e3); if (meadow.folk.some(p => p.going)) next = Math.min(next, Date.now() + 9500); const start = meadow.folk.filter(p => !p.guide).length === 0;
-      for (const p of l) if (!meadow.folk.includes(p)) X.arrive(p, start ? K.rand(280, 620) : 640);
+      const leaving = (list, stay) => { for (const p of list) if (!stay(p)) { p.going ||= Date.now(); p.wait = 0; } const now = list.filter(p => stay(p) || Date.now() - p.going < 9e3); if (now.some(p => p.going)) next = Math.min(next, Date.now() + 9500); return now; };
+      for (const p of l) p.going = 0;
+      for (const land of X.lands) {
+        const want = l.filter(p => landOf(p) === land && !(meadow.folk.includes(p) && busy(p))); if (X.here !== land) { land.members = want; continue; }
+        land.members = leaving(land.members, p => p.waved || want.includes(p) || busy(p)); for (const p of want) if (!land.members.includes(p)) { land.members.push(p); X.settle(land, p); }
+      }
+      const out = l.filter(p => !X.lands.some(land => land.members.includes(p))); meadow.folk = leaving(meadow.folk.filter(p => !X.lands.some(land => land.members.includes(p) && X.here === land)), p => p.guide || p.waved || out.includes(p) || busy(p)); const start = meadow.folk.filter(p => !p.guide).length === 0;
+      for (const p of out) if (!meadow.folk.includes(p)) X.arrive(p, start ? K.rand(280, 620) : 640);
     }
     // Redraw what's open, so a list never points at something that moved.
     function again() { const s = X.sheet; if (!s) return X.goal(), X.bar(); if (['pals', 'table', 'mine', 'homes', 'bring'].includes(s.k)) { if (s.c && !circles.includes(s.c) && s.k !== 'homes' || s.k === 'mine' && !s.c.table.includes(s.t)) return X.show(null); const e = document.getElementById('sheet'), y = e.firstElementChild?.scrollTop; X.show(s); if (e.firstElementChild) e.firstElementChild.scrollTop = y; } }
     async function pull(now) {
-      if (!world || pulling && !now) return; pulling = true; const n = acts; try { const w = await call('GET', 'me'); if (!world) return; if (n === acts && (now || !X.busy && !X.deal)) { apply(w); if (X.here === meadow && X.step === 'done') { const m = await call('GET', 'meadow'); if (n === acts && X.here === meadow) around(m); } for (const c of circles.filter(c => c.stale || c === X.here).slice(0, 4)) await detail(c); X.goal(); X.bar(); } down = 0; } catch (e) { if (e.code !== 'offline' && !e.status) console.error(e); if (e.status === 401) return restart(); if (++down === 3 && e.code === 'offline') K.toast('No connection. Still trying'); } finally { pulling = false; next = Date.now() + (X.here === meadow || X.here === den ? 20e3 : 10e3) * Math.min(6, 1 + down); }
+      if (!world || pulling && !now) return; pulling = true; const n = acts; try { const w = await call('GET', 'me'); if (!world) return; if (n === acts && (now || !X.busy && !X.deal)) { apply(w); if (X.open() && X.step === 'done') { const m = await call('GET', 'meadow'); if (n === acts && X.open()) around(m); } for (const c of circles.filter(c => c.stale || c === X.here).slice(0, 4)) await detail(c); X.goal(); X.bar(); } down = 0; } catch (e) { if (e.code !== 'offline' && !e.status) console.error(e); if (e.status === 401) return restart(); if (++down === 3 && e.code === 'offline') K.toast('No connection. Still trying'); } finally { pulling = false; next = Date.now() + (X.open() || X.here === den ? 20e3 : 10e3) * Math.min(6, 1 + down); }
     }
     // The server doesn't know this player anymore, so start again as a new one with the same key.
     const restart = () => { if (!world) return; world = null; clearInterval(timer); local.again(); };
@@ -98,7 +108,7 @@ self.Live = (() => {
     const local = { ...X.on };
 
     const on = {
-      wave() { const p = X.near; if (!p) return; return p.guide ? local.wave() : wave(p); }, greet(name) { const p = meadow.folk.find(p => p.waved && p.name === name); X.show(null); if (p) wave(p); },
+      wave() { const p = X.near; if (!p) return; return p.guide ? local.wave() : wave(p); }, greet(name) { const p = X.around().find(p => p.waved && p.name === name); X.show(null); if (p) wave(p); },
       hatch(id) { const v = mine.find(v => v.id == id) || X.sel?.v; X.show(null); X.sel = null; if (v?.egg && v.ripe) return open(v); },
       along() { const { v } = X.sel; if (last(v)) return X.show({ k: 'leave', c: last(v), v }); return act(() => place(v, { place: 'walk', order: 1 }), () => { K.cheer(v); K.sfx.yes(); }); },
       lead() { const { v } = X.sel, step = X.step; if (me.team.indexOf(v) < 1) return; return act(() => place(v, { place: 'walk', order: 0 }), () => { X.sel = null; K.sfx.win(); K.cheer(v); K.puff(K.W / 2, K.H / 2 - 50, 'star', 14); K.toast(`${v.g.species} takes the lead`); if (step === 'lead') X.next('code'); }); },
@@ -116,7 +126,7 @@ self.Live = (() => {
       deal(mode) { const p = X.near, want = X.sel?.v; if (!p || p.guide) return local.deal(mode); return act(() => call('GET', `friends/${p.sid}/creatures`), ({ creatures }) => {
         const egg = mode === 'egg', free = v => !v.egg && !sent.some(q => q.a === v) && (egg ? !(v.ready_at > Date.now()) : !v.heirloom), kin = (v, l) => l.some(q => q.g.genus === v.g.genus), theirs = creatures.map(c => being(c)).filter(v => egg || !v.heirloom), all = egg ? theirs.filter(v => kin(v, mine.filter(free))) : theirs, ours = mine.filter(free).filter(v => !egg || kin(v, all));
         const o = all.includes(want) ? want : all[0], a = egg ? ours.find(v => v.g.genus === o?.g.genus) : ours[0]; if (!all.length && !egg) return K.toast(`${K.short(p.name)} has nobody to swap yet`); X.sel = null; X.deal = { p, mode, all, ours, a, o }; X.bar(); }); },
-      visit(i) { const p = friends[i]; X.show(null); const beside = () => { if (!meadow.folk.includes(p)) X.arrive(p, 130); else X.put(p, me.x + 120, me.y + 12); p.going = 0; X.pick({ v: p.team[0], p, here: true }); }; if (X.here === meadow) return beside(); return X.go(meadow).then(beside); },
+      visit(i) { const p = friends[i], land = X.lands.find(l => l.members.includes(p)) || meadow; X.show(null); const beside = () => { if (land !== meadow) { p.spied = true; p.lit = p.va = 1; if (p.out !== undefined) p.out = 1; X.put(me, Math.max(330, Math.min(970, p.x + 110)), p.y + 24); } else if (!meadow.folk.includes(p)) X.arrive(p, 130); else X.put(p, me.x + 120, me.y + 12); p.going = 0; X.pick({ v: p.team[0], p, here: true }); }; if (X.here === land) return beside(); return X.go(land).then(beside); },
       done() { const { p, mode, a, o } = X.deal; X.deal = null; if (p.guide) return local.done.call(on, (X.deal = { p, mode, a, o })); return act(() => call('POST', 'requests', { kind: mode === 'egg' ? 'breed' : 'trade', offered_id: a.sid, wanted_id: o.sid }), () => { K.sfx.whoosh(); K.toast(p.awake && !p.going ? `Asked ${p.name}` : `${p.name} will see it when they're back`); }); },
       put(id) { const v = X.choices().find(v => v.id == id), c = X.sheet.c; if (!v) return; return act(async () => { if (v.d.circle_id !== c.sid) await place(v, { place: 'circle', circle_id: c.sid }); return call('POST', `creatures/${v.sid}/table`); }, () => { K.sfx.yes(); K.toast(`${v.g.species} is on the table`); if (X.sheet) X.show({ k: 'table', c }); }); },
       give(id) { const v = X.choices().find(v => v.id == id), { t, c } = X.sheet; if (!v) return; return act(() => call('POST', 'requests', { kind: 'trade', offered_id: v.sid, wanted_id: t.c.sid }), () => { K.sfx.whoosh(); K.toast(`Offer sent to ${t.p.name}`); if (X.sheet) X.show({ k: 'table', c }); }); },
@@ -136,7 +146,7 @@ self.Live = (() => {
     // You end up where they are: in the circle they showed the code in, or out in the meadow (ENC-004).
     let into_ = null; async function land({ friend, circle }) {
       if (X.step !== 'done') return; const c = circle && circles.find(c => c.sid === circle.id), i = circle && invites.find(i => i.cid === circle.id); if (c) return X.here === c || X.go(c); if (i) { into_ = i.id; return X.show(asked(i)); }
-      if (X.here !== meadow) await X.go(meadow); const p = folk.get(friend.id); if (p && !meadow.folk.includes(p)) X.arrive(p, 130);
+      await call('GET', 'meadow').then(around).catch(() => {}); const p = folk.get(friend.id), land = p && X.lands.find(l => l.members.includes(p)) || meadow; if (X.here !== land) await X.go(land); if (p && land === meadow && !meadow.folk.includes(p)) X.arrive(p, 130);
     }
     async function look() {
       let stream; const el = () => document.querySelector('#sheet video'), say = s => { const p = document.querySelector('#sheet .scan p'); if (p) p.textContent = s; }, here = () => X.sheet?.k === 'scan';
@@ -169,7 +179,7 @@ self.Live = (() => {
       if (!p) { if (v === me.team[0]) return [`Your ${v.g.species}`, rest, waits]; if (me.team.includes(v)) return [`Your ${v.g.species}`, rest, waits + b('lead', 'Take the lead', 'go') + (X.guide ? '' : b('stay', X.here === den ? 'Stay home' : 'Send home'))]; return [`Your ${v.g.species}`, rest, waits + b('along', 'Walk with me', 'go') + (X.here === den ? circles.slice(0, 2).map((c, i) => b('send:' + i, `Leave in ${c.name}`)).join('') : '')]; }
       if (!here) { const asked_ = sent.some(q => q.o === v); return [`${K.short(p.name)}'s ${v.g.species}`, asked_ ? 'asked' : looks, (asked_ ? '' : (v.heirloom ? '' : b('ask:swap', 'Ask to swap')) + b('ask:egg', 'Ask for an egg'))]; }
       if (!p.friend && X.here.sid) return [p.name, p.awake ? '' : 'away right now', ''];   // their creatures living here are the ones to ask about
-      if (p.friend) return [p.name, !p.awake ? 'friend, away right now' : p.asked ? 'friend, invited' : 'friend', b('deal:swap', 'Swap') + b('deal:egg', 'Make an egg') + (p.asked || X.here !== meadow && !circles.some(c => !c.members.includes(p)) ? '' : b('bring', 'Invite to a circle'))];
+      if (p.friend) return [p.name, !p.awake ? 'friend, away right now' : p.asked ? 'friend, invited' : 'friend', b('deal:swap', 'Swap') + b('deal:egg', 'Make an egg') + (p.asked || !X.open() && !circles.some(c => !c.members.includes(p)) ? '' : b('bring', 'Invite to a circle'))];
       return null;
     }
     // Extra lines for the list under the heart.
@@ -177,7 +187,7 @@ self.Live = (() => {
     const codeSheet = s => `<h2>My code</h2><div class="qr real">${s.svg || '<p>One moment</p>'}</div><p>Someone next to you scans it, and you're friends${X.here.sid ? `. They can join ${X.here.name} too` : ''}.</p><div class="row">${b('scan', 'Scan theirs', 'go')}${b('shut', 'Close')}</div>`, scanSheet = () => `<div class="scan"><h2>Scan their code</h2><video playsinline muted autoplay aria-label="Camera"></video><p>Point at the code on their phone.</p></div><div class="row">${b('shut', 'Back')}</div>`;
     return { on, begin, guideEgg, options, extra, codeSheet, scanSheet, wave, hot: () => ready().length + invites.length, kept: () => ({ eggs: [...watched], told }), pool: (kind, o) => kind === 'egg' ? X.here.res.filter(v => !v.egg && v.g.genus === o.g.genus) : X.choices(),
       // Someone can be in the meadow and in a circle at once, so everyone finds a fresh spot when you come back out.
-      out() { for (const p of [...meadow.folk]) if (circles.some(c => c.members.includes(p))) { meadow.folk.splice(meadow.folk.indexOf(p), 1); X.arrive(p, K.rand(300, 600)); } next = 0; }, into(c) { if (c.sid) { c.stale = true; next = 0; } } };
+      out() { been('meadow'); for (const p of [...meadow.folk]) if (circles.some(c => c.members.includes(p))) { meadow.folk.splice(meadow.folk.indexOf(p), 1); X.arrive(p, K.rand(300, 600)); } next = 0; }, into(c) { been(c.land ? c.key : 'meadow'); if (c.land) next = 0; if (c.sid) { c.stale = true; next = 0; } } };
   }
   return { on: !!HOST, attach, genes, SAY };
 })();

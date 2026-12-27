@@ -64,7 +64,7 @@ const Kit = (() => {
     const br = still ? 0 : Math.sin(K.t * 2.4 + c.ph) * .018, up = (c.lift || 0) + (o.lift || 0), sx = 1 + (c.sq || 0) - br, sy = 1 - (c.sq || 0) + br;
     if (!o.flat) shade(px, py, s * .3 * (1 - clamp(up / 260, 0, .6)), .2 * (o.a ?? 1));
     const p = K.pic(c, c.shut > 0 ? 'closed' : o.face || c.face), z = s * 1.32;
-    x.save(); x.globalAlpha = o.a ?? 1; x.translate(px, py - up); if (o.tilt || c.tilt) x.rotate((o.tilt || 0) + (c.tilt || 0)); x.scale((c.flip || 1) * sx, sy);
+    x.save(); x.globalAlpha = o.a ?? 1; x.translate(px, py - up); if (o.shear) x.transform(1, 0, o.shear, 1, 0, 0); if (o.tilt || c.tilt) x.rotate((o.tilt || 0) + (c.tilt || 0)); x.scale((c.flip || 1) * sx, sy);
     if (o.glow) { const q = x.createRadialGradient(0, -s * .45, s * .1, 0, -s * .45, s * .82); q.addColorStop(0, o.glow); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.beginPath(); x.arc(0, -s * .45, s * .82, 0, TAU); x.fill(); }
     if (p) x.drawImage(p, -z / 2, -z * .915, z, z); else { x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.ellipse(0, -s * .38, s * .3, s * .36, 0, 0, TAU); x.fill(); }
     x.restore();

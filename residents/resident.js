@@ -30,7 +30,7 @@ class Resident {
     for (const w of me.waves) if (this.chance(.92)) await this.try('waved back', 'POST', `players/${w.id}/wave`);
 
     if (t >= this.visit) {
-      this.until = t + this.rand(...p.stay) * MIN; this.visit = Math.max(this.until, nextVisit(p, t, this.random)); this.count('visits');
+      await this.try('went exploring', 'PATCH', 'me/place', { place: this.chance(.45) ? this.any(['cave', 'lake', 'snow']) : 'meadow' }); this.until = t + this.rand(...p.stay) * MIN; this.visit = Math.max(this.until, nextVisit(p, t, this.random)); this.count('visits');
       for (const c of me.creatures) if (c.hatched && c.opened === false) await this.try('watched one hatch', 'POST', `creatures/${c.id}/open`);
       me = await this.api('GET', 'me'); await this.circles(me); await this.friends(); await this.home();
     }

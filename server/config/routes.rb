@@ -7,6 +7,7 @@ Rails.application.routes.draw do
     post "me/start" => "players#start"
     post "me/guide_egg" => "players#guide_egg"
     get "meadow" => "meadow#show"
+    patch "me/place" => "players#place"
     post "players/:id/wave" => "meadow#wave"
     resources :residents, only: %i[index create]
     post "code" => "friends#code"
