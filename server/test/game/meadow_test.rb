@@ -250,4 +250,19 @@ class MeadowTest < ActiveSupport::TestCase
     a.update!(seen_at: 2.days.ago)
     assert_equal 24, Meadow.wanted
   end
+
+  test "a no is an answer to residents, from the moment it's given (RES-018)" do
+    a = started
+    ask = -> { r = resident; befriend(a, r); Play.new(r).ask("trade", creature(r).id, creature(a).id) }
+    ask.()
+    travel 20.hours
+    second = ask.()
+    travel 5.hours
+    ask.()
+    travel 1.hour
+    assert_equal 1, Play.new(a).decline(second.id)
+    travel 25.hours
+    3.times { assert ask.(); travel 25.hours }
+    refused(:not_today) { ask.() }
+  end
 end

@@ -226,7 +226,7 @@ class Play
   end
 
   def revoke(id) = Request.live.where(id:, from_id: @me.id).update_all(status: "revoked")
-  def decline(id) = Request.live.where(id:, to_id: @me.id).update_all(status: "declined")
+  def decline(id) = Request.live.where(id:, to_id: @me.id).update_all(status: "declined", updated_at: Time.current)
 
   def accept(id)
     from = Request.live.find_by(id:, to_id: @me.id)&.from or refuse(:not_found)
