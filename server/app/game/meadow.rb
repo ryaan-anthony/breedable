@@ -70,11 +70,11 @@ class Meadow
   # Someone who just became a friend stays, but no longer takes up a visitor's place, so another new face comes along.
   def strangers(visits) = visits.where(host_id: @me.id).where.not(guest_id: @me.friend_ids).group(:place).count
 
-  # A meadow takes whoever is playing now, and only then someone lingering in another player's cave. A place to explore has regulars: the same faces for the same player.
+  # A meadow takes whoever is free and playing now, and only then someone who is with another player. A place to explore has regulars: the same faces for the same player.
   def first_in(place)
     haunt = HAUNTS.index(place)
     return ActiveRecord::Base.sanitize_sql([ "(resident_number % ? = ?) desc, md5(players.id::text || ?)", HAUNTS.size, haunt, @me.id ]) if haunt
-    ActiveRecord::Base.sanitize_sql([ "exists (select 1 from visits v where v.guest_id = players.id and v.place <> 'meadow'), (seen_at > ?) desc nulls last, random()", 10.minutes.ago ])
+    ActiveRecord::Base.sanitize_sql([ "exists (select 1 from visits v where v.guest_id = players.id), (seen_at > ?) desc nulls last, random()", 10.minutes.ago ])
   end
 
   # Residents who can come over, never friends, who are around anyway (ENC-031). A player comes first: a resident only keeping another resident company is free to leave, and so is one lingering in a place when a meadow is short (RES-011).
