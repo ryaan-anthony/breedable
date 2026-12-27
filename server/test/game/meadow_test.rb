@@ -221,4 +221,18 @@ class MeadowTest < ActiveSupport::TestCase
     travel 25.days
     assert ask.(), "a month later they try again"
   end
+
+  test "a no is an answer to residents, from the moment it's given (RES-018)" do
+    a = started
+    ask = -> { r = resident; befriend(a, r); Play.new(r).ask("trade", creature(r).id, creature(a).id) }
+    ask.()
+    travel 25.hours
+    second = ask.()
+    travel 25.hours
+    ask.()
+    assert_equal 1, Play.new(a).decline(second.id)
+    travel 25.hours
+    3.times { assert ask.(); travel 25.hours }
+    refused(:not_today) { ask.() }
+  end
 end
