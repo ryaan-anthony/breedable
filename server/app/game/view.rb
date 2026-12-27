@@ -3,6 +3,7 @@ class View
   NEIGHBORS = 40      # members sent at a time (TEC-016)
   EACH = 6            # creatures shown per member; the rest come when you look at that member
   TABLE = 60
+  PALS = 12           # friends in your meadow, whoever played last first (ENC-009)
 
   def initialize(player) = @me = player
 
@@ -22,10 +23,11 @@ class View
   def person(p) = { id: p.id, name: p.name, **(p.resident? && !@me.resident? ? { lives_here: true } : {}) }
 
   def meadow
-    all, friends = Meadow.new(@me).people.to_a, @me.friend_ids
+    friends = @me.friend_ids
+    all = Meadow.new(@me).people.to_a | Player.where(id: friends - @me.hidden_ids).order(Arel.sql("seen_at desc nulls last")).limit(PALS).to_a # friends are always there (ENC-031)
     walkers = Creature.where(owner_id: all.map(&:id), place: "walk").order(:walk_order).group_by(&:owner_id)
     sent, got = Wave.live.where(from: @me).pluck(:to_id), Wave.live.where(to: @me).pluck(:from_id)
-    { people: all.map { |p| person(p).merge(friend: friends.include?(p.id), waved: got.include?(p.id), you_waved: sent.include?(p.id), showcase: (walkers[p.id] || []).map(&:as_seen)) } }
+    { people: all.map { |p| person(p).merge(friend: friends.include?(p.id), **(friends.include?(p.id) ? { here: here?(p) } : {}), waved: got.include?(p.id), you_waved: sent.include?(p.id), showcase: (walkers[p.id] || []).map(&:as_seen)) } }
   end
 
   def brief(c) = { id: c.id, name: c.name, people: people[c.id].to_i, creatures: residents[c.id].to_i, changed_at: c.updated_at }
@@ -35,9 +37,15 @@ class View
     page(circle.creatures.where(owner_id: player_id), after)
   end
 
+  # Everything a friend has, wherever it lives. Which circles they are in stays out of it (ENC-031).
+  def friend(player_id, after: 0)
+    raise Refused, :not_friends unless @me.friend_ids.include?(player_id) && !@me.hidden_ids.include?(player_id)
+    page(Creature.where(owner_id: player_id, opened: true, hatches_at: ..Time.current), after).then { |r| r.merge(creatures: r[:creatures].map { |c| private_(c) }) }
+  end
+
   def table(circle, after: 0) = page(circle.creatures.where(listed: true).where.not(owner_id: @me.hidden_ids).includes(:owner), after) { |c| { owner: person(c.owner) } }
 
-  def ask(r) = { id: r.id, kind: r.kind, circle_id: r.circle_id, mine: r.from_id == @me.id, from: person(r.from), to: person(r.to), offered: r.offered.as_seen, wanted: r.wanted.as_seen, expires_at: r.expires_at }
+  def ask(r) = { id: r.id, kind: r.kind, circle_id: r.circle_id, mine: r.from_id == @me.id, from: person(r.from), to: person(r.to), offered: seen(r.offered, r), wanted: seen(r.wanted, r), expires_at: r.expires_at }
 
   # A neighborhood: you, your friends, the people they brought, then whoever was here lately.
   def circle(circle, after: 0)
@@ -49,7 +57,7 @@ class View
     walkers = Creature.where(owner_id: ids, place: "walk").order(:walk_order).group_by(&:owner_id)
     inviters = Player.where(id: members.map(&:invited_by_id).compact - hidden).to_h { |p| [ p.id, person(p) ] }
     { **brief(circle), more: everyone.count > after + members.size,
-      members: members.map { |m| person(m.player).merge(friend: friends.include?(m.player_id), here: m.player.seen_at.to_i > 6.minutes.ago.to_i, brought_by: inviters[m.invited_by_id], showcase: (walkers[m.player_id] || []).map(&:as_seen)) },
+      members: members.map { |m| person(m.player).merge(friend: friends.include?(m.player_id), here: here?(m.player), brought_by: inviters[m.invited_by_id], showcase: (walkers[m.player_id] || []).map(&:as_seen)) },
       residents: few_each(circle, ids).map { |c| c.as_seen.merge(owner_id: c.owner_id) },
       **table(circle).then { |t| { table: t[:creatures], table_more: t[:more] } },
       lately: Event.where(circle:).where("player_id is null or player_id not in (?)", hidden.presence || [ SecureRandom.uuid ]).includes(:player).order(created_at: :desc).limit(20).map { |e| { kind: e.kind, who: e.player && person(e.player), species: e.species, at: e.created_at } } }
@@ -57,9 +65,13 @@ class View
 
   private
 
+  def here?(p) = p.seen_at.to_i > 6.minutes.ago.to_i
+  def private_(c) = c.except(:place, :circle_id, :listed)
+  def seen(c, r) = r.circle_id || c.owner_id == @me.id ? c.as_seen : private_(c.as_seen)
+
   # Whoever walks in front, so there is someone to see (ENC-006).
   def look_up(players) = @leaders = Creature.where(owner_id: players.map(&:id), place: "walk", walk_order: 0).index_by(&:owner_id)
-  def face(p) = person(p).merge(showcase: [ @leaders[p.id]&.as_seen ].compact)
+  def face(p) = person(p).merge(**(@me.friend_ids.include?(p.id) ? { here: here?(p) } : {}), showcase: [ @leaders[p.id]&.as_seen ].compact)
 
   def circle_ids = @circle_ids ||= @me.memberships.pluck(:circle_id) + Invite.where(to: @me).pluck(:circle_id)
   def people = @people ||= Membership.where(circle_id: circle_ids).group(:circle_id).count

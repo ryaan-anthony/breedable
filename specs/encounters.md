@@ -1,5 +1,5 @@
 # Encounters and friends
-Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030–ENC-039 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
+Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030–ENC-041 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
 
 - ENC-001 Agreed: The meadow and the other places (ENC-039) are where players meet someone nearby. Residents are there too (RES-001). BLE proximity in the same room brings two players together wherever each of them is. A passing encounter disappears from both within a few hours unless you become friends. Hours TBD. There is no encounters list.
 - ENC-039 Agreed: There are a few other places to explore beyond the meadow. Residents linger there. Each is previewed from outside the way a circle is (CIR-038): who is there shows before you go in. Friends can see each other in any place. Which places, and how many: TBD.
@@ -9,7 +9,7 @@ Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030�
 - ENC-036 Agreed: A player is notified when a friend asks to swap or make an egg. Both must say yes (BRD-006, TRD-003). The notice leaves by itself, and the request stays on the Friends screen.
 - ENC-037 Agreed: Discovering people nearby is off until the player chooses it. The guide asks (ONB-010), and yes brings up the phone's own Bluetooth prompt. A player who ignores the guide can start it from the meadow or the Friends screen. The prompt never appears by itself.
 - ENC-034 Agreed: One tap blocks a player from the meadow, a request, or the friends list. It is silent and mutual: neither sees the other, in circles too. Only the player who blocked can undo it, from a blocked list.
-- ENC-004 Agreed: A QR scan skips the meadow and makes the two players friends directly. Mutual and in person. Scan is on-device; frames are not stored.
+- ENC-004 Agreed: Scanning a code makes the two players friends directly, in person, with no Bluetooth needed on either phone. Whoever scans ends up where the other one is, a circle included; there they bring a creature in to join (CIR-006). Scan is on-device; frames are not stored.
 - ENC-033 Agreed: No invite codes or links. The first-friend egg (ONB-004) comes with a scan (ENC-004) or a wave (ENC-003).
 - ENC-005 Agreed: No physical phone-to-phone NFC tap.
 - ENC-006 Agreed: Each player shows a 3-creature showcase. The heirloom starter is first by default.
@@ -25,7 +25,9 @@ Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030�
 
 ## Friends
 - ENC-030 Agreed: A player can unfriend anytime, silently.
-- ENC-031 Agreed: Friends can always see each other and each other's creatures, near or apart, including creatures not in any circle. They can start and join circles together, breed (BRD-006) and trade (TRD-003). Becoming friends still happens in person (CIR-002).
+- ENC-031 Agreed: Friends can always see each other and each other's creatures, near or apart, including creatures not in any circle. They can start and join circles together, breed (BRD-006) and trade (TRD-003). Becoming friends still happens in person (CIR-002). Everyone sees their own meadow: two people who share a friend but aren't friends themselves don't see each other there, unless all are in the same room (ENC-001). In a circle all three belong to, everyone sees everyone.
+- ENC-040 Agreed: Where someone stands or walks is drawn on each phone and means nothing about what they are doing (TEC-013).
+- ENC-041 Agreed: Someone who leaves while you are with them stays until you finish, then strolls off. What you asked a friend still reaches them (TRD-006, BRD-009), and so does a wave sent just as a stranger leaves. A block looks the same as leaving.
 - ENC-032 Agreed: Invite to a circle is per friend: on the friends list, or by tapping their creature. Circle invites can only be sent to an existing friend. Joining a circle requires an existing friendship with the inviter. The friends list has no vote-out.
 
 ## Crowds (e.g. school)

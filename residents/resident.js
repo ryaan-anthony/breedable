@@ -32,7 +32,7 @@ class Resident {
     if (t >= this.visit) {
       this.until = t + this.rand(...p.stay) * MIN; this.visit = Math.max(this.until, nextVisit(p, t, this.random)); this.count('visits');
       for (const c of me.creatures) if (c.hatched && c.opened === false) await this.try('watched one hatch', 'POST', `creatures/${c.id}/open`);
-      me = await this.api('GET', 'me'); await this.circles(me); await this.home();
+      me = await this.api('GET', 'me'); await this.circles(me); await this.friends(); await this.home();
     }
     if (t < this.until) { await this.out(); return t + Math.min(soon, this.rand(1, 4)) * MIN; }
     return again(Math.min(soon, Math.max(1, (this.visit - t) / MIN)));
@@ -61,6 +61,13 @@ class Resident {
       }
       if (mine.length < 3 && room().length > 2 && this.chance(.2)) { if (await this.try('moved one in', 'PATCH', `creatures/${this.any(room()).id}`, { place: 'circle', circle_id: c.id })) await again(); }
     }
+  }
+
+  // Now and then an egg with a friend, wherever they are (BRD-006). It counts as the one thing asked that day.
+  async friends() {
+    const p = this.p, me = await this.api('GET', 'me'), f = this.free(me) && this.chance(.3) && M.lately(me, this.real()) < eggsToday(p, this.now()) && this.any(me.friends.filter(f => this.may(f.id, ASK_EVERY))); if (!f) return;
+    const r = await this.try('looked in on a friend', 'GET', `friends/${f.id}/creatures`); if (!r) return;
+    for (const w of M.couple(me.creatures.filter(M.ready), r.creatures, p)) if (await this.try('asked a friend for an egg', 'POST', 'requests', { kind: 'breed', offered_id: w.offered.id, wanted_id: w.wanted.id })) { this.mark(); break; }
   }
 
   async home() {

@@ -11,7 +11,9 @@ Rails.application.routes.draw do
     resources :residents, only: %i[index create]
     post "code" => "friends#code"
     post "code/scan" => "friends#scan"
-    resources :friends, only: :destroy
+    resources :friends, only: :destroy do
+      get :creatures, on: :member
+    end
     post "players/:id/block" => "friends#block"
     delete "players/:id/block" => "friends#unblock"
     get "circle_names" => "circles#names"
