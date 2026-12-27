@@ -133,3 +133,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-26: Other places to explore beyond the meadow, with residents in them and previews like circles have. Nearby encounters happen in any of them (ENC-001, ENC-039). Who: Ryan. Why: some people like to explore, and it's a cool place to find residents.
 - 2026-12-26: Day, sunset and night follow the phone's own clock everywhere but the cave, with shorter days in winter. No location is used (PRV-003). Who: Ryan (day and night), Claude (seasons). Why: Ryan likes both the day and the night mood.
 - 2026-12-26: A player's reflection in Mirror Lake always matches them. Echo Canyon and Windy Ridge are out (ENC-039). Who: Ryan. Why: a reflection that doesn't match is too weird; he isn't a fan of the other two.
+- 2026-12-26: The places to explore are Glimmer Cave, Mirror Lake and Snowy Hollow. The Tall Grass is out (ENC-039). Who: Ryan. Why: TBD (Ryan).

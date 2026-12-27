@@ -151,11 +151,11 @@ self.Live = (() => {
 
     // What a tap offers. In the meadow you wave and invite; swaps and eggs happen with the creatures living in a circle (TRD-009, CIR-003).
     function options({ v, p, here }) {
-      const see = '', left = v.due - Date.now(); if (p?.guide) return null;
+      const left = v.due - Date.now(); if (p?.guide) return null;
       if (v.egg) return p ? [`${K.short(p.name)}'s egg`, '', ''] : ['Your egg', v.ripe ? 'It\'s ready!' : `${minutes(left)} to go`, v.ripe ? b('hatch:' + v.id, 'Hatch it', 'go') : ''];
       const looks = K.looks(v).map(K.say).slice(0, 3).join(', '), rest = v.ready_at > Date.now() ? `resting, ${minutes(v.ready_at - Date.now())}` : looks, waits = asks.some(q => q.a === v) ? b('pals', 'See who asked', 'go') : '';
-      if (!p) { if (v === me.team[0]) return [`Your ${v.g.species}`, rest, waits + see]; if (me.team.includes(v)) return [`Your ${v.g.species}`, rest, waits + b('lead', 'Take the lead', 'go') + see + (X.guide ? '' : b('stay', X.here === den ? 'Stay home' : 'Send home'))]; return [`Your ${v.g.species}`, rest, waits + b('along', 'Walk with me', 'go') + see + (X.here === den ? circles.slice(0, 2).map((c, i) => b('send:' + i, `Leave in ${c.name}`)).join('') : '')]; }
-      if (!here) { const asked_ = sent.some(q => q.o === v); return [`${K.short(p.name)}'s ${v.g.species}`, asked_ ? 'asked' : looks, (asked_ ? '' : (v.heirloom ? '' : b('ask:swap', 'Ask to swap')) + b('ask:egg', 'Ask for an egg')) + see]; }
+      if (!p) { if (v === me.team[0]) return [`Your ${v.g.species}`, rest, waits]; if (me.team.includes(v)) return [`Your ${v.g.species}`, rest, waits + b('lead', 'Take the lead', 'go') + (X.guide ? '' : b('stay', X.here === den ? 'Stay home' : 'Send home'))]; return [`Your ${v.g.species}`, rest, waits + b('along', 'Walk with me', 'go') + (X.here === den ? circles.slice(0, 2).map((c, i) => b('send:' + i, `Leave in ${c.name}`)).join('') : '')]; }
+      if (!here) { const asked_ = sent.some(q => q.o === v); return [`${K.short(p.name)}'s ${v.g.species}`, asked_ ? 'asked' : looks, (asked_ ? '' : (v.heirloom ? '' : b('ask:swap', 'Ask to swap')) + b('ask:egg', 'Ask for an egg'))]; }
       if (p.friend) return [p.name, X.here !== meadow && !p.awake ? 'friend, away right now' : p.asked ? 'friend, invited' : 'friend', see + (p.asked || X.here !== meadow && !circles.some(c => !c.members.includes(p)) ? '' : b('bring', 'Invite to a circle'))];
       return null;
     }
