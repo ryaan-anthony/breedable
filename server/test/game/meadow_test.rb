@@ -282,4 +282,16 @@ class MeadowTest < ActiveSupport::TestCase
     5.times { befriend(a, resident) }
     assert_equal few, count.()
   end
+
+  test "making friends with everyone in the meadow brings new faces, and the friends stay (RES-011)" do
+    a = started
+    30.times { resident }
+    first = meet(a)
+    met = Visit.where(host: a, place: "meadow").pluck(:guest_id)
+    met.each { |id| befriend(a, Player.find(id)) }
+    now = meet(a)
+    assert_empty met - now
+    assert_equal 6, (Visit.where(host: a, place: "meadow").pluck(:guest_id) - met).size
+    assert_operator now.size, :>, first.size
+  end
 end

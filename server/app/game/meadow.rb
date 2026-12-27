@@ -49,7 +49,7 @@ class Meadow
   # Whoever is playing right now comes first, so a wave is often answered soon.
   def fill
     limits = @me.resident? ? { "meadow" => COMPANY } : { "meadow" => GUESTS, **HAUNTS.to_h { |h| [ h, LINGER ] } }
-    here = Visit.now.where(host_id: @me.id).group(:place).count
+    here = strangers(Visit.now)
     short = limits.select { |place, limit| here[place].to_i < limit }.keys
     return if @me.last_wild_on.nil? || @me.guide_id || short.empty? # Pip teaches first (ONB-011)
     return if (short & HAUNTS) == short && free("cave").count <= SPARE
@@ -58,7 +58,7 @@ class Meadow
       ApplicationRecord.connection.execute("select pg_advisory_xact_lock(#{ONE_AT_A_TIME})")
       Visit.where(leaves_at: ..Time.current).delete_all
       next if Visit.exists?(guest_id: @me.id)
-      here = Visit.where(host_id: @me.id).group(:place).count
+      here = strangers(Visit)
       limits.each do |place, limit|
         room = limit - here[place].to_i
         room = [ room, free(place).count - SPARE ].min if HAUNTS.include?(place)
@@ -66,6 +66,9 @@ class Meadow
       end
     end
   end
+
+  # Someone who just became a friend stays, but no longer takes up a visitor's place, so another new face comes along.
+  def strangers(visits) = visits.where(host_id: @me.id).where.not(guest_id: @me.friend_ids).group(:place).count
 
   # A meadow takes whoever is playing now, and only then someone lingering in another player's cave. A place to explore has regulars: the same faces for the same player.
   def first_in(place)
