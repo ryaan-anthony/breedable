@@ -4,6 +4,7 @@ class Meadow
   GUESTS = 6              # for a player
   COMPANY = 2             # for a resident with nobody to visit (RES-005)
   STAY = 12..50           # minutes
+  GOODBYE = 2.minutes     # they leave the screen a little before they are gone, so a wave sent just then still gets there
   BASE, EACH = 24, 8      # residents wanted: a few to start with, then more for every active player (RES-011)
 
   def self.wanted = BASE + EACH * Player.people.where(seen_at: 1.day.ago..).count
@@ -18,7 +19,7 @@ class Meadow
   def people
     host = Visit.now.find_by(guest_id: @me.id)&.host_id
     fill unless host
-    ids = Visit.now.where(host_id: host || @me.id).pluck(:guest_id) + [ host ].compact - [ @me.id ] - @me.hidden_ids
+    ids = Visit.where(leaves_at: (@me.resident? ? 0.minutes : GOODBYE).from_now.., host_id: host || @me.id).pluck(:guest_id) + [ host ].compact - [ @me.id ] - @me.hidden_ids
     Player.where(id: ids).order(:id)
   end
 

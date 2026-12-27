@@ -37,7 +37,10 @@ function wish(circle, me, p, may = () => true, random = Math.random) {
 }
 // Someone else's creature living in the same circle that would pair well with one of its own there.
 function match(circle, me, p, may = () => true) {
-  const mine = me.creatures.filter(c => ready(c) && c.circle_id === circle.id), theirs = circle.residents.filter(c => c.owner_id !== me.me.id && c.hatched && may(c.owner_id)), out = [];
+  return couple(me.creatures.filter(c => ready(c) && c.circle_id === circle.id), circle.residents.filter(c => c.owner_id !== me.me.id && c.hatched && may(c.owner_id)), p);
+}
+function couple(mine, theirs, p) {
+  const out = [];
   for (const a of mine) for (const b of theirs) if (a.genus === b.genus) out.push([worth(b, p) + (a.species !== b.species ? 3 : 0) + different(a, b) * .6, a, b]);
   return out.sort((x, y) => y[0] - x[0]).slice(0, 3).map(([, offered, wanted]) => ({ offered, wanted }));
 }
@@ -45,4 +48,4 @@ function match(circle, me, p, may = () => true) {
 // Offspring that began in the last day, its own and those with someone else, and one it is still asking for.
 const lately = (me, now) => me.requests.filter(r => r.mine && r.kind === 'breed').length + me.creatures.filter(c => c.generation > 0 && now - Date.parse(c.hatches_at) < 864e5 || !c.hatched).length;
 
-module.exports = { worth, odd, spare, pairs, answer, wish, match, ready, lately };
+module.exports = { worth, odd, spare, pairs, answer, wish, match, couple, ready, lately };

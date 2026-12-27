@@ -118,4 +118,23 @@ class MeadowTest < ActiveSupport::TestCase
     Play.new(b).invite(c.id, d.id)
     assert b.reload.asked_at
   end
+
+  test "friends are always in each other's meadow, but a friend's friend is not (ENC-031)" do
+    a, b, c = started, started, started
+    befriend(a, b); befriend(b, c)
+    names = ->(p) { View.new(p.reload).meadow[:people].map { |q| q[:name] } }
+    assert_equal [ a.name, c.name ].sort, names.(b).sort
+    assert_equal [ b.name ], names.(a)
+    assert_equal [ b.name ], names.(c)
+    Play.new(b).block(a.id)
+    assert_empty names.(a)
+  end
+
+  test "someone leaves the screen a little before a wave would miss them (ENC-003)" do
+    a, r = started, resident
+    v = Visit.create!(guest: r, host: a, leaves_at: 1.minute.from_now)
+    assert_empty Meadow.new(a).people.where(id: r.id)
+    assert_equal({ friend: false }, Play.new(a).wave(r.id))
+    travel_to(v.leaves_at + 1) { refused(:not_near) { Play.new(a).wave(resident.id) } }
+  end
 end

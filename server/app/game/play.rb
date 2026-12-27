@@ -48,15 +48,20 @@ class Play
 
   # --- Friends, only in person (ENC-003, ENC-004) ---
   # Encrypted, so a code gives away nothing about who made it.
-  def code = sealer.encrypt_and_sign(@me.id, expires_in: CODE_LIFE, purpose: :friend)
+  # Made inside a circle, it brings whoever scans it there (ENC-004).
+  def code(circle_id = nil) = sealer.encrypt_and_sign([ @me.id, circle_id && my_circle(circle_id).id ], expires_in: CODE_LIFE, purpose: :friend)
 
   def scan(token)
-    other = Player.find_by(id: unseal(token)) or refuse(:code_expired)
+    id, circle_id = unseal(token)
+    other = Player.find_by(id:) or refuse(:code_expired)
     refuse(:own_code) if other.id == @me.id
     tx do
       both(other)
       refuse(:code_expired) if @me.hidden_from?(other)
-      { friend: other, eggs: @me.friend?(other) ? [] : befriend(other) }
+      eggs = @me.friend?(other) ? [] : befriend(other)
+      circle = other.circles.find_by(id: circle_id) if circle_id && @me.last_wild_on
+      Invite.create_or_find_by!(circle:, to: @me) { |i| i.from = other } if circle && !@me.in_circle?(circle)
+      { friend: other, eggs:, circle: }
     end
   end
 
@@ -81,7 +86,7 @@ class Play
     end
   end
 
-  def unfriend(id) = tx { Friendship.where(Pair.of(@me.id, id)).delete_all; Invite.where(from_id: [ @me.id, id ], to_id: [ @me.id, id ]).delete_all }
+  def unfriend(id) = tx { Friendship.where(Pair.of(@me.id, id)).delete_all; Request.live.where(circle_id: nil, from_id: [ @me.id, id ], to_id: [ @me.id, id ]).update_all(status: "revoked"); Invite.where(from_id: [ @me.id, id ], to_id: [ @me.id, id ]).delete_all }
 
   def block(id)
     other = Player.find_by(id:) or refuse(:not_found)
@@ -173,7 +178,7 @@ class Play
     end
   end
 
-  # --- Asking to trade or breed ---
+  # --- Asking to trade or breed: friends anywhere, anyone else inside a circle you share (BRD-006, TRD-003) ---
   def ask(kind, offered_id, wanted_id)
     refuse(:bad_kind) unless %w[trade breed].include?(kind)
     owner = Creature.find_by(id: wanted_id)&.owner or refuse(:not_found)
@@ -181,9 +186,12 @@ class Play
     tx do
       both(owner)
       ours, theirs = lock(offered_id, wanted_id)
-      refuse(:not_found) unless ours&.owner_id == @me.id && theirs&.place == "circle" && theirs.owner_id == owner.id
-      circle = my_circle(theirs.circle_id)
+      refuse(:not_found) unless ours&.owner_id == @me.id && theirs&.owner_id == owner.id
       refuse(:not_found) if @me.hidden_from?(owner)
+      circle = @me.circles.find_by(id: theirs.circle_id) if theirs.circle_id
+      if @me.friend?(owner) then circle = nil if kind == "breed" && ours.circle_id != theirs.circle_id
+      elsif circle.nil? then refuse(:not_found)
+      end
       refuse(:not_hatched) unless theirs.opened # nobody spoils a hatching
       check(kind, ours, theirs, circle)
       Request.where(offered_id: ours.id, status: "open").where(expires_at: ..Time.current).update_all(status: "expired")
@@ -216,28 +224,32 @@ class Play
       r = Request.live.lock.find_by(id:, to_id: @me.id) or refuse(:not_found)
       refuse(:not_found) if @me.hidden_from?(from)
       ours, theirs = lock(r.wanted_id, r.offered_id)
-      refuse(:changed) unless ours.owner_id == @me.id && theirs.owner_id == r.from_id && ours.circle_id == r.circle_id && r.from.in_circle?(r.circle) && @me.in_circle?(r.circle)
+      refuse(:changed) unless ours.owner_id == @me.id && theirs.owner_id == r.from_id && (r.circle ? ours.circle_id == r.circle_id && r.from.in_circle?(r.circle) && @me.in_circle?(r.circle) : @me.friend?(from))
       check(r.kind, theirs, ours, r.circle)
       r.update!(status: "accepted")
       r.kind == "trade" ? swap(theirs, ours, r.circle) : hatchlings(theirs, ours, r.circle)
     end
   end
 
-  # Only to friends or circle members who share a circle, once a week per creature (TRD-004, TRD-005).
+  # To a friend anywhere, or to anyone in a circle you share. Once a week per creature (TRD-004, TRD-005).
   def give(id, to_id, leave: false)
     to = Player.find_by(id: to_id) or refuse(:not_found)
     refuse(:not_found) if to.id == @me.id
     tx do
       both(to)
       c = mine(id)
-      refuse(:not_in_circle) unless c.place == "circle" && @me.in_circle?(c.circle)
-      refuse(:not_found) unless to.in_circle?(c.circle) && !@me.hidden_from?(to)
+      was = c.circle
+      shared = was && to.in_circle?(was)
+      refuse(:not_found) unless (shared || @me.friend?(to)) && !@me.hidden_from?(to)
+      refuse(:not_hatched) unless c.hatched?
+      refuse(:last_walker) if c.place == "walk" && @me.creatures.where(place: "walk").count < 2
       refuse(:heirloom) if c.heirloom
       refuse(:gifted_lately) if c.gifted_at && c.gifted_at > GIFT_WAIT.ago
       close_requests(c.id)
-      c.update!(owner: to, gifted_at: Time.current, listed: false, opened: true)
-      note(c.circle, "gifted", c)
-      settle(c.circle_id, @me, leave:)
+      c.update!(owner: to, gifted_at: Time.current, listed: false, opened: true, **(shared ? {} : { place: "home", circle_id: nil, walk_order: nil }))
+      note(was, "gifted", c) if shared
+      changed(was&.id)
+      settle(was.id, @me, leave:) if was
       c
     end
   end
@@ -358,7 +370,7 @@ class Play
   def check(kind, a, b, circle)
     refuse(:not_hatched) unless a.hatched? && b.hatched?
     return (refuse(:heirloom) if a.heirloom || b.heirloom) if kind == "trade" # TRD-008
-    refuse(:not_in_circle) unless a.circle_id == circle.id && b.circle_id == circle.id # CIR-003
+    refuse(:not_in_circle) if circle && [ a, b ].any? { |c| c.circle_id != circle.id } # CIR-003
     check_breed(a, b)
   end
 
@@ -387,7 +399,7 @@ class Play
     a.update!(**was_b, listed: false, opened: true)
     b.update!(**was_a, listed: false, opened: true)
     changed(was_a["circle_id"], was_b["circle_id"])
-    note(circle, "traded", a)
+    note(circle, "traded", a) if circle
     [ a ]
   end
 

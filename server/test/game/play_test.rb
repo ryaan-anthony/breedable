@@ -193,7 +193,69 @@ class PlayTest < ActiveSupport::TestCase
     end
     z = creature(a, place: "circle", circle_id: circle.id, genus: "Bobbin", species: "Mimbo")
     refused(:different_family) { Play.new(a).ask("breed", z.id, creature(b, place: "circle", circle_id: circle.id).id) }
-    refused(:not_in_circle) { Play.new(a).ask("breed", a.showcase.first.id, creature(b, place: "circle", circle_id: circle.id).id) }
+    Friendship.delete_all
+    refused(:not_found) { Play.new(a).ask("breed", creature(a).id, creature(b).id) } # not friends: only inside the circle
+    refused(:not_in_circle) { Play.new(a).ask("breed", creature(a).id, creature(b, place: "circle", circle_id: circle.id).id) }
+  end
+
+  test "friends trade and breed anywhere, near or apart, with no circle (ENC-031, BRD-006, TRD-003)" do
+    a, b = player, player
+    befriend(a, b)
+    x, x2, y, y2 = creature(a, place: "walk", walk_order: 0), creature(a), creature(b, place: "walk", walk_order: 0), creature(b)
+    eggs = Play.new(b).accept(Play.new(a).ask("breed", x.id, y.id).id)
+    assert_equal [ [ b.id, "home" ] ], eggs.map { |e| [ e.owner_id, e.place ] }
+    r = Play.new(a).ask("trade", x2.id, y.id)
+    assert_nil r.circle_id
+    Play.new(b).accept(r.id)
+    assert_equal [ [ b.id, "walk", 0 ], [ a.id, "home", nil ] ], [ x2, y ].map { |c| c.reload.then { [ c.owner_id, c.place, c.walk_order ] } }
+    r = Play.new(a).ask("trade", y.id, y2.id)
+    Play.new(b).unfriend(a.id)
+    refused(:not_found) { Play.new(b).accept(r.id) }
+    refused(:not_found) { Play.new(a).ask("trade", y.id, y2.id) }
+  end
+
+  test "a creature left in a circle can be swapped with a friend outside it, and nobody drops out (CIR-006, TRD-003)" do
+    a, b, circle, x, = shared_circle
+    c = player
+    befriend(a, c)
+    z = creature(c)
+    Play.new(a).accept(Play.new(c).ask("trade", z.id, x.id).id)
+    assert_equal [ a.id, "circle", circle.id ], z.reload.then { [ z.owner_id, z.place, z.circle_id ] }
+    assert_equal [ c.id, "home", nil ], x.reload.then { [ x.owner_id, x.place, x.circle_id ] }
+    assert a.reload.in_circle?(circle) && !c.reload.in_circle?(circle)
+  end
+
+  test "gifts go to a friend anywhere, never the last one walking (TRD-004, TRD-005)" do
+    a, b = player, player
+    befriend(a, b)
+    walk, home = creature(a, place: "walk", walk_order: 0), creature(a)
+    refused(:last_walker) { Play.new(a).give(walk.id, b.id) }
+    Play.new(a).give(home.id, b.id)
+    assert_equal [ b.id, "home" ], home.reload.then { [ home.owner_id, home.place ] }
+    refused(:not_found) { Play.new(b).give(home.id, player.id) }
+  end
+
+  test "a friend's creatures can be seen wherever they live, but not which circles they are in or what hasn't hatched (ENC-031)" do
+    a, b, _, x, = shared_circle
+    creature(a, opened: false)
+    seen = View.new(b).friend(a.id)[:creatures]
+    assert_equal a.creatures.where(opened: true).pluck(:id).sort, seen.map { |c| c[:id] }.sort
+    assert_includes seen.map { |c| c[:id] }, x.id
+    assert_empty seen.flat_map(&:keys) & %i[place circle_id listed]
+    assert_raises(Refused) { View.new(player).friend(a.id) }
+  end
+
+  test "a code shown inside a circle brings whoever scans it there (ENC-004, CIR-010)" do
+    a, _, circle, = shared_circle
+    c = player.tap { |p| p.update!(last_wild_on: Date.current) }
+    z = creature(c)
+    r = Play.new(c).scan(Play.new(a).code(circle.id))
+    assert_equal [ a, circle ], r.values_at(:friend, :circle)
+    assert_not c.in_circle?(circle), "one creature still has to move in (CIR-006)"
+    Play.new(c).accept_invite(Invite.find_by!(circle:, to: c).id, z.id)
+    assert c.reload.in_circle?(circle)
+    refused(:not_found) { Play.new(player).code(circle.id) }
+    assert_nil Play.new(player).scan(Play.new(a).code)[:circle]
   end
 
   test "breeding requests between the same two players wait longer each time (BRD-005)" do
