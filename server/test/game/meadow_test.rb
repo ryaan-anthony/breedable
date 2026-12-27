@@ -272,4 +272,14 @@ class MeadowTest < ActiveSupport::TestCase
     3.times { assert ask.(); travel 25.hours }
     refused(:not_today) { ask.() }
   end
+
+  test "someone with many friends costs no more questions than someone with few (TEC-016)" do
+    a = started
+    count = -> { n = 0; ActiveSupport::Notifications.subscribed(->(*) { n += 1 }, "sql.active_record") { View.new(Player.find(a.id)).world }; n }
+    befriend(a, resident)
+    count.()
+    few = count.()
+    5.times { befriend(a, resident) }
+    assert_equal few, count.()
+  end
 end

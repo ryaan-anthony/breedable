@@ -73,8 +73,9 @@ class View
 
   # Whoever walks in front, so there is someone to see (ENC-006).
   def look_up(players) = @leaders = Creature.where(owner_id: players.map(&:id), place: "walk", walk_order: 0).index_by(&:owner_id)
-  def face(p) = person(p).merge(**(@me.friend_ids.include?(p.id) ? { here: here?(p) } : {}), showcase: [ @leaders[p.id]&.as_seen ].compact)
+  def face(p) = person(p).merge(**(pals.include?(p.id) ? { here: here?(p) } : {}), showcase: [ @leaders[p.id]&.as_seen ].compact)
 
+  def pals = @pals ||= @me.friend_ids.to_set
   def circle_ids = @circle_ids ||= @me.memberships.pluck(:circle_id) + Invite.where(to: @me).pluck(:circle_id)
   def people = @people ||= Membership.where(circle_id: circle_ids).group(:circle_id).count
   def residents = @residents ||= Creature.where(circle_id: circle_ids).group(:circle_id).count
