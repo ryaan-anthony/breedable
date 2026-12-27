@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_030000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_040000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -132,6 +132,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_030000) do
     t.integer "resident_number"
     t.datetime "asked_at"
     t.string "place", default: "meadow", null: false
+    t.datetime "reached_at"
+    t.integer "reached", default: 0, null: false
     t.index ["guide_id"], name: "index_players_on_guide_id"
     t.index ["key_digest"], name: "index_players_on_key_digest", unique: true
     t.index ["name"], name: "index_players_on_name", unique: true

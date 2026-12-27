@@ -172,4 +172,37 @@ class MeadowTest < ActiveSupport::TestCase
     Visit.create!(guest: r, host: b, leaves_at: 1.hour.from_now)
     assert_equal [ "meadow" ], View.new(r).meadow[:people].map { |p| p[:place] }
   end
+
+  test "when many play at once, every meadow gets its visitors before anyone lingers elsewhere (RES-011)" do
+    players = Array.new(10) { started }
+    Array.new(64) { resident }
+    players.each { |p| View.new(p).meadow }
+    counts = players.map { |p| View.new(p).meadow[:people].count { |q| q[:place] == "meadow" } }
+    assert_equal [ 6 ] * 10, counts
+    assert_equal Visit.count, Visit.distinct.count(:guest_id)
+  end
+
+  test "visitors are people you don't know yet (ENC-031)" do
+    a = started
+    all = Array.new(9) { resident }
+    all.first(4).each { |r| befriend(a, r) }
+    new_faces = View.new(a.reload).meadow[:people].reject { |p| p[:friend] }
+    assert_equal 5, new_faces.size
+  end
+
+  test "all residents together ask at most two things a day of anyone, and leave alone whoever isn't answering (RES-018)" do
+    a = started
+    ask = -> { r = resident; befriend(a, r); Play.new(r).ask("trade", creature(r).id, creature(a).id) }
+    2.times { ask.() }
+    refused(:not_today) { ask.() }
+    b = started
+    befriend(a, b)
+    assert Play.new(b).ask("trade", creature(b).id, creature(a).id), "people can always ask"
+    travel 25.hours
+    ask.()
+    travel 25.hours
+    refused(:not_today) { ask.() }
+    Request.where(to: a).order(:created_at).last.update!(status: "declined")
+    assert ask.()
+  end
 end

@@ -139,3 +139,5 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-26: A player's reflection in Mirror Lake always matches them. Echo Canyon and Windy Ridge are out (ENC-039). Who: Ryan. Why: a reflection that doesn't match is too weird; he isn't a fan of the other two.
 - 2026-12-26: The places to explore are Glimmer Cave, Mirror Lake and Snowy Hollow. The Tall Grass is out (ENC-039). Who: Ryan. Why: TBD (Ryan).
 - 2026-12-27: The guide says once, at goodbye, that holding a creature shows it up close (ENC-035, ONB-010). Who: Claude. Why: nothing else in the game tells players.
+- 2026-12-27: All residents together ask one person for at most two things a day, and stop when three go unanswered (RES-018). Who: Claude. Why: Ryan wants residents fair and reliable for real players; in a first trial, people with many resident friends were asked too often.
+- 2026-12-27: Visitors in the meadow and the places are people you don't know yet, and meadows fill before anyone lingers elsewhere (RES-011). Who: Claude. Why: friends are always visible anyway, and the first trial showed meadows short of new faces.
