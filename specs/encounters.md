@@ -1,5 +1,5 @@
 # Encounters and friends
-Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030–ENC-040 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
+Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030–ENC-041 Agreed; ENC-015 not in the product yet. Records: PRV-008. Design friends first. Circles are layered on friends.
 
 - ENC-001 Agreed: The meadow and the other places (ENC-039) are where players meet someone nearby. Residents are there too (RES-001). BLE proximity in the same room brings two players together wherever each of them is. A passing encounter disappears from both within a few hours unless you become friends. Hours TBD. There is no encounters list.
 - ENC-039 Agreed: There are a few other places to explore beyond the meadow. Residents linger there. Each is previewed from outside the way a circle is (CIR-038): who is there shows before you go in. Friends can see each other in any place. Which places, and how many: TBD.
@@ -25,9 +25,9 @@ Status: Proposed, except ENC-001–ENC-007, ENC-019, ENC-021, ENC-022, ENC-030�
 
 ## Friends
 - ENC-030 Agreed: A player can unfriend anytime, silently.
-- ENC-031 Agreed: Friends can always see each other and each other's creatures, near or apart, including creatures not in any circle. They can start and join circles together, breed (BRD-006) and trade (TRD-003). Becoming friends still happens in person (CIR-002). Everyone sees their own meadow: two people who share a friend but aren't friends themselves don't see each other there, unless all are in the same room (ENC-001) or share a circle.
+- ENC-031 Agreed: Friends can always see each other and each other's creatures, near or apart, including creatures not in any circle. They can start and join circles together, breed (BRD-006) and trade (TRD-003). Becoming friends still happens in person (CIR-002). Everyone sees their own meadow: two people who share a friend but aren't friends themselves don't see each other there, unless all are in the same room (ENC-001). In a circle all three belong to, everyone sees everyone.
 - ENC-040 Agreed: Where someone stands or walks is drawn on each phone and means nothing about what they are doing (TEC-013).
-- ENC-041 Proposed: Someone who leaves while you are with them stays until you finish, then strolls off. What you asked a friend still reaches them (TRD-006, BRD-009), and a wave still reaches a stranger. A block looks the same as leaving.
+- ENC-041 Agreed: Someone who leaves while you are with them stays until you finish, then strolls off. What you asked a friend still reaches them (TRD-006, BRD-009), and so does a wave sent just as a stranger leaves. A block looks the same as leaving.
 - ENC-032 Agreed: Invite to a circle is per friend: on the friends list, or by tapping their creature. Circle invites can only be sent to an existing friend. Joining a circle requires an existing friendship with the inviter. The friends list has no vote-out.
 
 ## Crowds (e.g. school)

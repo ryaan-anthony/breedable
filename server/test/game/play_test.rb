@@ -212,6 +212,10 @@ class PlayTest < ActiveSupport::TestCase
     Play.new(b).unfriend(a.id)
     refused(:not_found) { Play.new(b).accept(r.id) }
     refused(:not_found) { Play.new(a).ask("trade", y.id, y2.id) }
+    befriend(a, b)
+    r = Play.new(a).ask("trade", y.id, y2.id)
+    Play.new(b).block(a.id)
+    assert_equal "revoked", r.reload.status
   end
 
   test "a creature left in a circle can be swapped with a friend outside it, and nobody drops out (CIR-006, TRD-003)" do
@@ -232,6 +236,9 @@ class PlayTest < ActiveSupport::TestCase
     refused(:last_walker) { Play.new(a).give(walk.id, b.id) }
     Play.new(a).give(home.id, b.id)
     assert_equal [ b.id, "home" ], home.reload.then { [ home.owner_id, home.place ] }
+    second = creature(a, place: "walk", walk_order: 1)
+    Play.new(a).give(walk.id, b.id)
+    assert_equal 0, second.reload.walk_order, "someone always walks in front"
     refused(:not_found) { Play.new(b).give(home.id, player.id) }
   end
 

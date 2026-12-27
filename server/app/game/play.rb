@@ -156,7 +156,7 @@ class Play
         walkers.insert((order || walkers.size).to_i.clamp(0, walkers.size), c)
       end
       refuse(:last_walker) if place != "walk" && c.place == "walk" && walkers.empty?
-      close_requests(c.id) if was && was != circle&.id
+      Request.live.touching(c.id).where.not(circle_id: nil).update_all(status: "revoked") if was && was != circle&.id # between friends it doesn't matter where it lives
       c.update!(place:, circle_id: circle&.id, listed: c.listed && was == circle&.id, walk_order: nil)
       walkers.each_with_index { |w, i| w.update!(walk_order: i) }
       changed(was)
@@ -247,6 +247,7 @@ class Play
       refuse(:gifted_lately) if c.gifted_at && c.gifted_at > GIFT_WAIT.ago
       close_requests(c.id)
       c.update!(owner: to, gifted_at: Time.current, listed: false, opened: true, **(shared ? {} : { place: "home", circle_id: nil, walk_order: nil }))
+      close_ranks
       note(was, "gifted", c) if shared
       changed(was&.id)
       settle(was.id, @me, leave:) if was
@@ -264,6 +265,7 @@ class Play
       was = c.circle_id
       close_requests(c.id)
       c.update!(owner: nil, released_at: Time.current, place: "home", circle_id: nil, listed: false, walk_order: nil)
+      close_ranks
       changed(was)
       settle(was, @me, leave:) if was
     end
@@ -352,6 +354,9 @@ class Play
     move(creature_id, "circle", circle_id: circle.id)
     circle.touch
   end
+
+  # Someone always walks in front.
+  def close_ranks = @me.creatures.where(place: "walk").order(:walk_order).each_with_index { |w, i| w.update!(walk_order: i) }
 
   def settle(circle_id, player, leave: false)
     return if Creature.where(owner_id: player.id, circle_id:).exists?

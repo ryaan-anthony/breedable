@@ -135,6 +135,7 @@ class MeadowTest < ActiveSupport::TestCase
     v = Visit.create!(guest: r, host: a, leaves_at: 1.minute.from_now)
     assert_empty Meadow.new(a).people.where(id: r.id)
     assert_equal({ friend: false }, Play.new(a).wave(r.id))
-    travel_to(v.leaves_at + 1) { refused(:not_near) { Play.new(a).wave(resident.id) } }
+    Wave.delete_all
+    travel_to(v.leaves_at + 1) { refused(:not_near) { Play.new(a).wave(r.id) } }
   end
 end

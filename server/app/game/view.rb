@@ -27,7 +27,7 @@ class View
     all = Meadow.new(@me).people.to_a | Player.where(id: friends - @me.hidden_ids).order(Arel.sql("seen_at desc nulls last")).limit(PALS).to_a # friends are always there (ENC-031)
     walkers = Creature.where(owner_id: all.map(&:id), place: "walk").order(:walk_order).group_by(&:owner_id)
     sent, got = Wave.live.where(from: @me).pluck(:to_id), Wave.live.where(to: @me).pluck(:from_id)
-    { people: all.map { |p| person(p).merge(friend: friends.include?(p.id), here: here?(p), waved: got.include?(p.id), you_waved: sent.include?(p.id), showcase: (walkers[p.id] || []).map(&:as_seen)) } }
+    { people: all.map { |p| person(p).merge(friend: friends.include?(p.id), **(friends.include?(p.id) ? { here: here?(p) } : {}), waved: got.include?(p.id), you_waved: sent.include?(p.id), showcase: (walkers[p.id] || []).map(&:as_seen)) } }
   end
 
   def brief(c) = { id: c.id, name: c.name, people: people[c.id].to_i, creatures: residents[c.id].to_i, changed_at: c.updated_at }
@@ -71,7 +71,7 @@ class View
 
   # Whoever walks in front, so there is someone to see (ENC-006).
   def look_up(players) = @leaders = Creature.where(owner_id: players.map(&:id), place: "walk", walk_order: 0).index_by(&:owner_id)
-  def face(p) = person(p).merge(here: here?(p), showcase: [ @leaders[p.id]&.as_seen ].compact)
+  def face(p) = person(p).merge(**(@me.friend_ids.include?(p.id) ? { here: here?(p) } : {}), showcase: [ @leaders[p.id]&.as_seen ].compact)
 
   def circle_ids = @circle_ids ||= @me.memberships.pluck(:circle_id) + Invite.where(to: @me).pluck(:circle_id)
   def people = @people ||= Membership.where(circle_id: circle_ids).group(:circle_id).count
