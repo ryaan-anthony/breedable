@@ -22,7 +22,7 @@ Every commit of main whose `server` checks passed goes to the server by itself (
 This repository is public, so first keep strangers' code off that runner. In the repo's Settings:
 1. **Actions → General**: "Require approval for all external contributors". Never approve a run that changes a workflow without reading it.
 2. **Environments → New**: `production`. Deployment branches: **Selected branches**, only `main`.
-3. In the console, install **GitHub Actions runner**, one repository, `ryaan-anthony/breedable`, label `breedable-deploy`, on a runner instance with Docker. It needs the internet and SSH (22) to the breedable instance, nothing else at home.
+3. In the console, install **GitHub Actions runner**, one repository, `ryaan-anthony/breedable`, label `breedable-deploy`, on a runner instance with Docker. Give it a plain name, since the logs show it. It needs the internet and SSH (22) to the breedable instance, nothing else at home.
 
 Then the `production` environment's **secrets**. They are secrets even where they needn't be, because anyone can read this repository's logs:
 
@@ -36,9 +36,13 @@ Then the `production` environment's **secrets**. They are secrets even where the
 | `RESIDENTS_KEY` | `openssl rand -hex 32` |
 | `APP_HOST` | The tunnel's hostname |
 
-Last, a **variable** `DEPLOY` = `on`, for the repository (Secrets and variables → Actions). Nothing deploys before that. Then Actions → deploy → Run workflow, on main. Check: `https://<APP_HOST>/up` shows a green page.
+The user on the instance is `engineer`. For another, add a variable `DEPLOY_USER`.
 
-To go back, run it with an older full commit. Database changes aren't undone. To stop deploying, set `DEPLOY` to `off`.
+Then Actions → deploy → Run workflow, on main. Check: `https://<APP_HOST>/up` shows a green page. When that works, add a **variable** `DEPLOY` = `on` for the repository (Secrets and variables → Actions), and from then on it deploys by itself.
+
+To go back, set `DEPLOY` to `off`, or the next commit undoes it, then run it by hand with an older full commit. Database changes aren't undone, and a commit from before residents won't start them.
+
+If a run was cut off, the next one may say the deploy is locked. Run `kamal lock release` from your computer, or on the instance delete the folder `.kamal/lock-breedable`.
 
 ### Or from your computer
 Needs Ruby, `gem install kamal -v 2.13.0`, a GitHub token (classic) with only `read:packages`, and SSH to the instance. `server/bin/deploy` makes `~/.config/breedable/deploy.env` and stops. Fill it in with the same values as above, then run it again. `server/bin/deploy <commit>` goes back. Use one way or the other: the two don't share settings.
