@@ -4,6 +4,8 @@ ENV["RAILS_ENV"] = "test"
 require_relative "../../server/config/environment"
 require "active_support/testing/time_helpers"
 Rails.application.eager_load!
+Rails.logger.level = :error
+ActiveRecord::Base.logger = nil
 
 class TrialClock
   include ActiveSupport::Testing::TimeHelpers
