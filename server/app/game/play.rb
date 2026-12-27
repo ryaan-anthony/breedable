@@ -77,6 +77,7 @@ class Play
       refuse(:not_near) unless back || Meadow.together?(@me, other)
       unless back
         refuse(:waved_already) if Wave.exists?(from: @me, to: other, sent_at: Wave::AGAIN.ago..)
+        refuse(:not_today) if parted?(other)
         Wave.upsert({ from_id: @me.id, to_id: other.id, sent_at: Time.current }, unique_by: %i[from_id to_id])
         next { friend: false }
       end
@@ -86,7 +87,15 @@ class Play
     end
   end
 
-  def unfriend(id) = tx { Friendship.where(Pair.of(@me.id, id)).delete_all; Request.live.where(circle_id: nil, from_id: [ @me.id, id ], to_id: [ @me.id, id ]).update_all(status: "revoked"); Invite.where(from_id: [ @me.id, id ], to_id: [ @me.id, id ]).delete_all }
+  def unfriend(id)
+    tx do
+      ended = Friendship.where(Pair.of(@me.id, id)).delete_all
+      Request.live.where(circle_id: nil, from_id: [ @me.id, id ], to_id: [ @me.id, id ]).update_all(status: "revoked")
+      Invite.where(from_id: [ @me.id, id ], to_id: [ @me.id, id ]).delete_all
+      # A resident takes the hint, and only comes back if they wave (RES-018).
+      Parting.insert_all([ { player_id: @me.id, resident_id: id, created_at: Time.current } ]) if ended > 0 && Player.residents.exists?(id)
+    end
+  end
 
   def block(id)
     other = Player.find_by(id:) or refuse(:not_found)
@@ -292,6 +301,7 @@ class Play
       [ Friendship, PairWait ].each { |m| m.where(low_id: @me.id).or(m.where(high_id: @me.id)).delete_all }
       Block.where(player_id: @me.id).or(Block.where(blocked_id: @me.id)).delete_all
       Wave.where(from_id: @me.id).or(Wave.where(to_id: @me.id)).delete_all
+      Parting.where(player_id: @me.id).or(Parting.where(resident_id: @me.id)).delete_all
       Visit.where(guest_id: @me.id).or(Visit.where(host_id: @me.id)).delete_all
       Creature.where(id: ids).update_all(owner_id: nil, released_at: Time.current, place: "home", circle_id: nil, listed: false, walk_order: nil)
       @me.destroy!
@@ -349,6 +359,7 @@ class Play
   # With no creature to go by yet, the egg waits for the next friend.
   def befriend(other)
     Friendship.create!(Pair.of(@me.id, other.id))
+    Parting.where(player: [ @me, other ], resident: [ @me, other ]).delete_all
     kinds = [ [ @me, other ], [ other, @me ] ].to_h { |p, friend| [ p, p.first_friend_paid ? nil : like(friend) ] }.compact
     kinds.map { |p, like| p.update!(first_friend_paid: true); egg(genus: like.genus, species: like.species, owner: p, place: "home") }
   end
@@ -356,11 +367,14 @@ class Play
   # One they've already met, if they can, so the egg doesn't spoil a hatching.
   def like(friend) = friend.creatures.select(&:hatched?).then { |l| l.select(&:opened).presence || l }.sample(random: SecureRandom)
 
+  def parted?(other) = @me.resident? && Parting.exists?(player: other, resident: @me)
+
   LEFT_LYING = 3              # unanswered, and residents leave that person be until they answer one, or a month passes (RES-018)
 
   # Each resident paces itself, but only the server can see what all of them add up to: two asks or invitations in any day. It works the same whoever is asked, so it tells a resident nothing (RES-015).
   def give_space(other)
     return unless @me.resident?
+    refuse(:not_today) if parted?(other)
     refuse(:not_today) if other.reached_before && other.reached_before > 1.day.ago
     theirs = Request.where(to: other, from_id: Player.residents.select(:id), created_at: 30.days.ago..)
     answered = theirs.where(status: %w[accepted declined]).maximum(:updated_at) || 30.days.ago

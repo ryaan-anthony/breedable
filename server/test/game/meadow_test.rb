@@ -221,4 +221,33 @@ class MeadowTest < ActiveSupport::TestCase
     travel 25.days
     assert ask.(), "a month later they try again"
   end
+
+  test "a resident keeps its distance once someone ends their friendship, until they wave (RES-018)" do
+    a, r = started, resident
+    befriend(a, r)
+    Play.new(a).unfriend(r.id)
+    Visit.create!(guest: r, host: a, place: "meadow", leaves_at: 30.minutes.from_now)
+    refused(:not_today) { Play.new(r).wave(a.id) }
+    Play.new(a).wave(r.id)
+    assert Play.new(r).wave(a.id)[:friend]
+    assert_empty Parting.all
+    b = started
+    befriend(a, b)
+    Play.new(a).unfriend(b.id)
+    assert_empty Parting.all, "only residents need telling"
+    befriend(a, r = resident)
+    Play.new(a).unfriend(r.id)
+    assert_not_includes Meadow.new(a).people.map(&:id), r.id
+  end
+
+  test "there are always more residents than anyone has befriended (RES-011)" do
+    a = started
+    a.update!(seen_at: Time.current)
+    assert_equal 32, Meadow.wanted
+    3.times { befriend(a, resident) }
+    befriend(a, started)
+    assert_equal 32 + 3, Meadow.wanted
+    a.update!(seen_at: 2.days.ago)
+    assert_equal 24, Meadow.wanted
+  end
 end
