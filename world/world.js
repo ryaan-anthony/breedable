@@ -334,7 +334,7 @@ Kit.games = { world: K => {
     for (const q of sent.filter(q => q.kind !== 'table')) if ((q.t -= dt) < 0 && !deal) { sent.splice(sent.indexOf(q), 1); if (!owned(q.a) || !q.p.left.includes(q.o)) continue; if (q.kind === 'egg') { asks.push({ ...q, ready: true }); K.sfx.win(); K.toast(`${q.p.name} said yes! An egg is waiting`); } else if (okSwap(q.p, q.a, q.o) || Math.random() < .4) { trade(q.a, q.p.left, q.o); K.sfx.win(); K.toast(`${q.p.name} said yes! ${q.o.g.species} is yours`); stir(q.at); } sel = null; bar(); }
     for (const c of circles) c.buzz = Math.max(0, c.buzz - dt * .035);
   }
-  function arrive(p, d = 620) { const a = rand(0, TAU); put(p, clamp(me.x + Math.cos(a) * d, lo() + 120, hi() - 120), clamp(me.y + Math.sin(a) * d, lo() + 180, hi() - 120)); if (inside()) put(p, rand(lo() + 200, hi() - 200), rand(lo() + 250, hi() - 200)); meadow.folk.push(p); }
+  function arrive(p, d = 620) { p.going = 0; const a = rand(0, TAU); put(p, clamp(me.x + Math.cos(a) * d, lo() + 120, hi() - 120), clamp(me.y + Math.sin(a) * d, lo() + 180, hi() - 120)); if (inside()) put(p, rand(lo() + 200, hi() - 200), rand(lo() + 250, hi() - 200)); meadow.folk.push(p); }
 
   /* Little splashes for anyone wading: a ring on the water and a few drops with each step, and a slow ring when they stand still. */
   let rings = [], drops = [];

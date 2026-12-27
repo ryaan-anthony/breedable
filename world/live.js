@@ -2,7 +2,7 @@
 // The server decides everything that matters (TEC-002). This file asks it, copies the answer into the game, and says what went wrong in plain words.
 self.Live = (() => {
   const HOST = (self.SERVER || '').replace(/\/$/, ''), KEY = 'breedable-key', native = async (m, o = {}) => (await self.Capacitor.nativePromise('Safe', m, o)).value ?? null, phone = () => self.Capacitor?.isNativePlatform?.() && self.Capacitor.nativePromise;
-  const SAY = { offline: 'No connection. Try again in a moment', slow_down: 'Too fast! Try again in a moment', try_again: 'Someone was quicker. Try again', resting: 'One of them needs a rest first', related: 'They\'re too close family', different_family: 'They need to be the same family', not_hatched: 'That one is still waiting to hatch', heirloom: 'Your first one always stays yours', last_walker: 'Keep one with you', too_soon: 'You asked not long ago. Try again later', already_asking: 'That one is already in an offer', already_member: 'They\'re already in that circle', already_friends: 'You\'re already friends', waved_already: 'You waved already. Give them time', not_near: 'They\'ve wandered off', code_expired: 'That code is too old. Ask for a new one', own_code: 'That\'s your own code', name_expired: 'Pick a name again', not_friends: 'You need to be friends first', changed: 'Something changed. Have another look', not_found: 'It\'s not there anymore' };
+  const SAY = { offline: 'No connection. Try again in a moment', slow_down: 'Too fast! Try again in a moment', try_again: 'Someone was quicker. Try again', resting: 'One of them needs a rest first', related: 'They\'re too close family', different_family: 'They need to be the same family', not_hatched: 'That one is still waiting to hatch', heirloom: 'Your first one always stays yours', last_walker: 'Keep one with you', too_soon: 'You asked not long ago. Try again later', not_today: 'Not today', already_asking: 'That one is already in an offer', already_member: 'They\'re already in that circle', already_friends: 'You\'re already friends', waved_already: 'You waved already. Give them time', not_near: 'They\'ve wandered off', code_expired: 'That code is too old. Ask for a new one', own_code: 'That\'s your own code', name_expired: 'Pick a name again', not_friends: 'You need to be friends first', changed: 'Something changed. Have another look', not_found: 'It\'s not there anymore' };
   let key = null, timer = null, tapped = '', chosen = () => ''; self.document?.addEventListener('click', e => { tapped = (e.target.closest?.('[data-a]')?.dataset.a || '') + chosen(); }, true);
   // The key is the player. It stays in the phone's own safe place, never in a link or a log (PRV-001). If it can't be read right now, wait; never make a second player.
   async function open_() { if (key) return key; key = phone() ? await native('get') : localStorage.getItem(KEY); if (!key) await fresh(); return key; }
@@ -70,7 +70,7 @@ self.Live = (() => {
       if (world) apply(world);
     }
     // Friends see which place you're in.
-    let was_ = null; const been = place => { if (place !== was_ && world) { was_ = place; call('PATCH', 'me/place', { place }).catch(() => { was_ = null; }); } };
+    let was_ = null; const been = place => { if (place !== was_ && world) { was_ = place; call('PATCH', 'me/place', { place }).catch(() => { was_ = null; K.after(20e3, () => { if (was_ === null) been(X.here.land ? X.here.key : 'meadow'); }); }); } };
     // Where someone is: out in the meadow, or in one of the places to explore (ENC-039).
     const landOf = p => X.lands.find(l => l.key === p.place), listOf = p => X.lands.find(l => l.members.includes(p))?.members || (meadow.folk.includes(p) ? meadow.folk : null);
     function around({ people }) {
@@ -82,7 +82,7 @@ self.Live = (() => {
         land.members = leaving(land.members, p => p.waved || want.includes(p) || busy(p)); for (const p of want) if (!land.members.includes(p)) { land.members.push(p); X.settle(land, p); }
       }
       const out = l.filter(p => !X.lands.some(land => land.members.includes(p))); meadow.folk = leaving(meadow.folk.filter(p => !X.lands.some(land => land.members.includes(p) && X.here === land)), p => p.guide || p.waved || out.includes(p) || busy(p)); const start = meadow.folk.filter(p => !p.guide).length === 0;
-      for (const p of out) if (!meadow.folk.includes(p)) X.arrive(p, start ? K.rand(280, 620) : 640);
+      for (const p of out) if (!meadow.folk.includes(p)) p.going = 0, X.arrive(p, start ? K.rand(280, 620) : 640);
     }
     // Redraw what's open, so a list never points at something that moved.
     function again() { const s = X.sheet; if (!s) return X.goal(), X.bar(); if (['pals', 'table', 'mine', 'homes', 'bring'].includes(s.k)) { if (s.c && !circles.includes(s.c) && s.k !== 'homes' || s.k === 'mine' && !s.c.table.includes(s.t)) return X.show(null); const e = document.getElementById('sheet'), y = e.firstElementChild?.scrollTop; X.show(s); if (e.firstElementChild) e.firstElementChild.scrollTop = y; } }
