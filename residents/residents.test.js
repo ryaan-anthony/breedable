@@ -49,3 +49,12 @@ test('it answers in its own time and only swaps fairly (RES-004)', () => {
 test('a restart does not wake everyone to play at once', async () => {
   let at = 0; for (const p of folk.slice(0, 200)) { const r = new Resident(p, async () => world({ creatures: [creature({ place: 'walk' })] }), { now: () => T }); await r.turn(); if (r.visit <= T + 60e3) at++; } assert.ok(at < 10, `${at} at once`);
 });
+test('a restart in the middle of its night does not wake it (RES-017)', async () => {
+  const p = persona(3); let t = Date.UTC(2026, 0, 5); while (awake(p, t)) t += 3600e3; const calls = [];
+  const r = new Resident(p, async (method, path) => { calls.push(method + ' ' + path); return { me: { id: 'me', started: true }, creatures: [], circles: [], friends: [], invites: [], requests: [], waves: [{ id: 'x' }] }; }, { now: () => t, random: () => .5 });
+  const next = await r.turn(); assert.deepEqual(calls, ['GET me']); assert.ok(next > t && awake(p, next));
+});
+test('what it offers in a swap is fair to anyone, whatever its own favorites (RES-004)', () => {
+  const p = { ...persona(3), loves: 'Bobbin' }, mine = [1, 2, 3, 4].map(i => ({ id: 'm' + i, owner_id: 'me', genus: 'Bobbin', hatched: true, place: 'home', rarity: 0, looks: {} })), c = r => ({ table: [{ id: 't', owner_id: 'x', genus: 'Peeper', hatched: true, listed: true, rarity: r, looks: {} }], residents: [] }), me = { me: { id: 'me' }, creatures: mine, requests: [] };
+  assert.equal(M.wish(c(1), me, p), null, 'a plain one it happens to love is no swap for an uncommon one'); assert.equal(M.wish(c(0), me, { ...p, loves: 'Peeper' }).wanted.id, 't');
+});

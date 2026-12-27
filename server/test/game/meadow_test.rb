@@ -238,6 +238,9 @@ class MeadowTest < ActiveSupport::TestCase
     befriend(a, r = resident)
     Play.new(a).unfriend(r.id)
     assert_not_includes Meadow.new(a).people.map(&:id), r.id
+    travel 31.days
+    Visit.delete_all
+    assert_includes Meadow.new(a).people.map(&:id), r.id, "a month later it may drop by again"
   end
 
   test "there are always more residents than anyone has befriended (RES-011)" do
@@ -247,6 +250,10 @@ class MeadowTest < ActiveSupport::TestCase
     3.times { befriend(a, resident) }
     befriend(a, started)
     assert_equal 32 + 3, Meadow.wanted
+    pals = a.friend_ids.select { |id| Player.find(id).resident? }
+    Play.new(a).unfriend(pals[0])
+    Play.new(a).block(pals[1])
+    assert_equal 32 + 3, Meadow.wanted, "whoever stays away has to be made up for"
     a.update!(seen_at: 2.days.ago)
     assert_equal 24, Meadow.wanted
   end

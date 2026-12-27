@@ -13,8 +13,10 @@ async function person(until) {
 (async () => {
   const have = (await call(RESIDENTS_KEY, 'GET', 'residents')).numbers.length; for (let i = have; i < +MANY; i++) { await call(RESIDENTS_KEY, 'POST', 'residents'); await sleep(260); }   // under the server's limit for one address: 9 minutes for 2,000
   const { numbers } = await call(RESIDENTS_KEY, 'GET', 'residents') || { numbers: [] }; if (numbers.length < +MANY) throw new Error(`only ${numbers.length} residents`); console.log('residents ready', numbers.length); await sleep(60e3); for (const k in wrong) delete wrong[k];
-  const until = Date.now() + MINUTES * 60e3, run = spawn('node', [path.join(__dirname, '..', 'run.js')], { env: { ...process.env, SPEED: '1' }, stdio: ['ignore', 'pipe', 'inherit'] }); let said = ''; run.stdout.on('data', d => said += d);
+  const until = Date.now() + MINUTES * 60e3, go = () => spawn('node', [path.join(__dirname, '..', 'run.js')], { env: { ...process.env, SPEED: '1' }, stdio: ['ignore', 'pipe', 'inherit'] }); let said = '', run = go(); const hear = () => run.stdout.on('data', d => said += d); hear();
+  setTimeout(() => { run.once('exit', () => { said += '\n'; run = go(); hear(); console.log('halfway: the residents program was stopped and started again'); }); run.kill('SIGTERM'); }, MINUTES * 30e3);
   await Promise.all(Array.from({ length: +PEOPLE }, () => person(until))); run.kill('SIGTERM'); await sleep(1000);
   for (const [k, l] of Object.entries(took)) { l.sort((a, b) => a - b); const q = f => Math.round(l[Math.min(l.length - 1, Math.floor(l.length * f))]); console.log(k.padEnd(18), `${l.length} times, usual ${q(.5)} ms, slowest in 20 ${q(.95)} ms, slowest in 100 ${q(.99)} ms, worst ${q(1)} ms`); }
-  console.log('people refused or failed', JSON.stringify(wrong)); console.log('residents', said.trim().split('\n').pop());
+  console.log('people refused or failed', JSON.stringify(wrong)); console.log('residents, before and after the restart:\n' + said.trim());
+  const all = [...took['GET me'], ...took['GET meadow']].sort((a, b) => a - b), slow = all[Math.floor(all.length * .99)], ok = slow <= 500 && !Object.keys(wrong).length && !/trouble/.test(said); console.log(ok ? 'pass' : 'FAIL', 'people wait half a second at most 99 times in 100, nobody is refused, and no resident is in trouble'); process.exitCode = ok ? 0 : 1;
 })();

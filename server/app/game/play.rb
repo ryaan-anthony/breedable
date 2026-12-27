@@ -88,12 +88,14 @@ class Play
   end
 
   def unfriend(id)
+    other = Player.find_by(id:) or return
     tx do
+      both(other)
       ended = Friendship.where(Pair.of(@me.id, id)).delete_all
       Request.live.where(circle_id: nil, from_id: [ @me.id, id ], to_id: [ @me.id, id ]).update_all(status: "revoked")
       Invite.where(from_id: [ @me.id, id ], to_id: [ @me.id, id ]).delete_all
-      # A resident takes the hint, and only comes back if they wave (RES-018).
-      Parting.insert_all([ { player_id: @me.id, resident_id: id, created_at: Time.current } ]) if ended > 0 && Player.residents.exists?(id)
+      # A resident takes the hint and stays away for a month (RES-018).
+      Parting.upsert({ player_id: @me.id, resident_id: id, created_at: Time.current }, unique_by: %i[player_id resident_id]) if ended > 0 && other.resident?
     end
   end
 
@@ -367,7 +369,7 @@ class Play
   # One they've already met, if they can, so the egg doesn't spoil a hatching.
   def like(friend) = friend.creatures.select(&:hatched?).then { |l| l.select(&:opened).presence || l }.sample(random: SecureRandom)
 
-  def parted?(other) = @me.resident? && Parting.exists?(player: other, resident: @me)
+  def parted?(other) = @me.resident? && Parting.recent.exists?(player: other, resident: @me)
 
   LEFT_LYING = 3              # unanswered, and residents leave that person be until they answer one, or a month passes (RES-018)
 

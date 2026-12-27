@@ -10,12 +10,18 @@ class Meadow
   GOODBYE = 2.minutes     # they leave the screen a little before they are gone, so a wave sent just then still gets there
   BASE, EACH = 24, 8      # residents wanted: a few to start with, then more for every active player (RES-011)
 
-  # And as many again as the most sociable player has befriended, so there is always someone new to meet.
+  # And as many again as any one player has already met and won't be visited by: friends, former friends and blocked ones. So there is always someone new.
   def self.wanted
-    active = Player.people.where(seen_at: 1.day.ago..)
-    BASE + EACH * active.count + %w[low high].map { |mine| other = mine == "low" ? "high" : "low"
-      Friendship.joins("join players me on me.id = #{mine}_id join players r on r.id = #{other}_id and r.resident_number is not null").merge(Friendship.where("#{mine}_id" => active.select(:id))).group("#{mine}_id").count
-    }.reduce { |a, b| a.merge(b) { |_, x, y| x + y } }.values.max.to_i
+    today = 1.day.ago
+    met = ApplicationRecord.connection.select_value(ActiveRecord::Base.sanitize_sql([ <<~SQL, Parting::DISTANCE.ago, today ]))
+      select count(*) n from (
+        select low_id me, high_id other from friendships union select high_id, low_id from friendships
+        union select player_id, blocked_id from blocks union select player_id, resident_id from partings where created_at > ?) met
+      join players r on r.id = other and r.resident_number is not null
+      join players p on p.id = me and p.resident_number is null and p.seen_at >= ?
+      group by me order by n desc limit 1
+    SQL
+    BASE + EACH * Player.people.where(seen_at: today..).count + met.to_i
   end
 
   # In the same meadow: one is visiting the other, or both are visiting someone.
@@ -73,7 +79,7 @@ class Meadow
     busy = Visit.joins(:host)
     busy = busy.where(players: { resident_number: nil }) unless @me.resident?
     busy = busy.where(place: "meadow").or(busy.where(host_id: @me.id)) if place == "meadow" && !@me.resident?
-    all = Player.residents.where(guide_id: nil).where.not(last_wild_on: nil).where.not(id: [ @me.id, *@me.hidden_ids, *@me.friend_ids ]).where.not(id: Parting.where(player_id: @me.id).select(:resident_id)).where.not(id: busy.select(:guest_id))
+    all = Player.residents.where(guide_id: nil).where.not(last_wild_on: nil).where.not(id: [ @me.id, *@me.hidden_ids, *@me.friend_ids ]).where.not(id: Parting.recent.where(player_id: @me.id).select(:resident_id)).where.not(id: busy.select(:guest_id))
     @me.resident? ? all.where.not(id: Visit.select(:host_id)) : all
   end
 
