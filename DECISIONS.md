@@ -134,3 +134,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-26: Scanning a code brings you to wherever the other player is, a circle included, and works when either phone has no Bluetooth (ENC-004, CIR-010). Who: Ryan. Why: useful when Bluetooth isn't available.
 - 2026-12-26: Everyone has their own meadow. If A and B are friends and B and C are friends, B sees both, and A and C don't see each other unless all three are in the same room. Positions are local to each phone (ENC-031, ENC-040). Who: Ryan. Why: TBD (Ryan).
 - 2026-12-26: Someone who leaves mid-moment stays until you finish, then strolls off, and what you asked still reaches them (ENC-041). Who: Claude. Why: nobody should be snatched away; Ryan asked what should happen and may change it.
+- 2026-12-26: Inspect is a long press on a creature, not a button (ENC-035). Who: Ryan. Why: TBD (Ryan).
