@@ -153,8 +153,10 @@ Kit.games = { world: K => {
   function join(p, c) { if (p.me) return recv(c); p.team.splice(1, 0, c); K.cheer(c); if (!p.me && p.team.length > 4) { const i = p.team.map((v, k) => [K.worth(v) + (need(v) ? 9 : 0), k]).slice(2).sort((q, r) => q[0] - r[0])[0][1]; p.team.splice(i, 1); } }
   function love(p) { K.puff(p.sx, p.sy - S, 'heart', 5); goal(); bar(); }
   function befriend(p) {
-    if (p.friend) return; const met = mateOf(p)[0]; p.friend = true; p.waved = false; friends.unshift(p); p.hi = K.t + 2.6; p.team.forEach(K.cheer); me.team.forEach(K.cheer); K.sfx.win(); K.burst(p.sx ?? K.W / 2, (p.sy ?? K.H / 2) - S * .6, 34); K.toast(`You and ${p.name} are friends`); goal(); bar();
+    if (p.friend) return; const met = mateOf(p)[0], first = !friends.length; p.friend = true; p.waved = false; friends.unshift(p); p.hi = K.t + 2.6; p.team.forEach(K.cheer); me.team.forEach(K.cheer); K.sfx.win(); K.burst(p.sx ?? K.W / 2, (p.sy ?? K.H / 2) - S * .6, 34); K.toast(`You and ${p.name} are friends`); goal(); bar();
     if (met) K.after(900, async () => { busy = true; bar(); const c = K.wild(any(K.kinds)); c.g.slots.pattern = ['Stars', 'Stars']; c.g.slots.aura = ['Sparks', 'Sparks']; await K.hatch(c.g, 'You finally met!', ['You', K.short(p.name)]); recv(c); join(p, K.make(c.g)); busy = false; goal(); bar(); });
+    // Your first friend brings an egg like one of theirs (ONB-004).
+    else if (first) K.after(1200, async () => { while (busy) await K.wait(200); busy = true; bar(); const { genus, species } = any(p.team).g, v = K.make(G.starter(genus, species, Math.random() * 2 ** 31 | 0, null)); await K.hatch(v.g, 'Keep it warm', ['You', K.short(p.name)], { born: 'This one is yours' }); recv(v); busy = false; goal(); bar(); });
   }
 
   /* Circles */

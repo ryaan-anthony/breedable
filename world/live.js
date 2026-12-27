@@ -52,8 +52,8 @@ self.Live = (() => {
     // Things that happened since the last look, each told once.
     function news({ offers, wavers, pals }) {
       const was = (k, l) => { const s = known[k]; known[k] = new Set(l.map(q => q.rid || q.id || q.sid)); return s ? l.filter(q => !s.has(q.rid || q.id || q.sid)) : []; };
-      const alone = known.friends && !known.friends.size;   // only the first friend brings an egg (ONB-004)
-      for (const p of was('friends', pals)) if (!p.met_) { p.met_ = true; if (X.sheet?.k === 'code') on.shut(); celebrate(p); const v = alone && ready().find(v => !v.gen && !taken.has(v.sid)); if (v) v.told = true; if (v) K.after(1200, () => open(v, ['You', K.short(p.name)])); }   // they scanned your code, or waved back
+      const before = known.mine; known.mine = new Set(mine.map(v => v.sid)); const gift = before && ready().find(v => !before.has(v.sid) && !v.gen && !v.heirloom && !taken.has(v.sid));   // the egg a first friend brings (ONB-004)
+      for (const p of was('friends', pals)) if (!p.met_) { p.met_ = true; if (X.sheet?.k === 'code') on.shut(); celebrate(p); if (gift && !gift.told) { gift.told = true; K.after(1200, () => open(gift, ['You', K.short(p.name)])); } }   // they scanned your code, or waved back
       for (const p of was('waves', wavers)) { p.hi = K.t + 2.6; K.sfx.wave(); X.tell({ p, say: `<b>${p.name}</b> waved at you`, act: 'Wave back', go: () => wave(p) }); }
       for (const i of was('invites', invites)) X.tell({ p: i.p, say: `<b>${i.p.name}</b> invited you to ${i.name}`, act: 'See', go: () => X.show(asked(i)) });
       for (const q of was('asks', [...asks, ...offers])) X.tell({ p: q.p, say: `<b>${q.p.name}</b> ${q.kind === 'egg' ? 'would like an egg with' : 'would swap for'} your ${q.a.g.species}`, act: 'See', go: () => X.show({ k: 'pals' }) });

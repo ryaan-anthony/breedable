@@ -71,9 +71,7 @@ class Play
     tx do
       both(other)
       refuse(:code_expired) if @me.hidden_from?(other)
-      new_friends = !@me.friend?(other)
-      Friendship.create!(Pair.of(@me.id, other.id)) if new_friends
-      { friend: other, eggs: new_friends ? first_friend_eggs(other) : [] }
+      { friend: other, eggs: @me.friend?(other) ? [] : befriend(other) }
     end
   end
 
@@ -92,7 +90,7 @@ class Play
         Wave.upsert({ from_id: @me.id, to_id: other.id, sent_at: Time.current }, unique_by: %i[from_id to_id])
         next { friend: false }
       end
-      Friendship.create!(Pair.of(@me.id, other.id))
+      befriend(other)
       Wave.between(@me.id, other.id).delete_all
       { friend: true }
     end
@@ -342,13 +340,16 @@ class Play
     Creature.create!(owner:, genus:, species:, seed:, slots:, version: varied ? Genetics::VARIED : Genetics::VERSION, hatches_at:, opened: false, **rest)
   end
 
-  # Each new player's first friend earns them an egg. Both are one species, and count as siblings (ONB-004, ONB-006, ONB-007).
-  def first_friend_eggs(other)
-    genus = Genetics::SPECIES.keys.sample(random: SecureRandom)
-    species = Genetics::SPECIES[genus].sample(random: SecureRandom)
-    litter = SecureRandom.uuid
-    [ @me, other ].reject(&:first_friend_paid).map { |p| p.update!(first_friend_paid: true); egg(genus:, species:, owner: p, litter:, place: "home") }
+  # A player's first friend ever brings them an egg, of the same species as any one of that friend's creatures. It has its own genes, so the two can breed (ONB-004, ONB-006, ONB-007).
+  # With no creature to go by yet, the egg waits for the next friend.
+  def befriend(other)
+    Friendship.create!(Pair.of(@me.id, other.id))
+    kinds = [ [ @me, other ], [ other, @me ] ].to_h { |p, friend| [ p, p.first_friend_paid ? nil : like(friend) ] }.compact
+    kinds.map { |p, like| p.update!(first_friend_paid: true); egg(genus: like.genus, species: like.species, owner: p, place: "home") }
   end
+
+  # One they've already met, if they can, so the egg doesn't spoil a hatching.
+  def like(friend) = friend.creatures.select(&:hatched?).then { |l| l.select(&:opened).presence || l }.sample(random: SecureRandom)
 
   def enter(circle, creature_id, invited_by_id)
     Membership.create_or_find_by!(circle:, player: @me) { |m| m.invited_by_id = invited_by_id }

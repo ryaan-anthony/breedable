@@ -1,5 +1,5 @@
 # Residents
-Players run by the game, so the world is alive before and between real people. A permanent part of the game, not a beta stopgap. Status: Agreed, except RES-009 and RES-010 Proposed. Real people: ENC-001. The guide is separate (ONB-010).
+Players run by the game, so the world is alive before and between real people. A permanent part of the game, not a beta stopgap. Status: Agreed, except RES-009 Proposed. Real people: ENC-001. The guide is separate (ONB-010).
 
 - RES-001 Agreed: Residents are the only characters who can be in someone's meadow without being near them. A real player appears only through proximity or an encounter such as a QR scan (ENC-001, ENC-004).
 - RES-002 Agreed: Residents run outside the server, as a group of clients that play on their own. The server gives them no special powers: same endpoints, same rules, same limits as anyone. One instance holds both, in separate containers. Rules and chance decide what they do, not an AI model.
@@ -14,7 +14,7 @@ Players run by the game, so the world is alive before and between real people. A
 - RES-007 Agreed: In the world they look, move and behave as a real player does. Whether and where a player can find out is RES-008.
 - RES-008 Agreed: A player can find out. Inspecting a resident's creature says "Lives in Breedable · Played by the game", and the guide says once that such folks exist (ONB-010). Nothing marks them in the meadow.
 - RES-009 Proposed: Residents never use proximity, never claim to be near, and never ask a player for anything outside the game.
-- RES-010 Proposed: Residents don't count for the first-friend egg (ONB-004), and their creatures follow the same odds, so they can't flood the world with rares.
+- RES-010 Agreed: A resident can be the first friend of a player or of another resident, and has a first friend of their own (ONB-004). Their creatures follow the same odds as anyone's, so they can't flood the world with rares.
 - RES-011 Agreed: Their number grows with the number of real players, so a resident is never in two players' meadows at once. 24, plus 8 for each player active that day, up to 2,000 for now.
 - RES-016 Agreed: One secret key plays them all. It is easy to replace, and replacing it changes nothing about who they are.
 - RES-017 Agreed: They are casual players at human speed. Most visit a few minutes at a time, one to five times a day, and set out to make one or two eggs a day at most (three for the keenest). Every wait in specs/breeding.md applies to them.

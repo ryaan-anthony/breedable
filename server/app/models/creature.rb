@@ -12,7 +12,7 @@ class Creature < ApplicationRecord
   # Blocked within two generations: parent, grandparent, full or half sibling (BRD-004).
   def related?(other)
     up = ->(c) { c.parent_ids + Creature.where(id: c.parent_ids).pluck(:parent_a_id, :parent_b_id).flatten.compact }
-    id == other.id || up[self].include?(other.id) || up[other].include?(id) || (parent_ids & other.parent_ids).any? || (litter.present? && litter == other.litter)
+    id == other.id || up[self].include?(other.id) || up[other].include?(id) || (parent_ids & other.parent_ids).any?
   end
 
   def bred_with?(other) = Creature.where(parent_a_id: id, parent_b_id: other.id).or(Creature.where(parent_a_id: other.id, parent_b_id: id)).exists?
