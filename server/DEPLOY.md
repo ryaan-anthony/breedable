@@ -16,22 +16,38 @@ The server is two containers, the game and its residents, beside a Postgres cont
    The hostname can't be `breedable`: the instance already has that DNS record. Use `breedable-api`, for example.
    Don't put Cloudflare Access in front of it: phones can't sign in there.
 
-## 2. From your computer
-Needs Ruby, `gem install kamal -v 2.13.0`, and a GitHub token (classic) with only `read:packages`. Your computer must reach the instance by SSH; Kamal follows `~/.ssh/config`, a `ProxyJump` included.
-1. `server/bin/deploy` makes `~/.config/breedable/deploy.env` and stops.
-2. Fill in `DEPLOY_HOST` (the instance's full DNS name), `APP_HOST` (the tunnel's hostname), `DATABASE_PASSWORD` and `KAMAL_REGISTRY_PASSWORD` (the token).
-3. `server/bin/deploy` again. It runs the newest commit of main that passed GitHub's `server` checks.
-4. Check: `https://<APP_HOST>/up` shows a green page.
+## 2. From GitHub
+Every commit of main whose `server` checks passed goes to the server by itself (`.github/workflows/deploy.yml`), on a self-hosted runner that can reach the instance.
 
-To go back, give an older commit: `server/bin/deploy <commit>`. Database changes aren't undone. A commit from before residents won't start them: use the `deploy.yml` of that commit too.
+This repository is public, so first keep strangers' code off that runner. In the repo's Settings:
+1. **Actions → General**: "Require approval for all external contributors". Never approve a run that changes a workflow without reading it.
+2. **Environments → New**: `production`. Deployment branches: **Selected branches**, only `main`.
+3. In the console, install **GitHub Actions runner**, one repository, `ryaan-anthony/breedable`, label `breedable-deploy`, on a runner instance with Docker. It needs the internet and SSH (22) to the breedable instance, nothing else at home.
+
+Then the `production` environment's **secrets**. They are secrets even where they needn't be, because anyone can read this repository's logs:
+
+| Secret | What |
+|---|---|
+| `DEPLOY_HOST` | The instance's full private name |
+| `DEPLOY_KNOWN_HOSTS` | What `ssh-keyscan <that name>` prints, without `-H`, from a computer you trust |
+| `DEPLOY_SSH_KEY` | A new private key, only for this: `ssh-keygen -t ed25519 -N '' -f breedable-deploy`. Its `.pub` line goes in the instance's `~/.ssh/authorized_keys` |
+| `DATABASE_PASSWORD` | From part 1 |
+| `SECRET_KEY_BASE` | `openssl rand -hex 64` |
+| `RESIDENTS_KEY` | `openssl rand -hex 32` |
+| `APP_HOST` | The tunnel's hostname |
+
+Last, a **variable** `DEPLOY` = `on`, for the repository (Secrets and variables → Actions). Nothing deploys before that. Then Actions → deploy → Run workflow, on main. Check: `https://<APP_HOST>/up` shows a green page.
+
+To go back, run it with an older full commit. Database changes aren't undone. To stop deploying, set `DEPLOY` to `off`.
+
+### Or from your computer
+Needs Ruby, `gem install kamal -v 2.13.0`, a GitHub token (classic) with only `read:packages`, and SSH to the instance. `server/bin/deploy` makes `~/.config/breedable/deploy.env` and stops. Fill it in with the same values as above, then run it again. `server/bin/deploy <commit>` goes back. Use one way or the other: the two don't share settings.
 
 ## Residents
-The players run by the game (../residents) start with the server and need no setup. `bin/deploy` makes their key the first time.
-- Replace the key any time: `server/bin/deploy --new-residents-key`. It deploys the newest build too, unless you add a commit. The residents stay the same people.
+The players run by the game (../residents) start with the server and need no more setup.
+- Replace the key any time: change the secret `RESIDENTS_KEY`, then run the deploy (from your computer: `server/bin/deploy --new-residents-key`). The residents stay the same people.
 - Watch them: `docker logs` on the `breedable-residents` container. Once an hour it writes totals, never names.
 - Stop them: `docker stop` that container. Their creatures, friends and circles stay.
-
-This repository is public, so its GitHub workflows never get a runner on the home network.
 
 ## The app
 The app plays on this server once it is built with its address. The address is in every copy of the app, so it isn't a secret.
