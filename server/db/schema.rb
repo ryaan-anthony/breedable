@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_040000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_060000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -118,6 +118,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_040000) do
     t.index ["high_id"], name: "index_pair_waits_on_high_id"
     t.index ["low_id", "high_id"], name: "index_pair_waits_on_low_id_and_high_id", unique: true
     t.check_constraint "low_id < high_id", name: "pair_waits_order"
+  end
+
+  create_table "partings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "player_id", null: false
+    t.uuid "resident_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["player_id", "resident_id"], name: "index_partings_on_player_id_and_resident_id", unique: true
+    t.index ["resident_id"], name: "index_partings_on_resident_id"
   end
 
   create_table "players", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -356,6 +364,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_040000) do
   add_foreign_key "memberships", "players", column: "invited_by_id"
   add_foreign_key "pair_waits", "players", column: "high_id"
   add_foreign_key "pair_waits", "players", column: "low_id"
+  add_foreign_key "partings", "players"
+  add_foreign_key "partings", "players", column: "resident_id"
   add_foreign_key "players", "creatures", column: "guide_id"
   add_foreign_key "requests", "circles"
   add_foreign_key "requests", "creatures", column: "offered_id"

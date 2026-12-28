@@ -222,6 +222,42 @@ class MeadowTest < ActiveSupport::TestCase
     assert ask.(), "a month later they try again"
   end
 
+  test "a resident keeps its distance once someone ends their friendship, until they wave (RES-018)" do
+    a, r = started, resident
+    befriend(a, r)
+    Play.new(a).unfriend(r.id)
+    Visit.create!(guest: r, host: a, place: "meadow", leaves_at: 30.minutes.from_now)
+    refused(:not_today) { Play.new(r).wave(a.id) }
+    Play.new(a).wave(r.id)
+    assert Play.new(r).wave(a.id)[:friend]
+    assert_empty Parting.all
+    b = started
+    befriend(a, b)
+    Play.new(a).unfriend(b.id)
+    assert_empty Parting.all, "only residents need telling"
+    befriend(a, r = resident)
+    Play.new(a).unfriend(r.id)
+    assert_not_includes Meadow.new(a).people.map(&:id), r.id
+    travel 31.days
+    Visit.delete_all
+    assert_includes Meadow.new(a).people.map(&:id), r.id, "a month later it may drop by again"
+  end
+
+  test "there are always more residents than anyone has befriended (RES-011)" do
+    a = started
+    a.update!(seen_at: Time.current)
+    assert_equal 32, Meadow.wanted
+    3.times { befriend(a, resident) }
+    befriend(a, started)
+    assert_equal 32 + 3, Meadow.wanted
+    pals = a.friend_ids.select { |id| Player.find(id).resident? }
+    Play.new(a).unfriend(pals[0])
+    Play.new(a).block(pals[1])
+    assert_equal 32 + 3, Meadow.wanted, "whoever stays away has to be made up for"
+    a.update!(seen_at: 2.days.ago)
+    assert_equal 24, Meadow.wanted
+  end
+
   test "a no is an answer to residents, from the moment it's given (RES-018)" do
     a = started
     ask = -> { r = resident; befriend(a, r); Play.new(r).ask("trade", creature(r).id, creature(a).id) }
@@ -235,5 +271,42 @@ class MeadowTest < ActiveSupport::TestCase
     travel 25.hours
     3.times { assert ask.(); travel 25.hours }
     refused(:not_today) { ask.() }
+  end
+
+  test "someone with many friends costs no more questions than someone with few (TEC-016)" do
+    a = started
+    count = -> { n = 0; ActiveSupport::Notifications.subscribed(->(*) { n += 1 }, "sql.active_record") { View.new(Player.find(a.id)).world }; n }
+    befriend(a, resident)
+    count.()
+    few = count.()
+    5.times { befriend(a, resident) }
+    assert_equal few, count.()
+  end
+
+  test "making friends with everyone in the meadow brings new faces, and the friends stay (RES-011)" do
+    a = started
+    30.times { resident }
+    first = meet(a)
+    met = Visit.where(host: a, place: "meadow").pluck(:guest_id)
+    met.each { |id| befriend(a, Player.find(id)) }
+    now = meet(a)
+    assert_empty met - now
+    assert_equal 6, (Visit.where(host: a, place: "meadow").pluck(:guest_id) - met).size
+    assert_operator now.size, :>, first.size
+  end
+
+  test "many sociable players at once leave enough faces for a newcomer (RES-011)" do
+    social = Array.new(10) { started.tap { |p| p.update!(seen_at: Time.current) } }
+    top_up = -> { resident while Player.residents.count < Meadow.wanted }
+    2.times do
+      top_up.()
+      social.each { |p| meet(p) }
+      social.each { |p| Visit.where(host: p, place: "meadow").pluck(:guest_id).each { |id| p.friend_ids.include?(id) || befriend(p, Player.find(id)) } }
+    end
+    top_up.()
+    fresh = started.tap { |p| p.update!(seen_at: Time.current) }
+    top_up.()
+    [ fresh, *social ].each { |p| meet(p) }
+    [ fresh, *social ].each { |p| assert_equal 6, (Visit.where(host: p, place: "meadow").pluck(:guest_id) - p.friend_ids).size }
   end
 end
