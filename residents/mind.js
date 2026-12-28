@@ -22,12 +22,9 @@ function pairs(me, p, family = new Set(), random = Math.random) {
 }
 
 // Yes, no, or let it lie. Asks wait until this one would really have seen them.
-function answer(ask, p, now, random = Math.random) {
-  const age = 24 * 60 - (Date.parse(ask.expires_at) - now) / 60e3, [lo, hi] = p.reply, wait = lo + (hi - lo) * (parseInt(ask.id.slice(0, 6), 16) / 0xffffff) ** 2;
-  if (age < wait) return { wait: wait - age };
-  if (ask.kind === 'breed') return random() < (ask.wanted.ready_at ? 0 : .9) ? 'yes' : 'no';
-  if (worth(ask.offered, p) >= worth(ask.wanted, p) * p.fair) return 'yes';
-  return random() < .7 ? 'no' : 'later';
+function answer(ask, p, random = Math.random) {
+  if (ask.kind === 'breed') return random() < (ask.wanted.ready_at ? 0 : .9);
+  return worth(ask.offered, p) >= worth(ask.wanted, p) * p.fair;
 }
 
 // Something it wants from a circle, and something it would give for it. Offers are fair, or nobody would ever agree.

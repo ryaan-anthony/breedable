@@ -147,3 +147,5 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-28: Players know the game as Odd Acre, and home is "Your acre". The app's ID is `com.oddacre.app`. "Breedable" stays inside the server. Who: Ryan picked the name, Claude the rest. Why: "breedable" is sexual slang online, wrong for a game children play, and nobody had the app yet.
 - 2026-12-28: The species Mimbo is now Moombo (CAST-002). Who: Claude, with Ryan's yes. Why: "mimbo" is slang too.
 - 2026-12-28: The app icon and opening screen are a hatching egg with a Moombo in it. Who: Ryan. Why: TBD (Ryan).
+- 2026-12-28: Pip, the guide, is gone. A resident waves at new players instead, and nothing is locked at the start (ONB-010). Who: Ryan dropped the guide and the lock, Claude the welcome wave. Why: residents fill the role.
+- 2026-12-28: Residents answer waves in seconds and requests within a minute, at any hour (RES-019). Before, a wave took about 16 minutes. Who: Ryan (too slow), Claude (how fast). Why: waiting on someone who stands in front of you is a drag.

@@ -42,9 +42,13 @@ test('no more eggs once it has made enough today (RES-017)', async () => {
   const p = folk.find(p => p.kind === 'keen'), fresh = () => creature({ generation: 1, hatched: false, hatches_at: new Date(T + 40 * DAY).toISOString() }), me = world({ creatures: [creature({ place: 'walk' }), creature(), creature(), fresh(), fresh(), fresh()] }), { calls } = await play(p, me);
   assert.equal(calls.filter(c => c.path.endsWith('/breed')).length, 0);
 });
-test('it answers in its own time and only swaps fairly (RES-004)', () => {
-  const p = { ...folk.find(p => p.kind === 'regular'), fuzzy: 0 }, poor = creature({ rarity: 0, looks: {} }), rich = creature({ rarity: 4 }), ask = (offered, wanted, age) => ({ id: 'ffffff', kind: 'trade', offered, wanted, expires_at: new Date(T + DAY - age * 60e3).toISOString() });
-  assert.ok(M.answer(ask(rich, poor, 0), p, T).wait > 0); assert.equal(M.answer(ask(rich, poor, 600), p, T), 'yes'); for (let i = 0; i < 50; i++) assert.notEqual(M.answer(ask(poor, rich, 600), p, T), 'yes');
+test('it only swaps fairly (RES-004)', () => {
+  const p = { ...folk.find(p => p.kind === 'regular'), fuzzy: 0 }, poor = creature({ rarity: 0, looks: {} }), rich = creature({ rarity: 4 }), ask = (offered, wanted) => ({ id: 'ffffff', kind: 'trade', offered, wanted });
+  assert.equal(M.answer(ask(rich, poor), p), true); for (let i = 0; i < 50; i++) assert.equal(M.answer(ask(poor, rich), p), false);
+});
+test('it answers everyone who is waiting, even at night (RES-019)', async () => {
+  const p = persona(3); let t = Date.UTC(2026, 0, 5); while (awake(p, t)) t += 3600e3; const calls = [], c = creature(), r = new Resident(p, async (method, path) => { calls.push(method + ' ' + path); return { creatures: [], requests: [{ id: 'q', kind: 'trade', offered: creature({ rarity: 4 }), wanted: c }, { id: 'mine', mine: true }], waves: [{ id: 'x' }, { id: 'y' }] }; }, { now: () => t });
+  await r.reply(); assert.deepEqual(calls, ['GET me', 'POST players/x/wave', 'POST players/y/wave', 'POST requests/q/accept']);
 });
 test('a restart does not wake everyone to play at once', async () => {
   let at = 0; for (const p of folk.slice(0, 200)) { const r = new Resident(p, async () => world({ creatures: [creature({ place: 'walk' })] }), { now: () => T }); await r.turn(); if (r.visit <= T + 60e3) at++; } assert.ok(at < 10, `${at} at once`);

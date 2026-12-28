@@ -12,7 +12,7 @@ class View
     invites = Invite.where(to: @me).includes(:circle, :from).to_a
     waves = Wave.live.where(to: @me).where.not(from_id: @me.hidden_ids).includes(:from).order(:sent_at).to_a
     look_up(friends + invites.map(&:from) + waves.map(&:from))
-    { me: { id: @me.id, name: @me.name, started: @me.last_wild_on.present?, guide: @me.guide&.as_seen, asked_at: @me.asked_at }, creatures: @me.creatures.order(:walk_order, :created_at).map(&:as_mine), friends: friends.map { |p| face(p) },
+    { me: { id: @me.id, name: @me.name, started: @me.last_wild_on.present?, asked_at: @me.asked_at }, creatures: @me.creatures.order(:walk_order, :created_at).map(&:as_mine), friends: friends.map { |p| face(p) },
       circles: @me.circles.order(:created_at).map { |c| brief(c) }, invites: invites.map { |i| { id: i.id, circle: brief(i.circle), from: face(i.from) } },
       requests: Request.live.where(from: @me).or(Request.live.where(to: @me)).includes(:from, :to, :offered, :wanted).order(:created_at).map { |r| ask(r) },
       waves: waves.map { |w| face(w.from) },

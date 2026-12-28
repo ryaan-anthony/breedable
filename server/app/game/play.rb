@@ -12,35 +12,25 @@ class Play
   # The three eggs a new player picks from. Worked out from the player and a server secret, so the egg you pick is the one that hatches, and asking again never gives a better one.
   def first_eggs = first_families.map { |genus| Creature.new(genus:, **first_egg(genus).slice(:species, :slots), hatches_at: 1.minute.from_now) }
 
-  # The first egg holds an heirloom. The guide brings an unrelated creature of the same genus (ONB-001, ONB-010, GEN-016).
+  # The first egg holds an heirloom. Then one of the residents in the new player's meadow waves hello, so a first friend is only a wave away (ONB-001, ONB-010, GEN-016).
   def start(genus)
-    species = Genetics::SPECIES[genus] or refuse(:unknown_genus)
     refuse(:unknown_genus) unless first_families.include?(genus)
     picked = first_egg(genus)
-    tx do
+    first = tx do
       @me.lock!
       refuse(:already_started) if @me.last_wild_on
-      first = egg(genus:, species: picked[:species], seed: picked[:seed], varied: true, place: "walk", walk_order: 0, heirloom: true) { picked[:slots] }
-      kind, seed = Genetics.guide(first.slots, first.species, species - [ first.species ])
-      guide = egg(genus:, species: kind, seed:, varied: true, owner: nil, released_at: Time.current)
-      @me.update!(last_wild_on: Date.current, guide:)
-      [ first ]
+      @me.update!(last_wild_on: Date.current)
+      egg(genus:, species: picked[:species], seed: picked[:seed], varied: true, place: "walk", walk_order: 0, heirloom: true) { picked[:slots] }
     end
+    welcome(genus) unless @me.resident?
+    [ first ]
   end
 
-  # The second egg, bred with the guide, once. It hatches at once and nobody has to rest, so a first friend can breed right away (ONB-002).
-  def guide_egg
-    tx do
-      @me.lock!
-      guide = @me.guide or refuse(:no_guide)
-      first = @me.creatures.where(heirloom: true).order(:created_at).first!
-      walkers = @me.creatures.where(place: "walk").count
-      room = walkers < Creature::WALKERS
-      child = offspring(first, guide, @me.id, novel: true, once: true, hatches_at: Time.current, place: room ? "walk" : "home", walk_order: room ? walkers : nil)
-      @me.update!(guide: nil)
-      CountDescendantsJob.perform_later([ child.id ])
-      child
-    end
+  # Someone with a creature of the same genus if there is one, so the two can make an egg right away.
+  def welcome(genus)
+    here = Meadow.new(@me).people.ids
+    who = Player.residents.where(id: here).sort_by { |p| [ p.creatures.exists?(genus:) ? 0 : 1, -p.seen_at.to_f ] }.first or return
+    Wave.upsert({ from_id: who.id, to_id: @me.id, sent_at: Time.current }, unique_by: %i[from_id to_id])
   end
 
   # The player watched it hatch.
@@ -363,7 +353,12 @@ class Play
     Friendship.create!(Pair.of(@me.id, other.id))
     Parting.where(player: [ @me, other ], resident: [ @me, other ]).delete_all
     kinds = [ [ @me, other ], [ other, @me ] ].to_h { |p, friend| [ p, p.first_friend_paid ? nil : like(friend) ] }.compact
-    kinds.map { |p, like| p.update!(first_friend_paid: true); egg(genus: like.genus, species: like.species, owner: p, place: "home") }
+    kinds.map do |p, like|
+      p.update!(first_friend_paid: true)
+      order = p.creatures.where(place: "walk").maximum(:walk_order).to_i + 1
+      walks = p.creatures.where(place: "walk").count < Creature::WALKERS   # it comes along if there is room, so a new player walks with two
+      egg(genus: like.genus, species: like.species, owner: p, place: walks ? "walk" : "home", walk_order: walks ? order : nil)
+    end
   end
 
   # One they've already met, if they can, so the egg doesn't spoil a hatching.
@@ -445,8 +440,8 @@ class Play
     [ a ]
   end
 
-  def offspring(a, b, owner_id, novel:, once: false, **rest)
-    seed = Genetics.fresh(a.slots, b.slots, a.species, b.species, novel:, once:)
+  def offspring(a, b, owner_id, novel:, **rest)
+    seed = Genetics.fresh(a.slots, b.slots, a.species, b.species, novel:)
     child = Genetics.breed(a.slots, b.slots, a.species, b.species, seed, novel:)
     Creature.create!(owner_id:, genus: a.genus, species: child[:species], slots: child[:slots], mutated: child[:mutated], seed:, version: Genetics::VERSION, novel:,
       parent_a: a, parent_b: b, generation: [ a.generation, b.generation ].max + 1, opened: false, **rest)

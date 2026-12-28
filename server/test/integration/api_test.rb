@@ -17,15 +17,12 @@ class ApiTest < ActionDispatch::IntegrationTest
     a, a_me = join
     b, = join
     [ a, b ].each do |k|
-      guide = call(k, :post, "me/start", genus: offer(k))["guide"]
+      call(k, :post, "me/start", genus: offer(k))
       assert_response :created
-      assert_equal guide["id"], call(k, :get, "me").dig("me", "guide", "id")
-      call(k, :post, "me/guide_egg"); assert_response :created
-      assert_nil call(k, :get, "me").dig("me", "guide")
     end
     r = call(b, :post, "code/scan", code: call(a, :post, "code")["code"])
     assert_equal a_me["name"], r["friend"]["name"]
-    extra = ->(k) { call(k, :get, "me")["creatures"].find { |c| c["place"] == "home" }["id"] }
+    extra = ->(k) { call(k, :get, "me")["creatures"].last["id"] }
     circle = call(a, :post, "circles", ticket: call(a, :get, "circle_names")["names"][0]["ticket"], creature_id: extra[a])
     assert_response :created
     call(a, :post, "circles/#{circle['id']}/invites", player_id: call(a, :get, "me")["friends"][0]["id"])
@@ -36,7 +33,8 @@ class ApiTest < ActionDispatch::IntegrationTest
     call(a, :post, "creatures/#{theirs['id']}/open")
     call(a, :post, "creatures/#{theirs['id']}/table")
     assert_equal [ theirs["id"] ], call(b, :get, "circles/#{circle['id']}")["table"].pluck("id")
-    mine = call(b, :get, "me")["creatures"].find { |c| c["place"] == "walk" && !c["heirloom"] }
+    mine = call(b, :get, "me")["creatures"].find { |c| !c["heirloom"] }
+    call(b, :post, "creatures/#{mine['id']}/open")
     ask = call(b, :post, "requests", kind: "trade", offered_id: mine["id"], wanted_id: theirs["id"])
     call(a, :post, "requests/#{ask['id']}/accept")
     assert_response :ok
@@ -199,5 +197,22 @@ class TimingTest < ActiveSupport::TestCase
       assert_empty Request.live.where(from: b, to: a)
       assert_empty Creature.where(owner: b, circle:) unless b.in_circle?(circle)
     end
+  end
+
+  test "the residents' program hears who is waiting for an answer (RES-019)" do
+    old, ENV["RESIDENTS_KEY"] = ENV["RESIDENTS_KEY"], "w" * 40
+    get "/v1/residents/waiting"
+    assert_response :unauthorized
+    hear = -> { get "/v1/residents/waiting", headers: { "Authorization" => "Bearer #{'w' * 40}" }; response.parsed_body }
+    assert_equal({ "waves" => [], "asks" => [] }, hear.())
+    key, me = join
+    r = Player.create!(key_digest: "resident:x", name: Names.player, resident_number: 7)
+    Wave.create!(from_id: me["id"], to: r, sent_at: Time.current)
+    Wave.create!(from: r, to_id: me["id"], sent_at: Time.current)
+    first = hear.()
+    assert_equal [ 7 ], first["waves"].map(&:first)
+    assert_equal first, hear.(), "the same name every time, so it is answered once"
+  ensure
+    ENV["RESIDENTS_KEY"] = old
   end
 end

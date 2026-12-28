@@ -39,7 +39,7 @@ let keyAt = null, off = 0; const dark = [], awayFor = (a, b) => dark.reduce((s, 
 
 async function main() {
   await clock({ now: T, key: KEY, down: 0 }); let i = 0; for (const type in TYPES) for (let k = 0; k < EACH; k++) actors.push({ at: T0 + (i++ * 7 + 20) * MIN, r: new Person(type, k, person, { now, random, log }) });
-  const began = Date.now(); let told = 0; const todo = [...EVENTS];
+  const began = Date.now(); let told = 0; const todo = [...EVENTS], heard = new Set();
   while (T < END) {
     if (Math.floor((T - T0) / DAY) > told) { told = Math.floor((T - T0) / DAY); console.error(`day ${told}: ${residents.size} residents, ${log.calls} calls, ${Math.round((Date.now() - began) / 1000)}s`); }
     if (todo.length && T - T0 > todo[0][0] * DAYS * DAY) { const [, what, f] = todo.shift(); happened.push(`day ${((T - T0) / DAY).toFixed(1)}: ${what}`); outages.push(T); await f(); }
@@ -47,6 +47,7 @@ async function main() {
     if (T >= growAt && !off) await grow();
     const due = actors.filter(a => a.at <= T && !(off && a.n)); let next = 0;
     await Promise.all(Array.from({ length: AT_ONCE }, async () => { while (next < due.length) { const a = due[next++]; try { a.at = await a.r.turn(); if (a.n) { const l = log.turns.get(a.n) || { last: T, gap: 0 }; const lost = awayFor(l.last, T); l.gap = Math.max(l.gap, T - l.last - lost); l.last = T; log.turns.set(a.n, l); } } catch (e) { trouble((a.n ? 'resident: ' : 'person: ') + e.message); a.at = T + (a.n ? 2 + random() * 6 : 30) * MIN; if (!e.status && !/fetch|abort/i.test(e.message)) console.error(e); } } }));
+    if (!down && !keyAt && !off) try { const { waves, asks } = await http({ Authorization: `Bearer ${KEY}` }, 'GET', 'residents/waiting'), who = new Set(); for (const [n, k] of [...waves, ...asks]) if (!heard.has(k) && residents.has(n)) { heard.add(k); who.add(n); } for (const n of who) await residents.get(n).r.reply(); } catch (e) { trouble('resident: ' + e.message); }   // as run.js listens, a minute at a time (RES-019)
     T += MIN; await clock({ now: T });
   }
   console.error(`played ${DAYS} days in ${Math.round((Date.now() - began) / 1000)}s`); await verdict();
@@ -85,7 +86,7 @@ async function verdict() {
   const askedSoon = log.asked.filter(a => back_.some(b => a.t >= b && a.t < b + DAY) && a.t < END - DAY && !a.gone), faces = log.meadows.filter(m => back_.some(b => m.t >= b + H && m.t < b + DAY)).map(m => m.n);
   if (back_.length && DAYS >= 3) { check('reliable', `Asks answered within a day after each failure (${askedSoon.length})`, pct(share(askedSoon, a => byAsk.has(a.id))), share(askedSoon, a => byAsk.has(a.id)) >= .7); check('reliable', 'New faces from an hour after each failure, on average', (faces.reduce((a, b) => a + b, 0) / Math.max(1, faces.length)).toFixed(1), faces.reduce((a, b) => a + b, 0) / Math.max(1, faces.length) >= 3.5); }
   out.reliable.push({ what: 'Share of the time judged separately, around failures', value: pct(Math.min(1, outages.length * 29 * H / (DAYS * DAY))), ok: true });
-  check('reliable', `Waves answered (${calm.length} sent)`, pct(share(waits, w => w !== undefined)), share(waits, w => w !== undefined) >= .75); check('reliable', 'Usual wait for a wave back', hrs(mid(waits.filter(w => w !== undefined))), mid(waits.filter(w => w !== undefined)) <= 45 * MIN);
+  check('reliable', `Waves answered (${calm.length} sent)`, pct(share(waits, w => w !== undefined)), share(waits, w => w !== undefined) >= .75); check('reliable', 'Usual wait for a wave back', hrs(mid(waits.filter(w => w !== undefined))), mid(waits.filter(w => w !== undefined)) <= MIN);
   const asked = log.asked.filter(a => !quiet(a.t) && a.t < END - DAY && !a.gone), got = asked.map(a => byAsk.get(a.id)), wait = asked.map((a, i) => got[i] && got[i].t - a.t).filter(w => w); check('reliable', `Asks answered within a day (${asked.length})`, pct(share(got, g => !!g)), share(got, g => !!g) === null && DAYS < 3 || share(got, g => !!g) >= .8); check('reliable', 'Usual wait for an answer', hrs(mid(wait)), !wait.length || mid(wait) <= 6 * H);
   const full = log.meadows.filter(m => !quiet(m.t) && m.t > T0 + 8 * H).map(m => m.n); check('reliable', 'New faces in a person\'s meadow: average and fewest', `${(full.reduce((a, b) => a + b, 0) / full.length).toFixed(1)}, ${Math.min(...full)}`, full.reduce((a, b) => a + b, 0) / full.length >= 4 && Math.min(...full) >= 1);
   const gap = [...log.turns.values()].map(l => l.gap); check('reliable', 'Longest any resident went without looking', hrs(Math.max(...gap)), Math.max(...gap) <= 16 * H); const last = [...residents.values()].filter(a => END - (log.turns.get(a.n)?.last ?? 0) > 14 * H && a.at < END - H).length + [...log.turns.values()].filter(l => END - l.last > 16 * H).length; if (!off) check('reliable', 'Residents that had stopped by the end', last, last === 0);

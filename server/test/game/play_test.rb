@@ -9,36 +9,26 @@ class PlayTest < ActiveSupport::TestCase
     refused(:already_started) { Play.new(p).start(offered(p)) }
   end
 
-  test "the guide gives a second creature, once, then is gone (ONB-002, ONB-010)" do
-    p = player
-    refused(:no_guide) { Play.new(p).guide_egg }
+  test "a resident waves at a new player, and the first friend brings the second creature (ONB-002, ONB-010)" do
+    p, r = player, player
+    r.update!(resident_number: 1, last_wild_on: Date.current)
+    creature(r, place: "walk", walk_order: 0)
     first, = Play.new(p).start(offered(p))
-    guide = p.reload.guide
-    assert guide.owner_id.nil? && guide.genus == first.genus && guide.species != first.species && !guide.related?(first)
-    second = perform_enqueued_jobs { Play.new(p).guide_egg }
-    assert second.hatched? && second.place == "walk" && second.generation == 1 && second.related?(first)
-    slot = Genetics::HEIRLOOMS.map(&:first).find { |s| first.slots[s].uniq.size == 1 && Genetics::HEIRLOOMS.include?([ s, first.slots[s][0] ]) }
-    assert second.slots[slot].include?(first.slots[slot][0]) || second.mutated.any?
-    assert_equal [ 2, nil, 1 ], [ p.creatures.count, p.reload.guide_id, first.reload.descendants ]
-    assert_not first.cooling?
-    assert_empty View.new(p).world[:friends]
-    refused(:no_guide) { Play.new(p).guide_egg }
+    assert_equal [ [ r.id, p.id ] ], Wave.live.pluck(:from_id, :to_id)
+    assert_equal [ r.id ], View.new(p).world[:waves].map { |w| w[:id] }
+    assert Play.new(p).wave(r.id)[:friend]
+    second = p.creatures.where.not(id: first.id).sole
+    assert second.hatched? && second.place == "walk" && second.generation.zero?
+    assert_equal [ first.id, second.id ], p.creatures.where(place: "walk").order(:walk_order).ids
+    assert_not first.reload.cooling?
   end
 
-  test "a first friend can breed with a new player right away (ONB-002)" do
-    a, b, circle, x, y = shared_circle
-    Play.new(a).start(offered(a))
-    second = Play.new(a.reload).guide_egg
-    y.update!(genus: second.genus, species: second.species)
-    Play.new(a).move(second.id, "circle", circle_id: circle.id)
-    assert Play.new(a).ask("breed", second.id, y.id)
-  end
-
-  test "erasing works while the guide is still around (REL-003)" do
+  test "a new player starts fine with nobody around, and residents aren't greeted (ONB-010)" do
     p = player
-    Play.new(p).start(offered(p))
-    Play.new(p.reload).erase
-    assert_not Player.exists?(p.id)
+    assert_equal 1, Play.new(p).start(offered(p)).size
+    other = player.tap { |x| x.update!(resident_number: 1) }
+    Play.new(other).start(offered(other))
+    assert_empty Wave.all
   end
 
   test "friends are made by a fresh code, and never by an old or your own one (ENC-004, ENC-008)" do
@@ -58,7 +48,7 @@ class PlayTest < ActiveSupport::TestCase
     creature(old, species: "Glimpy", hatches_at: 1.minute.from_now); creature(old, species: "Ogglet", opened: false)
     befriend(old, pal)
     egg, = eggs = befriend(old, fresh)[:eggs]
-    assert_equal [ [ fresh.id, "Snozzle", 0, "home", false ] ], eggs.map { |e| [ e.owner_id, e.species, e.generation, e.place, e.opened ] }
+    assert_equal [ [ fresh.id, "Snozzle", 0, "walk", false ] ], eggs.map { |e| [ e.owner_id, e.species, e.generation, e.place, e.opened ] }
     assert egg.hatched? && old.creatures.none? { |c| c.related?(egg) }
     assert_empty befriend(pal, fresh)[:eggs], "once per player"
     Play.new(fresh).unfriend(old.id)
@@ -154,21 +144,6 @@ class PlayTest < ActiveSupport::TestCase
     assert_equal "open", r.reload.status
     Play.new(b).revoke(r.id)
     assert_equal "revoked", r.reload.status
-  end
-
-  test "the first egg and the guide look nothing alike, and neither does the second egg (GEN-019, GEN-020)" do
-    20.times do
-      me = player
-      play = Play.new(me)
-      mine = play.start(play.first_eggs.first.genus).first
-      guide = me.reload.guide
-      a, b = [ mine, guide ].map { |c| Genetics.looks(c.slots, c.species) }
-      assert a.zip(b).none? { |x, y| x == y }
-      assert_equal [ 2, 2 ], [ mine.version, guide.version ]
-      assert_equal guide.slots, Genetics.varied(guide.seed)
-      c = play.guide_egg
-      [ a, b ].each { |p| assert_not Genetics.alike?(Genetics.looks(c.slots, c.species), p, true) }
-    end
   end
 
   test "breeding gives each player their own egg and follows every rule (BRD-001 to BRD-011, CIR-034)" do
@@ -337,8 +312,6 @@ class ReviewTest < ActiveSupport::TestCase
     assert_not first.as_mine[:opened]
     Play.new(a).open(first.id)
     assert first.reload.as_mine[:opened]
-    child = Play.new(a.reload).guide_egg
-    assert_not child.opened
     assert_not_includes first.as_seen.keys, :opened
     raw = creature(a, hatches_at: 5.minutes.from_now)
     assert_equal "not_hatched", assert_raises(Refused) { Play.new(a).open(raw.id) }.code.to_s

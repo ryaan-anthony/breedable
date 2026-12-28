@@ -27,7 +27,6 @@ class Person {
     let me; if (!this.id) { me = await this.api('POST', 'players', { key: this.key }); this.id = me.me.id; this.joined = t; this.log.people.set(this.id, this); }
     me = await this.api('GET', 'me');
     if (!me.me.started) { const { eggs } = await this.api('GET', 'me/eggs'); await this.api('POST', 'me/start', { genus: eggs[Math.floor(this.random() * eggs.length)].genus }); return t + 2 * MIN; }
-    if (me.me.guide) { await this.api('POST', 'me/guide_egg'); return t + 2 * MIN; }
     if (!this.left) this.left = 3; this.left--;
     for (const c of me.creatures) if (c.hatched && c.opened === false) await this.try('POST', `creatures/${c.id}/open`);
     const { people } = await this.api('GET', 'meadow'), seen = new Set([...me.waves, ...me.requests.filter(r => !r.mine).map(r => r.from), ...me.invites.map(i => i.from)].map(p => p.id)); this.log.meadows.push({ t, n: people.filter(p => p.place === 'meadow' && !p.friend).length, all: people.length, first: age < DAY, h: this.id });

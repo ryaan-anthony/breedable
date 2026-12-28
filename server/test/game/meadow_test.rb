@@ -32,13 +32,11 @@ class MeadowTest < ActiveSupport::TestCase
     assert_equal 1, Visit.distinct.count(:host_id)
   end
 
-  test "someone who hasn't finished the lesson is in nobody's meadow (RES-012)" do
-    resident(guide: creature(player))
+  test "someone who hasn't hatched an egg yet is in nobody's meadow (RES-012)" do
     player.update!(resident_number: number)
     assert_empty meet(started)
     resident
     assert_empty meet(player), "and has nobody in theirs"
-    assert_empty meet(started.tap { |p| p.update!(guide: creature(player)) }), "not while the guide is teaching (ONB-011)"
   end
 
   test "a wave needs the same meadow, and waving back makes friends (ENC-003)" do

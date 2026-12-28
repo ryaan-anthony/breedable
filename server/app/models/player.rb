@@ -1,6 +1,6 @@
 class Player < ApplicationRecord
   has_many :creatures, foreign_key: :owner_id
-  belongs_to :guide, class_name: "Creature", optional: true
+  self.ignored_columns += [ "guide_id" ]   # nobody reads it since ONB-010 changed. The next migration can drop it
   has_many :memberships
   has_many :circles, through: :memberships
 

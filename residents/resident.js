@@ -20,15 +20,13 @@ class Resident {
     const t = this.now(), p = this.p, again = m => waking(p, t + m * MIN, this.random);
     if (this.met && !awake(p, t)) return again(0);
     let me = await this.api('GET', 'me');
-    if (!me.me.started) { const { eggs } = await this.api('GET', 'me/eggs'), l = eggs.map(e => e.genus); await this.try('started', 'POST', 'me/start', { genus: l.includes(p.loves) && this.chance(.6) ? p.loves : this.any(l) }); return t + this.rand(1, 4) * MIN; }
-    if (me.me.guide) { await this.try('second egg', 'POST', 'me/guide_egg'); this.met = true; return t + this.rand(1, 6) * MIN; }
+    if (!me.me.started) { const { eggs } = await this.api('GET', 'me/eggs'), l = eggs.map(e => e.genus); await this.try('started', 'POST', 'me/start', { genus: l.includes(p.loves) && this.chance(.6) ? p.loves : this.any(l) }); this.met = true; return t + this.rand(1, 4) * MIN; }
     if (!awake(p, t)) return again(0);   // a restart in the middle of its night doesn't wake it
     // After a restart it doesn't start over: the next visit is somewhere in the hours to come.
     if (!this.visit) this.visit = this.met ? t : t + this.random() * (nextVisit(p, t, this.random) - t); this.met = true;
 
     let soon = this.rand(...p.glance);
-    for (const r of me.requests) if (!r.mine) { const a = M.answer(r, p, this.real(), this.random); if (a.wait) soon = Math.min(soon, a.wait); else if (a !== 'later') await this.try(a === 'yes' ? `agreed to ${r.kind}` : 'said no', 'POST', `requests/${r.id}/${a === 'yes' ? 'accept' : 'decline'}`); }
-    for (const w of me.waves) if (this.chance(.92)) await this.try('waved back', 'POST', `players/${w.id}/wave`);
+    await this.reply(me);
 
     if (t >= this.visit) {
       await this.try('went exploring', 'PATCH', 'me/place', { place: this.chance(.45) ? this.any(['cave', 'lake', 'snow']) : 'meadow' }); this.until = t + this.rand(...p.stay) * MIN; this.visit = Math.max(this.until, nextVisit(p, t, this.random)); this.count('visits');
@@ -37,6 +35,13 @@ class Resident {
     }
     if (t < this.until) { await this.out(); return t + Math.min(soon, this.rand(1, 4)) * MIN; }
     return again(Math.min(soon, Math.max(1, (this.visit - t) / MIN)));
+  }
+
+  // Someone waved or asked for something. It answers at once, whatever it was doing and whatever the hour: nobody should stand there waiting (RES-019).
+  async reply(me) {
+    me ||= await this.api('GET', 'me');
+    for (const w of me.waves) await this.try('waved back', 'POST', `players/${w.id}/wave`);
+    for (const r of me.requests) if (!r.mine) { const yes = M.answer(r, this.p, this.random); await this.try(yes ? `agreed to ${r.kind}` : 'said no', 'POST', `requests/${r.id}/${yes ? 'accept' : 'decline'}`); }
   }
 
   // In the meadow: wave at some new faces.
