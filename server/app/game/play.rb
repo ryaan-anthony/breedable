@@ -120,6 +120,7 @@ class Play
       circle = my_circle(circle_id)
       refuse(:not_friends) unless @me.friend?(friend)
       refuse(:already_member) if friend.in_circle?(circle)
+      give_space(friend)
       @me.update!(asked_at: Time.current)
       Invite.create_or_find_by!(circle:, to: friend) { |i| i.from = @me }
     end
@@ -197,6 +198,7 @@ class Play
       Request.where(offered_id: ours.id, status: "open").where(expires_at: ..Time.current).update_all(status: "expired")
       refuse(:already_asking) if Request.where(offered_id: ours.id, status: "open").exists?
       wait_turn(owner.id) if kind == "breed"
+      give_space(owner)
       @me.update!(asked_at: Time.current)
       Request.create!(kind:, circle:, from: @me, to: owner, offered: ours, wanted: theirs, expires_at: REQUEST_LIFE.from_now)
     end
@@ -215,7 +217,7 @@ class Play
   end
 
   def revoke(id) = Request.live.where(id:, from_id: @me.id).update_all(status: "revoked")
-  def decline(id) = Request.live.where(id:, to_id: @me.id).update_all(status: "declined")
+  def decline(id) = Request.live.where(id:, to_id: @me.id).update_all(status: "declined", updated_at: Time.current)
 
   def accept(id)
     from = Request.live.find_by(id:, to_id: @me.id)&.from or refuse(:not_found)
@@ -269,6 +271,12 @@ class Play
       changed(was)
       settle(was, @me, leave:) if was
     end
+  end
+
+  # Only friends are told which place someone is in (ENC-039).
+  def go(place)
+    refuse(:not_found) unless [ "meadow", *Meadow::HAUNTS ].include?(place)
+    @me.update_columns(place:)
   end
 
   # Erases the player. Creatures stay in family histories as released (REL-003).
@@ -347,6 +355,19 @@ class Play
 
   # One they've already met, if they can, so the egg doesn't spoil a hatching.
   def like(friend) = friend.creatures.select(&:hatched?).then { |l| l.select(&:opened).presence || l }.sample(random: SecureRandom)
+
+  LEFT_LYING = 3              # unanswered, and residents leave that person be until they answer one, or a month passes (RES-018)
+
+  # Each resident paces itself, but only the server can see what all of them add up to: two asks or invitations in any day. It works the same whoever is asked, so it tells a resident nothing (RES-015).
+  def give_space(other)
+    return unless @me.resident?
+    refuse(:not_today) if other.reached_before && other.reached_before > 1.day.ago
+    theirs = Request.where(to: other, from_id: Player.residents.select(:id), created_at: 30.days.ago..)
+    answered = theirs.where(status: %w[accepted declined]).maximum(:updated_at) || 30.days.ago
+    lying = theirs.where(status: %w[open expired], created_at: answered..).count + Invite.where(to: other, from_id: Player.residents.select(:id), created_at: 30.days.ago..).count
+    refuse(:not_today) if lying >= LEFT_LYING
+    other.update_columns(reached_before: other.reached_at, reached_at: Time.current)
+  end
 
   def enter(circle, creature_id, invited_by_id)
     Membership.create_or_find_by!(circle:, player: @me) { |m| m.invited_by_id = invited_by_id }

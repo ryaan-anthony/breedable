@@ -138,4 +138,102 @@ class MeadowTest < ActiveSupport::TestCase
     Wave.delete_all
     travel_to(v.leaves_at + 1) { refused(:not_near) { Play.new(a).wave(r.id) } }
   end
+
+  test "each place to explore has its own residents, mostly the same ones, once the meadow has its visitors (ENC-039, RES-011)" do
+    a = started
+    all = Array.new(40) { resident }
+    seen = View.new(a).meadow[:people].group_by { |p| p[:place] }
+    assert_equal({ "meadow" => 6, "cave" => 3, "lake" => 3, "snow" => 3 }, seen.transform_values(&:size))
+    Meadow::HAUNTS.each_with_index { |h, i| assert seen[h].all? { |p| all.find { |r| r.id == p[:id] }.resident_number % 3 == i }, h }
+    assert_equal 15, Visit.distinct.count(:guest_id)
+    assert_equal seen, View.new(a).meadow[:people].group_by { |p| p[:place] }, "nobody hops around between looks"
+    w = seen["cave"].first[:id]
+    assert_equal({ friend: false }, Play.new(a).wave(w))
+  end
+
+  test "with few residents around, the meadow comes first and other players' meadows keep some to spare (ENC-039)" do
+    a = started
+    Array.new(14) { resident }
+    assert_equal({ "meadow" => 6 }, View.new(a).meadow[:people].map { |p| p[:place] }.tally)
+  end
+
+  test "friends see which place you are in while you play, and nobody else is told (ENC-031, ENC-039)" do
+    a, b = started, started
+    befriend(a, b)
+    Play.new(b).go("lake")
+    place = -> { View.new(a.reload).meadow[:people].find { |p| p[:id] == b.id }[:place] }
+    b.update!(seen_at: Time.current)
+    assert_equal "lake", place.()
+    b.update!(seen_at: 1.hour.ago)
+    assert_equal "meadow", place.()
+    refused(:not_found) { Play.new(b).go("nowhere") }
+    r = resident
+    b.update!(seen_at: Time.current)
+    Visit.create!(guest: r, host: b, leaves_at: 1.hour.from_now)
+    assert_equal [ "meadow" ], View.new(r).meadow[:people].map { |p| p[:place] }
+  end
+
+  test "when many play at once, every meadow gets its visitors before anyone lingers elsewhere (RES-011)" do
+    players = Array.new(10) { started }
+    Array.new(64) { resident }
+    players.each { |p| View.new(p).meadow }
+    counts = players.map { |p| View.new(p).meadow[:people].count { |q| q[:place] == "meadow" } }
+    assert_equal [ 6 ] * 10, counts
+    assert_equal Visit.count, Visit.distinct.count(:guest_id)
+  end
+
+  test "visitors are people you don't know yet (ENC-031)" do
+    a = started
+    all = Array.new(9) { resident }
+    all.first(4).each { |r| befriend(a, r) }
+    new_faces = View.new(a.reload).meadow[:people].reject { |p| p[:friend] }
+    assert_equal 5, new_faces.size
+  end
+
+  test "all residents together ask at most two things in any day of anyone (RES-018)" do
+    a = started
+    ask = -> { r = resident; befriend(a, r); Play.new(r).ask("trade", creature(r).id, creature(a).id) }
+    ask.()
+    travel 23.hours
+    ask.()
+    refused(:not_today) { ask.() }
+    b = started
+    befriend(a, b)
+    assert Play.new(b).ask("trade", creature(b).id, creature(a).id), "people can always ask"
+    travel 2.hours
+    assert ask.(), "the first was a day ago by now"
+    refused(:not_today) { ask.() }
+  end
+
+  test "residents leave alone whoever isn't answering them, asks and invitations together (RES-018)" do
+    a = started
+    ask = -> { r = resident; befriend(a, r); Play.new(r).ask("trade", creature(r).id, creature(a).id) }
+    invite = -> { r = resident; befriend(a, r); c = Circle.create!(name: "C#{number}"); Membership.create!(player: r, circle: c); Play.new(r).invite(c.id, a.id) }
+    [ ask, invite, ask ].each { |f| f.(); travel 25.hours }
+    refused(:not_today) { ask.() }
+    refused(:not_today) { invite.() }
+    b = started
+    befriend(a, b)
+    Play.new(a).decline(Play.new(b).ask("trade", creature(b).id, creature(a).id).id)
+    refused(:not_today) { ask.() } # answering a person says nothing about residents
+    travel 10.days
+    refused(:not_today) { ask.() }
+    travel 25.days
+    assert ask.(), "a month later they try again"
+  end
+
+  test "a no is an answer to residents, from the moment it's given (RES-018)" do
+    a = started
+    ask = -> { r = resident; befriend(a, r); Play.new(r).ask("trade", creature(r).id, creature(a).id) }
+    ask.()
+    travel 20.hours
+    second = ask.()
+    travel 5.hours
+    ask.()
+    travel 1.hour
+    assert_equal 1, Play.new(a).decline(second.id)
+    travel 25.hours
+    3.times { assert ask.(); travel 25.hours }
+    refused(:not_today) { ask.() }
+  end
 end

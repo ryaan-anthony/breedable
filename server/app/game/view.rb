@@ -24,10 +24,12 @@ class View
 
   def meadow
     friends = @me.friend_ids
-    all = Meadow.new(@me).people.to_a | Player.where(id: friends - @me.hidden_ids).order(Arel.sql("seen_at desc nulls last")).limit(PALS).to_a # friends are always there (ENC-031)
+    meadow = Meadow.new(@me)
+    all = meadow.people.to_a | Player.where(id: friends - @me.hidden_ids).order(Arel.sql("seen_at desc nulls last")).limit(PALS).to_a # friends are always there (ENC-031)
     walkers = Creature.where(owner_id: all.map(&:id), place: "walk").order(:walk_order).group_by(&:owner_id)
+    spots = meadow.spots
     sent, got = Wave.live.where(from: @me).pluck(:to_id), Wave.live.where(to: @me).pluck(:from_id)
-    { people: all.map { |p| person(p).merge(friend: friends.include?(p.id), **(friends.include?(p.id) ? { here: here?(p) } : {}), waved: got.include?(p.id), you_waved: sent.include?(p.id), showcase: (walkers[p.id] || []).map(&:as_seen)) } }
+    { people: all.map { |p| person(p).merge(friend: friends.include?(p.id), place: spots[p.id] || (friends.include?(p.id) && here?(p) ? p.place : "meadow"), **(friends.include?(p.id) ? { here: here?(p) } : {}), waved: got.include?(p.id), you_waved: sent.include?(p.id), showcase: (walkers[p.id] || []).map(&:as_seen)) } }
   end
 
   def brief(c) = { id: c.id, name: c.name, people: people[c.id].to_i, creatures: residents[c.id].to_i, changed_at: c.updated_at }

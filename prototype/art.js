@@ -65,6 +65,12 @@
     x.drawImage(tint(im, 4 + CREST.indexOf(see('crest')[0]), S, P), 0, 0);
     aura(x, see('aura')[0], S, 1); return c;
   }
+  // Just the eyes, glowing, for creatures you can't see yet.
+  async function eyes(g, S) {
+    const im = await sheet(g.species), { colors: P, size: s } = parts(g), L = cell(im[2], FACE.still, S), d = L.data, c = document.createElement('canvas'), t = document.createElement('canvas'); c.width = c.height = t.width = t.height = S; const x = c.getContext('2d');
+    for (let p = 0; p < d.length; p += 4) { const w = d[p + 1] / 255; for (let k = 0; k < 3; k++) d[p + k] = out[Math.min(2048, (P.iris[k] * .75 + .3) * 2048 | 0)]; d[p + 3] = w > .12 ? Math.min(255, w * 330) : 0; }
+    t.getContext('2d').putImageData(L, 0, 0); x.setTransform(s, 0, 0, s, S * (1 - s) / 2, S * (.93 - .9 * s)); x.shadowColor = `rgb(${P.iris.map(v => out[Math.min(2048, (v * .8 + .15) * 2048 | 0)]).join()})`; for (const b of [.11, .05, .02]) { x.shadowBlur = S * b; x.drawImage(t, 0, 0); } return c;
+  }
   async function egg(g, cracks, S) {
     const im = await sheet('Egg'), [a, b] = G.shown(g, 'color'), c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
     x.drawImage(tint(im, 0, S, { main: hex(COLOR[a][1]), pale: hex('#ffffff'), second: hex(b ? COLOR[b][0] : COLOR[a][0]), accent: [1, 1, 1], ink: [1, 1, 1], iris: [1, 1, 1] }), 0, 0);
@@ -111,7 +117,7 @@
   const tag = (key, cls, S, face, text) => `<canvas class="${cls}" data-art="${key}" data-face="${face}" width="${S}" height="${S}" role="img" aria-label="${text}"></canvas>`;
   root.Art = {
     a: w => (/^[AEIO]/.test(w) ? 'an ' : 'a ') + w, key: keyOf, draw, parts, aura, eggPic: egg,
-    GENERA: SPECIES, COLOR: Object.fromEntries(Object.entries(COLOR).map(([k, [m, p, s]]) => [k, [m, s, p]])), label,
+    GENERA: SPECIES, COLOR: Object.fromEntries(Object.entries(COLOR).map(([k, [m, p, s]]) => [k, [m, s, p]])), label, eyes,
     creature(g, o = {}) { if (g.egg) return this.egg(g); const k = keyOf(g); genomes.set(k, g); return tag(k, 'creature', o.still ? 200 : 400, o.face || 'still', label(g)); },
     egg(g, cracks = 0) { const k = 'egg' + G.shown(g, 'color').join('+'); genomes.set(k, g); return tag(k, 'egg', 400, cracks, 'Egg'); },
   };

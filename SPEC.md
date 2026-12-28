@@ -54,7 +54,7 @@ Order: see ROADMAP.md.
 - Lawyer review of specs/privacy.md and residents before launch. Does Bluetooth move earlier than M4?
 - Pending bonuses (ONB-008): which badges exist, and can any repeat? Suggestions only: first circle joined, first trade, first gift.
 - Crowds: notification limits per hour? How soon can someone wave again after no answer (ENC-003)? Room mode and room size cap?
-- Friend list cap? Meadow cap (ENC-009)? How many hours does a passing encounter stay (ENC-001)? Which other places, and how many (ENC-039)?
+- Friend list cap? Meadow cap (ENC-009)? How many hours does a passing encounter stay (ENC-001)?
 - Circles: multi-circle bonus (CIR-030), inviter rewards (CIR-027) and giver standing (CIR-028)?
 - Circles: vote-out quorum, cost, rejoin and abuse safeguards (CIR-029)?
 - Are quests (CIR-032) weekly, and how many people should one need? Playtest first.

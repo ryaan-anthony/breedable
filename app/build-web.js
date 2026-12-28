@@ -2,7 +2,7 @@
 // Gathers the game into www/ for the phone apps. Everything ships inside the app, fonts too, so nothing calls a third party (PRV-005).
 const fs = require('fs'), path = require('path'), at = (...p) => path.join(__dirname, ...p), root = (...p) => at('..', ...p), out = (...p) => at('www', ...p);
 fs.rmSync(out(), { recursive: true, force: true }); fs.mkdirSync(out('creatures'), { recursive: true }); fs.mkdirSync(out('fonts'));
-for (const f of ['world/world.js', 'world/look.js', 'world/nearby.js', 'world/live.js', 'world/dress.js', 'world/world.css', 'playtests/kit.js', 'playtests/style.css', 'prototype/genetics.js', 'prototype/art.js']) fs.copyFileSync(root(f), out(path.basename(f)));
+for (const f of ['world/world.js', 'world/look.js', 'world/nearby.js', 'world/live.js', 'world/places.js', 'world/dress.js', 'world/world.css', 'playtests/kit.js', 'playtests/style.css', 'prototype/genetics.js', 'prototype/art.js']) fs.copyFileSync(root(f), out(path.basename(f)));
 for (const f of fs.readdirSync(root('prototype/creatures'))) fs.copyFileSync(root('prototype/creatures', f), out('creatures', f));
 fs.copyFileSync(at('node_modules/qrcode-generator/dist/qrcode.js'), out('qrcode.js')); fs.copyFileSync(at('node_modules/jsqr/dist/jsQR.js'), out('jsQR.js'));
 fs.cpSync(root('prototype/model'), out('model'), { recursive: true });

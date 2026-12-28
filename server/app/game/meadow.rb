@@ -2,6 +2,9 @@
 # The server picks who visits, so a resident is never in two meadows at once (RES-011).
 class Meadow
   GUESTS = 6              # for a player
+  HAUNTS = %w[cave lake snow].freeze # the places to explore, each with its regulars (ENC-039)
+  LINGER = 3              # residents in each of a player's places
+  SPARE = 12              # kept free for other players' meadows before anyone lingers elsewhere
   COMPANY = 2             # for a resident with nobody to visit (RES-005)
   STAY = 12..50           # minutes
   GOODBYE = 2.minutes     # they leave the screen a little before they are gone, so a wave sent just then still gets there
@@ -23,34 +26,52 @@ class Meadow
     Player.where(id: ids).order(:id)
   end
 
+  # Where each of my visitors is. A resident only ever sees one meadow.
+  def spots = @me.resident? ? {} : Visit.where(host_id: @me.id).pluck(:guest_id, :place).to_h
+
   private
 
   ONE_AT_A_TIME = 7_310_011 # two meadows filling at once could each wait for the other's guests
 
   # Whoever is playing right now comes first, so a wave is often answered soon.
   def fill
-    limit = @me.resident? ? COMPANY : GUESTS
-    return if @me.last_wild_on.nil? || @me.guide_id || Visit.now.where(host_id: @me.id).count >= limit # Pip teaches first (ONB-011)
+    limits = @me.resident? ? { "meadow" => COMPANY } : { "meadow" => GUESTS, **HAUNTS.to_h { |h| [ h, LINGER ] } }
+    here = Visit.now.where(host_id: @me.id).group(:place).count
+    short = limits.select { |place, limit| here[place].to_i < limit }.keys
+    return if @me.last_wild_on.nil? || @me.guide_id || short.empty? # Pip teaches first (ONB-011)
+    return if (short & HAUNTS) == short && free("cave").count <= SPARE
     ApplicationRecord.transaction do
       @me.lock!
       ApplicationRecord.connection.execute("select pg_advisory_xact_lock(#{ONE_AT_A_TIME})")
       Visit.where(leaves_at: ..Time.current).delete_all
       next if Visit.exists?(guest_id: @me.id)
-      room = limit - Visit.where(host_id: @me.id).count
-      free.order(Arel.sql("(seen_at > now() - interval '10 minutes') desc nulls last, random()")).limit(room).lock("FOR UPDATE SKIP LOCKED").pluck(:id).each { |id| welcome(id) } if room > 0
+      here = Visit.where(host_id: @me.id).group(:place).count
+      limits.each do |place, limit|
+        room = limit - here[place].to_i
+        room = [ room, free(place).count - SPARE ].min if HAUNTS.include?(place)
+        free(place).order(Arel.sql(first_in(place))).limit(room).lock("FOR UPDATE SKIP LOCKED").pluck(:id).each { |id| welcome(id, place) } if room > 0
+      end
     end
   end
 
-  # Residents who can come over. A player comes first: a resident only keeping another resident company is free to leave.
-  def free
+  # A meadow takes whoever is playing now, and only then someone lingering in another player's cave. A place to explore has regulars: the same faces for the same player.
+  def first_in(place)
+    haunt = HAUNTS.index(place)
+    return ActiveRecord::Base.sanitize_sql([ "(resident_number % ? = ?) desc, md5(players.id::text || ?)", HAUNTS.size, haunt, @me.id ]) if haunt
+    ActiveRecord::Base.sanitize_sql([ "exists (select 1 from visits v where v.guest_id = players.id and v.place <> 'meadow'), (seen_at > ?) desc nulls last, random()", 10.minutes.ago ])
+  end
+
+  # Residents who can come over, never friends, who are around anyway (ENC-031). A player comes first: a resident only keeping another resident company is free to leave, and so is one lingering in a place when a meadow is short (RES-011).
+  def free(place)
     busy = Visit.joins(:host)
     busy = busy.where(players: { resident_number: nil }) unless @me.resident?
-    all = Player.residents.where(guide_id: nil).where.not(last_wild_on: nil).where.not(id: [ @me.id, *@me.hidden_ids ]).where.not(id: busy.select(:guest_id))
+    busy = busy.where(place: "meadow").or(busy.where(host_id: @me.id)) if place == "meadow" && !@me.resident?
+    all = Player.residents.where(guide_id: nil).where.not(last_wild_on: nil).where.not(id: [ @me.id, *@me.hidden_ids, *@me.friend_ids ]).where.not(id: busy.select(:guest_id))
     @me.resident? ? all.where.not(id: Visit.select(:host_id)) : all
   end
 
-  def welcome(id)
+  def welcome(id, place)
     Visit.where(guest_id: id).or(Visit.where(host_id: id)).delete_all
-    Visit.create!(guest_id: id, host_id: @me.id, leaves_at: rand(STAY).minutes.from_now)
+    Visit.create!(guest_id: id, host_id: @me.id, place:, leaves_at: rand(STAY).minutes.from_now)
   end
 end
