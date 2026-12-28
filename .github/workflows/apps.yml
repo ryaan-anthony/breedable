@@ -18,6 +18,12 @@ jobs:
         with: { distribution: temurin, java-version: "21", cache: gradle }
       - run: npm ci && npm run sync
         working-directory: app
+      - name: The test builds' key
+        env: { KEY: "${{ secrets.ANDROID_TEST_KEY }}" }
+        run: |
+          [ -n "$KEY" ] || { echo "::warning::No ANDROID_TEST_KEY: this build can't be installed over another one"; exit 0; }
+          printf '%s' "$KEY" | base64 -d > "$RUNNER_TEMP/test.p12"
+          echo "TEST_KEYSTORE=$RUNNER_TEMP/test.p12" >> "$GITHUB_ENV"
       - run: for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && exit 0; sleep $((i * 45)); done; exit 1 # package sites sometimes refuse for a minute
         working-directory: app/android
       - uses: actions/upload-artifact@v4
