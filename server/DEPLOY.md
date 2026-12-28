@@ -60,10 +60,10 @@ The app plays on this server once it is built with its address. The address is i
 - Builds on GitHub: repo Settings → Secrets and variables → Actions → Variables → `SERVER_URL` = `https://` and your APP_HOST. The next build uses it.
 - Android updates that keep your creatures need every build signed with one key. Make it once on a Mac, and save what it copies as the repository **secret** `ANDROID_TEST_KEY`:
   ```
-  openssl req -x509 -newkey rsa:2048 -nodes -keyout k.pem -out c.pem -days 10000 -subj "/CN=Breedable test" &&
+  cd ~ && openssl req -x509 -newkey rsa:2048 -nodes -keyout k.pem -out c.pem -days 10000 -subj "/CN=Breedable test" &&
   openssl pkcs12 -export -inkey k.pem -in c.pem -name breedable -passout pass:breedable -out breedable-test.p12 &&
   base64 -i breedable-test.p12 | tr -d '\n' | pbcopy; rm -f k.pem c.pem
   ```
-  Keep `breedable-test.p12`. It is for test builds only, never for the store.
+  Keep `breedable-test.p12` (in your home folder) to yourself. It is for test builds only, never for the store. An app installed from before the key has to be removed once.
 - Builds on a Mac: `cd app && SERVER_URL=https://your.host npm run sync`, then run it in Xcode.
 - Without an address the app is the self-contained game with pretend people. Creatures from there don't carry over.
