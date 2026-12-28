@@ -12,7 +12,7 @@ Players run by the game, so the world is alive before and between real people. A
 - RES-015 Agreed: A resident can't tell a player from another resident. Nothing the server sends one says which is which.
 - RES-006 Agreed: They can wave, become friends, swap, make eggs, join a player's circle, and invite the player to theirs.
 - RES-007 Agreed: In the world they look, move and behave as a real player does. Whether and where a player can find out is RES-008.
-- RES-008 Agreed: A player can find out. Inspecting a resident's creature says "Lives in Breedable · Played by the game", and the guide says once that such folks exist (ONB-010). Nothing marks them in the meadow.
+- RES-008 Agreed: A player can find out. Inspecting a resident's creature says "Lives in Odd Acre · Played by the game", and the guide says once that such folks exist (ONB-010). Nothing marks them in the meadow.
 - RES-009 Proposed: Residents never use proximity, never claim to be near, and never ask a player for anything outside the game.
 - RES-010 Agreed: A resident can be the first friend of a player or of another resident, and has a first friend of their own (ONB-004). Their creatures follow the same odds as anyone's, so they can't flood the world with rares.
 - RES-011 Agreed: Their number grows with the number of real players, so a resident is never visiting two players' meadows at once (friends are always visible, ENC-031). 24, plus 8 for each player active that day, plus as many as any one of them has already met (friends, former friends, blocked), so there is someone new to meet. Up to 2,000 for now. Up to 6 the player doesn't know yet visit a meadow and 3 linger in each other place (ENC-039), mostly the same regulars. Meadows come first when there are few.

@@ -97,7 +97,7 @@ public class Safe: CAPPlugin, CAPBridgedPlugin {
     ]
     private let item: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
-        kSecAttrService as String: "breedable",
+        kSecAttrService as String: "oddacre",
         kSecAttrAccount as String: "key"
     ]
 

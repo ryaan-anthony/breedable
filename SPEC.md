@@ -1,4 +1,4 @@
-# Breedable spec
+# Odd Acre spec
 Index of the product. Details live in specs/. Requirement status: Proposed, Draft, Agreed, Locked or Deferred.
 
 ## Pitch

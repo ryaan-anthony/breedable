@@ -1,4 +1,4 @@
-package com.breedable.app;
+package com.oddacre.app;
 
 import android.Manifest;
 import android.bluetooth.BluetoothAdapter;

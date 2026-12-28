@@ -37,7 +37,7 @@ jobs:
     env: { IMAGE: "ghcr.io/ryaan-anthony/breedable-server:${{ github.sha }}" }
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -f server/Dockerfile --label service=breedable --label org.opencontainers.image.source=https://github.com/ryaan-anthony/breedable -t "$IMAGE" .
+      - run: docker build -f server/Dockerfile --label service=breedable --label org.opencontainers.image.source=https://github.com/${{ github.repository }} -t "$IMAGE" .
       - name: Start it as the server does, with an ordinary database user
         run: |
           docker network create game; KEY=$(openssl rand -hex 32)

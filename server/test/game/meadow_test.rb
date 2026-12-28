@@ -77,7 +77,7 @@ class MeadowTest < ActiveSupport::TestCase
     travel 25.hours do meet(a); Play.new(a).wave(r.id) end
   end
 
-  test "players can find out who lives in Breedable; residents are never told anything (RES-008, RES-015)" do
+  test "players can find out who lives in Odd Acre; residents are never told anything (RES-008, RES-015)" do
     a, r, s = started, resident, resident
     [ r, s ].each { |x| Friendship.create!(Pair.of(a.id, x.id)) }
     Friendship.create!(Pair.of(r.id, s.id))

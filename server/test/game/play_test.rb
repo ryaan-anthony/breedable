@@ -191,7 +191,7 @@ class PlayTest < ActiveSupport::TestCase
       assert_not Creature.order(:created_at).last.novel
       assert_in_delta 7.hours.from_now, x.reload.ready_at, 5
     end
-    z = creature(a, place: "circle", circle_id: circle.id, genus: "Bobbin", species: "Mimbo")
+    z = creature(a, place: "circle", circle_id: circle.id, genus: "Bobbin", species: "Moombo")
     refused(:different_family) { Play.new(a).ask("breed", z.id, creature(b, place: "circle", circle_id: circle.id).id) }
     Friendship.delete_all
     refused(:not_found) { Play.new(a).ask("breed", creature(a).id, creature(b).id) } # not friends: only inside the circle
