@@ -43,7 +43,8 @@ jobs:
         run: |
           for name in DEPLOY_HOST SSH_KEY KNOWN_HOSTS; do [ -n "${!name}" ] || { echo "::error::Set $name in the production environment"; exit 1; }; done
           umask 077; mkdir -p ~/.ssh; printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy; printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          getent ahosts "$DEPLOY_HOST" | awk '{ print "::add-mask::" $1 }' | sort -u   # its address stays out of the logs too
+          found=$(getent ahosts "$DEPLOY_HOST") || { echo "::error::The runner can't find DEPLOY_HOST by its name"; exit 1; }
+          awk '{ print "::add-mask::" $1 }' <<< "$found" | sort -u   # its address stays out of the logs too
           ssh-keygen -F "$DEPLOY_HOST" -f ~/.ssh/known_hosts > /dev/null || { echo "::error::DEPLOY_KNOWN_HOSTS has no line for DEPLOY_HOST. It should be all that ssh-keyscan prints for that exact name: lines like '<name> ssh-ed25519 AAAA...'"; exit 1; }
           printf 'Host *\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n' > ~/.ssh/config
           echo 'RESIDENTS_KEY="$RESIDENTS_KEY"' > ~/.ssh/settings   # bin/deploy wants a file; the values are already here
