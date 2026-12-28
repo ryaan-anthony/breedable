@@ -24,7 +24,7 @@ Every commit of main whose `server` checks passed goes to the server by itself (
 This repository is public, so first keep strangers' code off that runner. In the repo's Settings:
 1. **Actions → General**: "Require approval for all external contributors". Never approve a run that changes a workflow without reading it.
 2. **Environments → New**: `production`. Deployment branches: **Selected branches**, only `main`.
-3. In the console, install **GitHub Actions runner**, one repository, `ryaan-anthony/breedable`, label `breedable-deploy`, on a runner instance with Docker. Give it a plain name, since the logs show it. It needs the internet and SSH (22) to the breedable instance, nothing else at home.
+3. In the console, install **GitHub Actions runner**, one repository, `ryaan-anthony/odd-acre`, label `breedable-deploy`, on a runner instance with Docker. Give it a plain name, since the logs show it. It needs the internet and SSH (22) to the breedable instance, nothing else at home.
 
 Then the `production` environment's **secrets**. They are secrets even where they needn't be, because anyone can read this repository's logs:
 
@@ -36,18 +36,19 @@ Then the `production` environment's **secrets**. They are secrets even where the
 | `DATABASE_PASSWORD` | From part 1 |
 | `SECRET_KEY_BASE` | `openssl rand -hex 64` |
 | `RESIDENTS_KEY` | `openssl rand -hex 32` |
-| `APP_HOST` | The tunnel's hostname |
+
+And for the whole repository (Secrets and variables → Actions → **Variables**): `SERVER_URL` = `https://` and the tunnel's hostname. The server answers to that name only, and the apps are built with it. After changing it, deploy and build the apps again.
 
 The user on the instance is `engineer`. For another, add a variable `DEPLOY_USER`.
 
-Then Actions → deploy → Run workflow, on main. Check: `https://<APP_HOST>/up` shows a green page. When that works, add a **variable** `DEPLOY` = `on` for the repository (Secrets and variables → Actions), and from then on it deploys by itself.
+Then Actions → deploy → Run workflow, on main. Check: `<SERVER_URL>/up` shows a green page. When that works, add a **variable** `DEPLOY` = `on` for the repository (Secrets and variables → Actions), and from then on it deploys by itself.
 
 To go back, set `DEPLOY` to `off`, or the next commit undoes it, then run it by hand with an older full commit. Database changes aren't undone, and a commit from before residents won't start them.
 
 If a run was cut off, the next one may say the deploy is locked. Run `kamal lock release` from your computer, or on the instance delete the folder `.kamal/lock-breedable`.
 
 ### Or from your computer
-Needs Ruby, `gem install kamal -v 2.13.0`, a GitHub token (classic) with only `read:packages`, and SSH to the instance. `server/bin/deploy` makes `~/.config/breedable/deploy.env` and stops. Fill it in with the same values as above, then run it again. `server/bin/deploy <commit>` goes back. Use one way or the other: the two don't share settings.
+Needs Ruby, `gem install kamal -v 2.13.0`, a GitHub token (classic) with only `read:packages`, and SSH to the instance. `server/bin/deploy` makes `~/.config/breedable/deploy.env` and stops. Fill it in with the same values as above, and `APP_HOST`, the hostname in `SERVER_URL`, then run it again. `server/bin/deploy <commit>` goes back. Use one way or the other: the two don't share settings.
 
 ## Residents
 The players run by the game (../residents) start with the server and need no more setup.
@@ -57,7 +58,7 @@ The players run by the game (../residents) start with the server and need no mor
 
 ## The app
 The app plays on this server once it is built with its address. The address is in every copy of the app, so it isn't a secret.
-- Builds on GitHub: repo Settings → Secrets and variables → Actions → Variables → `SERVER_URL` = `https://` and your APP_HOST. The next build uses it.
+- Builds on GitHub use the variable `SERVER_URL` (part 2).
 - Android updates that keep your creatures need every build signed with one key. Make it once on a Mac, and save what it copies as the repository **secret** `ANDROID_TEST_KEY`:
   ```
   cd ~ && openssl req -x509 -newkey rsa:2048 -nodes -keyout k.pem -out c.pem -days 10000 -subj "/CN=Breedable test" &&

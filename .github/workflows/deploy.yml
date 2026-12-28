@@ -36,12 +36,14 @@ jobs:
           DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
           SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
           RESIDENTS_KEY: ${{ secrets.RESIDENTS_KEY }}
-          APP_HOST: ${{ secrets.APP_HOST }}
+          SERVER_URL: ${{ vars.SERVER_URL }}   # the same address the apps are built with
           DEPLOY_USER: ${{ vars.DEPLOY_USER || 'engineer' }}
           REGISTRY_USERNAME: ${{ github.actor }}
           KAMAL_REGISTRY_PASSWORD: ${{ github.token }}   # reads packages, and only while this runs
         run: |
           for name in DEPLOY_HOST SSH_KEY KNOWN_HOSTS; do [ -n "${!name}" ] || { echo "::error::Set $name in the production environment"; exit 1; }; done
+          SERVER_URL="${SERVER_URL%/}"; export APP_HOST="${SERVER_URL#https://}"
+          [[ "$SERVER_URL" == https://* && "$APP_HOST" =~ ^[a-z0-9.-]+$ ]] || { echo "::error::Set the repository variable SERVER_URL to https:// and the tunnel's hostname"; exit 1; }
           umask 077; mkdir -p ~/.ssh; printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy; printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           found=$(getent ahosts "$DEPLOY_HOST") || { echo "::error::The runner can't find DEPLOY_HOST by its name"; exit 1; }
           awk '{ print "::add-mask::" $1 }' <<< "$found" | sort -u   # its address stays out of the logs too
