@@ -1,5 +1,5 @@
 # AGENTS.md
-Rules for every agent on Breedable. Brevity is a requirement: say each thing once, in one place.
+Rules for every agent on Odd Acre. "Breedable" was its first name, and still is inside the server. Brevity is a requirement: say each thing once, in one place.
 
 ## Read order
 1. AGENTS.md

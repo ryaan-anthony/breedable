@@ -10,7 +10,7 @@ import wild, random, OpenEXR
 CELL, SPP = 400, 20
 CREST = dict(Tuft='tuft', Nubs='nubs', Feelers='bobbles', Curls='curl', Antlers='horns', Spire='unihorn', Plumes='fan')
 TAIL = dict(Stub='stub', Puff='ball', Fan='fan', Ribbon='curl', Lantern='lantern'); PATTERN = ['Spots', 'Stripes', 'Patches', 'Swirls', 'Rings', 'Stars']
-FIRST = dict(Glimpy='shy', Quizzle='sly', Lookalo='dreamy', Fivesy='startled', Flibbit='sly', Earlo='grumpy', Zuzzle='wink', Flopsom='grumpy', Snozzle='startled', Mooshi='shy', Mimbo='wink', Dorbit='dreamy')   # made first, with crests and tails placed by hand
+FIRST = dict(Glimpy='shy', Quizzle='sly', Lookalo='dreamy', Fivesy='startled', Flibbit='sly', Earlo='grumpy', Zuzzle='wink', Flopsom='grumpy', Snozzle='startled', Mooshi='shy', Moombo='wink', Dorbit='dreamy')   # made first, with crests and tails placed by hand
 CAST = dict(FIRST, Gubbly='dreamy', Pomplet='sly', Tibbit='grumpy', Wumby='giggle', Ogglet='worried', Triptik='sly', Squintle='squint',
     Bumbo='proud', Jiggit='dreamy', Tottle='wink', Rockabo='sleepy', Doddle='curious', Hobnob='startled', Squonkle='sleepy', Plomp='grumpy', Lollop='startled', Mellozo='dreamy', Drowzle='wink', Lazlump='sly', Cushby='proud',
     Aerobo='worried', Bobadrift='shy', Zephlo='wink', Nimbo='shy', Ooloo='proud', Fringle='worried', Coiffo='grumpy', Zazzy='wink', Twizzet='curious', Plumadoo='dreamy', Sproingo='startled', Frazzle='sleepy', Tasselin='shy', Crownlet='proud', Whiffy='curious',
@@ -148,7 +148,7 @@ def under(w, k):
 
 FY = {'ball': .74, 'egg': .6, 'pear': .47, 'loaf': .63, 'square': .64, 'lobes': .58, 'nut': .57, 'dome': .77, 'drop': .73, 'tall': .52, 'cone': .64, 'stack': .47, 'lean': .5, 'bell': .55}
 def order(name):
-    """What to make: a species in its own skin (Mimbo), its body in the skin of another in its family (Mimbo.shag), or bare for the phone to dress (Mimbo.body)."""
+    """What to make: a species in its own skin (Moombo), its body in the skin of another in its family (Moombo.shag), or bare for the phone to dress (Moombo.body)."""
     name, _, skin = name.partition('.'); i = H.ORDER.index(name); q = H.recipe(i); f = i // 10 * 10
     if skin and skin != 'body': q['skin'] = next(H.recipe(j)['skin'] for j in range(f, f + 10) if H.ORDER[j] in CAST and H.recipe(j)['skin'][0] == skin)
     return name, i, q, skin in ('', 'body') and name in FIRST
@@ -207,7 +207,7 @@ def sculpt(name):
         if fam == 'Bigtails': k_ = 1.12 if n == 'Stub' else .95; o_ = V((0, yb - .1, .45)); moved(lambda: whole(n, t), Matrix.Translation(o_ + V((-.12 if n == 'Stub' else -.3, 0, 0))) @ Matrix.Rotation(math.radians(24), 4, 'Z') @ Matrix.Diagonal((-k_, k_, k_, 1)) @ Matrix.Translation(-o_))   # on the other side, a little smaller (CAST-030)
         else: whole(n, t)
         tag('tail-' + n)
-    w.fit = (1., 0.) if first and name != 'Mimbo' else fit(w, .4 if fam == 'Drifters' else 0., fur); return w
+    w.fit = (1., 0.) if first and name != 'Moombo' else fit(w, .4 if fam == 'Drifters' else 0., fur); return w
 
 def fit(w, floor, fur):
     """How much smaller, and how much higher, a creature must be to stand on the ground with everything inside the picture."""

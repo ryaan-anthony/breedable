@@ -6,7 +6,7 @@ module Genetics
   SLOTS = JSON.parse(File.read(Rails.root.join("config/genes.json"))).freeze
   KEYS = SLOTS.keys.freeze
   SPECIES = {
-    "Bobbin" => %w[Snozzle Mooshi Mimbo Dorbit Gubbly Pomplet Tibbit Wumby],
+    "Bobbin" => %w[Snozzle Mooshi Moombo Dorbit Gubbly Pomplet Tibbit Wumby],
     "Peeper" => %w[Quizzle Glimpy Lookalo Fivesy Ogglet Triptik Squintle],
     "Earhand" => %w[Flibbit Earlo Zuzzle Flopsom],
     "Wobbler" => %w[Bumbo Jiggit Tottle Rockabo Doddle Hobnob],

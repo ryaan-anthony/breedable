@@ -2,7 +2,7 @@ const test = require('node:test'), assert = require('node:assert');
 const { persona, awake, nextVisit, eggsToday, theirDay, dayOf, PACES } = require('./persona.js'), M = require('./mind.js'), { Resident } = require('./resident.js'), G = require('../prototype/genetics.js');
 
 const DAY = 864e5, T = Date.UTC(2027, 0, 5, 18), folk = Array.from({ length: 2000 }, (_, i) => persona(i + 1));
-let n = 0; const creature = (o = {}) => { const g = G.wild('Bobbin', 'Mimbo', ++n); return { id: 'c' + n, genus: 'Bobbin', species: 'Mimbo', place: 'home', hatched: true, generation: 0, rarity: 1, hides: [], hatches_at: new Date(T - 9 * DAY).toISOString(), looks: Object.fromEntries(Object.keys(G.SLOTS).map(k => [k, G.shown(g, k)])), ...o }; };
+let n = 0; const creature = (o = {}) => { const g = G.wild('Bobbin', 'Moombo', ++n); return { id: 'c' + n, genus: 'Bobbin', species: 'Moombo', place: 'home', hatched: true, generation: 0, rarity: 1, hides: [], hatches_at: new Date(T - 9 * DAY).toISOString(), looks: Object.fromEntries(Object.keys(G.SLOTS).map(k => [k, G.shown(g, k)])), ...o }; };
 const world = (o = {}) => ({ me: { id: 'me', started: true }, creatures: [], friends: [], circles: [], invites: [], requests: [], waves: [], ...o });
 
 test('a resident is the same person every time, and they differ (RES-004, RES-016)', () => {

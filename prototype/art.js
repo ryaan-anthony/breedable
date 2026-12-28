@@ -3,7 +3,7 @@
 (function (root) {
   const G = root.Genetics, DIR = root.CREATURES || 'creatures/';
   const SPECIES = {   // sheet name = species name
-    Bobbin: ['Snozzle', 'Mooshi', 'Mimbo', 'Dorbit', 'Gubbly', 'Pomplet', 'Tibbit', 'Wumby'],
+    Bobbin: ['Snozzle', 'Mooshi', 'Moombo', 'Dorbit', 'Gubbly', 'Pomplet', 'Tibbit', 'Wumby'],
     Peeper: ['Quizzle', 'Glimpy', 'Lookalo', 'Fivesy', 'Ogglet', 'Triptik', 'Squintle'],
     Earhand: ['Flibbit', 'Earlo', 'Zuzzle', 'Flopsom'],
     Wobbler: ['Bumbo', 'Jiggit', 'Tottle', 'Rockabo', 'Doddle', 'Hobnob'],

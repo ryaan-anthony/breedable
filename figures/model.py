@@ -1,6 +1,6 @@
 """Saves the cast as real 3D models for Inspect (CRE-016, CRE-017).
 One file per species: body, moods, crests and tails as triangles, eyes as measurements, fur as a length on the skin, markings as points on the body. The phone draws the rest (world/look.js). OUT/raw keeps the plain version, OUT the packed one (pack.py).
-The phone puts the skin on (world/dress.js), so the game ships bare bodies: `Mimbo.body`. Plain `Mimbo` is the same creature with its skin sculpted, to compare with.
+The phone puts the skin on (world/dress.js), so the game ships bare bodies: `Moombo.body`. Plain `Moombo` is the same creature with its skin sculpted, to compare with.
 Run: python3 model.py OUT [species.body ...]"""
 import sys, os, json, time, struct; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import launch as L, pack

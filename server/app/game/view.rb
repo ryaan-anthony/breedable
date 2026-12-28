@@ -19,7 +19,7 @@ class View
       blocked: Block.where(player: @me).includes(:blocked).map { |b| person(b.blocked) } }
   end
 
-  # Players can find out who lives in Breedable (RES-008). Residents are never told who anyone is (RES-015).
+  # Players can find out who lives in Odd Acre (RES-008). Residents are never told who anyone is (RES-015).
   def person(p) = { id: p.id, name: p.name, **(p.resident? && !@me.resident? ? { lives_here: true } : {}) }
 
   def meadow

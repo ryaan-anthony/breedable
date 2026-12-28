@@ -27,7 +27,7 @@ jobs:
       - run: for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && exit 0; sleep $((i * 45)); done; exit 1 # package sites sometimes refuse for a minute
         working-directory: app/android
       - uses: actions/upload-artifact@v4
-        with: { name: breedable-android, path: app/android/app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: odd-acre-android, path: app/android/app/build/outputs/apk/debug/app-debug.apk }
   ios:
     runs-on: macos-26-intel # the Apple silicon ones never came free
     steps:
@@ -39,7 +39,7 @@ jobs:
       - run: xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
         shell: bash -eo pipefail {0}
         working-directory: app/ios/App
-      - run: ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/App.app breedable-simulator.zip
+      - run: ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/App.app odd-acre-simulator.zip
         working-directory: app/ios/App
       - uses: actions/upload-artifact@v4
-        with: { name: breedable-iphone-simulator, path: app/ios/App/breedable-simulator.zip }
+        with: { name: odd-acre-iphone-simulator, path: app/ios/App/odd-acre-simulator.zip }

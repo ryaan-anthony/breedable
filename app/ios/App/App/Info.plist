@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Breedable</string>
+        <string>Odd Acre</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,7 +25,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Scan a friend's code to become friends. Nothing is recorded.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Meet creatures from people near you. They can meet yours too. Breedable never asks where you are.</string>
+	<string>Meet creatures from people near you. They can meet yours too. Odd Acre never asks where you are.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

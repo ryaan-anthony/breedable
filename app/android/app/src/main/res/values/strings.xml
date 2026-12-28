@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Breedable</string>
-    <string name="title_activity_main">Breedable</string>
-    <string name="package_name">com.breedable.app</string>
-    <string name="custom_url_scheme">com.breedable.app</string>
+    <string name="app_name">Odd Acre</string>
+    <string name="title_activity_main">Odd Acre</string>
+    <string name="package_name">com.oddacre.app</string>
+    <string name="custom_url_scheme">com.oddacre.app</string>
 </resources>

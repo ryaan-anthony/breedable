@@ -1,7 +1,7 @@
 // The real thing: the same meadow, played with the server. Without a server address the game stays the self-contained one for trying things out.
 // The server decides everything that matters (TEC-002). This file asks it, copies the answer into the game, and says what went wrong in plain words.
 self.Live = (() => {
-  const HOST = (self.SERVER || '').replace(/\/$/, ''), KEY = 'breedable-key', native = async (m, o = {}) => (await self.Capacitor.nativePromise('Safe', m, o)).value ?? null, phone = () => self.Capacitor?.isNativePlatform?.() && self.Capacitor.nativePromise;
+  const HOST = (self.SERVER || '').replace(/\/$/, ''), KEY = 'oddacre-key', native = async (m, o = {}) => (await self.Capacitor.nativePromise('Safe', m, o)).value ?? null, phone = () => self.Capacitor?.isNativePlatform?.() && self.Capacitor.nativePromise;
   const SAY = { offline: 'No connection. Try again in a moment', slow_down: 'Too fast! Try again in a moment', try_again: 'Someone was quicker. Try again', resting: 'One of them needs a rest first', related: 'They\'re too close family', different_family: 'They need to be the same family', not_hatched: 'That one is still waiting to hatch', heirloom: 'Your first one always stays yours', last_walker: 'Keep one with you', too_soon: 'You asked not long ago. Try again later', not_today: 'Not today', already_asking: 'That one is already in an offer', already_member: 'They\'re already in that circle', already_friends: 'You\'re already friends', waved_already: 'You waved already. Give them time', not_near: 'They\'ve wandered off', code_expired: 'That code is too old. Ask for a new one', own_code: 'That\'s your own code', name_expired: 'Pick a name again', not_friends: 'You need to be friends first', changed: 'Something changed. Have another look', not_found: 'It\'s not there anymore' };
   let key = null, timer = null, tapped = '', chosen = () => ''; self.document?.addEventListener('click', e => { tapped = (e.target.closest?.('[data-a]')?.dataset.a || '') + chosen(); }, true);
   // The key is the player. It stays in the phone's own safe place, never in a link or a log (PRV-001). If it can't be read right now, wait; never make a second player.
@@ -138,7 +138,7 @@ self.Live = (() => {
     };
 
     /* Codes: yours changes all the time, so an old picture of it is worth nothing (ENC-008). */
-    const PRE = 'breedable:';
+    const PRE = 'oddacre:';
     async function offer() {
       let until = 0; const n_ = ++codes; while (X.sheet?.k === 'code' && n_ === codes) { if (Date.now() > until) try { const { code, seconds } = await call('POST', 'code', X.here.sid ? { circle_id: X.here.sid } : undefined), q = qrcode(0, 'L'); q.addData(PRE + code); q.make(); const n = q.getModuleCount(); let d = ''; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) d += `M${j} ${i}h1v1h-1z`; if (X.sheet?.k !== 'code') return; X.sheet.svg = `<svg viewBox="-3 -3 ${n + 6} ${n + 6}" shape-rendering="crispEdges" aria-label="Your code" role="img"><path d="${d}" fill="#221842"/></svg>`; X.show(X.sheet); until = Date.now() + (seconds - 8) * 1e3; } catch { until = Date.now() + 3e3; } await new Promise(r => setTimeout(r, 1500)); if (X.sheet?.k === 'code') await pull(); }
     }
@@ -149,9 +149,9 @@ self.Live = (() => {
     }
     async function look() {
       let stream; const el = () => document.querySelector('#sheet video'), say = s => { const p = document.querySelector('#sheet .scan p'); if (p) p.textContent = s; }, here = () => X.sheet?.k === 'scan';
-      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } }); } catch { if (here()) say('Breedable can\'t use the camera. You can turn it on in your phone\'s settings, or let them scan yours.'); return; }
+      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } }); } catch { if (here()) say('Odd Acre can\'t use the camera. You can turn it on in your phone\'s settings, or let them scan yours.'); return; }
       try { const v = el(); if (!here() || !v) return; v.srcObject = stream; await v.play(); const cv = document.createElement('canvas'), x = cv.getContext('2d', { willReadFrequently: true }); let bad = '';
-        while (here() && v.isConnected) { await new Promise(r => setTimeout(r, 160)); if (!v.videoWidth || document.hidden) continue; const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)); cv.width = v.videoWidth * k; cv.height = v.videoHeight * k; x.drawImage(v, 0, 0, cv.width, cv.height); const q = jsQR(x.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' })?.data; if (!q || q === bad) continue; if (!q.startsWith(PRE)) { bad = q; say('That isn\'t a Breedable code'); continue; }
+        while (here() && v.isConnected) { await new Promise(r => setTimeout(r, 160)); if (!v.videoWidth || document.hidden) continue; const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)); cv.width = v.videoWidth * k; cv.height = v.videoHeight * k; x.drawImage(v, 0, 0, cv.width, cv.height); const q = jsQR(x.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' })?.data; if (!q || q === bad) continue; if (!q.startsWith(PRE)) { bad = q; say('That isn\'t an Odd Acre code'); continue; }
           const r = await act(() => call('POST', 'code/scan', { code: q.slice(PRE.length) })); if (!r) { await new Promise(r => setTimeout(r, 2500)); continue; } X.show(null); land(r); if (X.step === 'code') X.next('near'); } } finally { stream.getTracks().forEach(t => t.stop()); }
     }
 

@@ -1,8 +1,8 @@
 """Writes data/creatures/cast.yml from the recipes in whims.py and Ryan's picks. Run: python3 export_cast.py"""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import whims as H, yaml, collections
-LIKED = "Mimbo Gubbly Tibbit Pomplet Snozzle Wumby Dorbit Mooshi Flibbit Earlo Zuzzle Flopsom Ogglet Triptik Glimpy Quizzle Lookalo Fivesy Squintle Bumbo Jiggit Tottle Rockabo Doddle Hobnob Squonkle Plomp Lollop Mellozo Drowzle Lazlump Cushby Aerobo Bobadrift Zephlo Nimbo Ooloo Fringle Coiffo Twizzet Zazzy Plumadoo Sproingo Frazzle Tasselin Crownlet Whiffy Gnashley Chompadoo Smirkle Beamo Toofus Gigglesnap Grumbo Teeheelo Blabbit Quorb Zibzab Wonkle Jumbix Oddsworth Glonk Swooshi Trailo Curlywig Taffeta Dragonfluff Swishkin Whirly Flickabee Tombolo".split()
-DESIGN = "Trailo Tombolo Curlywig Glonk Jumbix Wonkle Blabbit Teeheelo Grumbo Mooshi Dorbit Snozzle Mimbo Flibbit Zuzzle Earlo Triptik Glimpy Quizzle Lookalo Fivesy Jiggit Bumbo".split()
+LIKED = "Moombo Gubbly Tibbit Pomplet Snozzle Wumby Dorbit Mooshi Flibbit Earlo Zuzzle Flopsom Ogglet Triptik Glimpy Quizzle Lookalo Fivesy Squintle Bumbo Jiggit Tottle Rockabo Doddle Hobnob Squonkle Plomp Lollop Mellozo Drowzle Lazlump Cushby Aerobo Bobadrift Zephlo Nimbo Ooloo Fringle Coiffo Twizzet Zazzy Plumadoo Sproingo Frazzle Tasselin Crownlet Whiffy Gnashley Chompadoo Smirkle Beamo Toofus Gigglesnap Grumbo Teeheelo Blabbit Quorb Zibzab Wonkle Jumbix Oddsworth Glonk Swooshi Trailo Curlywig Taffeta Dragonfluff Swishkin Whirly Flickabee Tombolo".split()
+DESIGN = "Trailo Tombolo Curlywig Glonk Jumbix Wonkle Blabbit Teeheelo Grumbo Mooshi Dorbit Snozzle Moombo Flibbit Zuzzle Earlo Triptik Glimpy Quizzle Lookalo Fivesy Jiggit Bumbo".split()
 SKIN = "Frazzle Trailo Flickabee Whirly Curlywig Glonk Wonkle Blabbit Grumbo Mooshi Snozzle Pomplet Flibbit Zuzzle Earlo Glimpy Quizzle Lookalo Fivesy Bumbo".split()
 def entry(n):
     i = H.ORDER.index(n); q = H.recipe(i); fam = H.FAM[i // 10]
