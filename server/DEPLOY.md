@@ -29,7 +29,7 @@ Then the `production` environment's **secrets**. They are secrets even where the
 | Secret | What |
 |---|---|
 | `DEPLOY_HOST` | The instance's full private name |
-| `DEPLOY_KNOWN_HOSTS` | What `ssh-keyscan <that name>` prints, without `-H`, from a computer you trust |
+| `DEPLOY_KNOWN_HOSTS` | All that `ssh-keyscan <that name>` prints: lines like `<that name> ssh-ed25519 AAAA...`. Not a fingerprint |
 | `DEPLOY_SSH_KEY` | A new private key, only for this: `ssh-keygen -t ed25519 -N '' -f breedable-deploy`. Its `.pub` line goes in the instance's `~/.ssh/authorized_keys` |
 | `DATABASE_PASSWORD` | From part 1 |
 | `SECRET_KEY_BASE` | `openssl rand -hex 64` |
