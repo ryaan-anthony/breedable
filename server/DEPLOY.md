@@ -1,5 +1,5 @@
 # Putting the server on a machine
-The server is two containers, the game and its residents, beside a Postgres container on one instance, made with the op-works console. A Cloudflare tunnel on the same instance gives it a public address, so no port is open to the internet.
+The server is two containers, the game and its residents, beside a Postgres container on one instance, made with the op-works console. A Cloudflare tunnel gives it a public address, so no port is open to the internet.
 
 ## 1. In the console
 1. **Tenant**: create `breedable`, posture **Public** (web access out is built in; nothing comes in).
@@ -11,8 +11,10 @@ The server is two containers, the game and its residents, beside a Postgres cont
    - Kamal network `kamal`, subnet `172.30.11.0/24`. Without these two the server can't find the database.
    - Data directory on `data`. This can't be changed later.
    - Backups: pg_dump, daily, database `breedable_production`. Needs the Backup bucket integration. Later, in the PostgreSQL tab's backup settings, count the tables `players, creatures`.
-5. **Access** tab of the tenant: outbound to the alias `Cloudflare`, port 7844, once for TCP and once for UDP. Apply before the tunnel.
-6. **Cloudflare Tunnel** on the instance, name `breedable`. Add a route: a hostname, instance `breedable`, port `80`, origin **HTTP**.
+5. **Cloudflare Tunnel**, either:
+   - on an instance of another tenant that already has one: add the route there (a hostname, instance `breedable`, port `80`, origin **HTTP**). Then let it in: on the breedable instance's **Network** card, expose port 80 as `http`. On the breedable tenant's **Access** tab, add an inbound rule from that tenant to it. Without the rule the address answers 502. This stretch is plain HTTP inside the home network, so encrypt it or use the other way before the game is public.
+   - or on the breedable instance: on the tenant's **Access** tab allow outbound to the alias `Cloudflare`, port 7844, for TCP and for UDP. Then install the tunnel and add the same route.
+
    The hostname can't be `breedable`: the instance already has that DNS record. Use `breedable-api`, for example.
    Don't put Cloudflare Access in front of it: phones can't sign in there.
 
@@ -56,5 +58,12 @@ The players run by the game (../residents) start with the server and need no mor
 ## The app
 The app plays on this server once it is built with its address. The address is in every copy of the app, so it isn't a secret.
 - Builds on GitHub: repo Settings → Secrets and variables → Actions → Variables → `SERVER_URL` = `https://` and your APP_HOST. The next build uses it.
+- Android updates that keep your creatures need every build signed with one key. Make it once on a Mac, and save what it copies as the repository **secret** `ANDROID_TEST_KEY`:
+  ```
+  openssl req -x509 -newkey rsa:2048 -nodes -keyout k.pem -out c.pem -days 10000 -subj "/CN=Breedable test" &&
+  openssl pkcs12 -export -inkey k.pem -in c.pem -name breedable -passout pass:breedable -out breedable-test.p12 &&
+  base64 -i breedable-test.p12 | tr -d '\n' | pbcopy; rm -f k.pem c.pem
+  ```
+  Keep `breedable-test.p12`. It is for test builds only, never for the store.
 - Builds on a Mac: `cd app && SERVER_URL=https://your.host npm run sync`, then run it in Xcode.
 - Without an address the app is the self-contained game with pretend people. Creatures from there don't carry over.

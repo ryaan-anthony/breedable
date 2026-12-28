@@ -39,7 +39,7 @@ servers:
       clear: { SERVER_URL: "http://breedable-server:3000" }
       secret: [ RESIDENTS_KEY ]
 
-# Plain HTTP on purpose: the Cloudflare tunnel runs on this same instance, so nothing unencrypted leaves it.
+# Plain HTTP: the Cloudflare tunnel is on this instance or, while testing, on another one inside the home network (DEPLOY.md).
 proxy:
   host: <%= need.("APP_HOST").to_json %>
   app_port: 3000
