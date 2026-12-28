@@ -146,3 +146,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-27: Commits of main whose server checks passed deploy from GitHub, on a self-hosted runner that reaches the server's private address. Before, only from Ryan's computer. Who: Ryan (the runner and host), Claude (the rest). Why: TBD (Ryan).
 - 2026-12-28: Players know the game as Odd Acre, and home is "Your acre". The app's ID is `com.oddacre.app`. "Breedable" stays inside the server. Who: Ryan picked the name, Claude the rest. Why: "breedable" is sexual slang online, wrong for a game children play, and nobody had the app yet.
 - 2026-12-28: The species Mimbo is now Moombo (CAST-002). Who: Claude, with Ryan's yes. Why: "mimbo" is slang too.
+- 2026-12-28: The app icon and opening screen are a hatching egg with a Moombo in it. Who: Ryan. Why: TBD (Ryan).
