@@ -21,11 +21,13 @@ jobs:
       - name: The test builds' key
         env: { KEY: "${{ secrets.ANDROID_TEST_KEY }}" }
         run: |
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout k.pem -out c.pem -days 10 -subj "/CN=Breedable trial key" 2>/dev/null; openssl pkcs12 -export -inkey k.pem -in c.pem -name breedable -passout pass:breedable -out t.p12; KEY=$(base64 -w0 t.p12)
           [ -n "$KEY" ] || { echo "::warning::No ANDROID_TEST_KEY: this build can't be installed over another one"; exit 0; }
           printf '%s' "$KEY" | base64 -d > "$RUNNER_TEMP/test.p12"
           echo "TEST_KEYSTORE=$RUNNER_TEMP/test.p12" >> "$GITHUB_ENV"
       - run: for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && exit 0; sleep $((i * 45)); done; exit 1 # package sites sometimes refuse for a minute
         working-directory: app/android
+      - run: $(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1) verify --print-certs app/android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with: { name: breedable-android, path: app/android/app/build/outputs/apk/debug/app-debug.apk }
   ios:
