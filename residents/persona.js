@@ -2,7 +2,7 @@
 const G = require('../prototype/genetics.js');
 
 const GENERA = ['Bobbin', 'Peeper', 'Earhand', 'Wobbler', 'Loafer', 'Drifter', 'Topknot', 'Grinner', 'Oddlet', 'Bigtail'], RARE = Object.entries(G.SLOTS).flatMap(([slot, s]) => s.alleles.filter(a => a[1] >= 2).map(a => ({ slot, name: a[0] })));
-// Casual players (RES-017). visits: a day. stay, glance: minutes. eggs: the most it sets out to make in a day. fuzzy: how little it plans who to pair.
+// Casual players (RES-017). visits: a day. stay, glance: minutes. eggs: the most it sets out to make in a day. fuzzy: how little it plans who to pick.
 const PACES = [
   { kind: 'casual', share: .55, visits: [1, 3], stay: [3, 10], glance: [15, 60], eggs: [0, 1], fuzzy: 14 },
   { kind: 'regular', share: .35, visits: [3, 5], stay: [5, 15], glance: [6, 30], eggs: [0, 2], fuzzy: 8 },

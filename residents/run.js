@@ -26,8 +26,8 @@ const heard = new Map();
 async function listen() {
   for (;;) {
     try {
-      const { waves, asks } = await call(null, 'GET', 'residents/waiting'), t = Date.now(); for (const [k, at] of heard) if (t - at > 30 * 3600e3) heard.delete(k);
-      for (const [l, lo, hi] of [[waves, 1, 4], [asks, 8, 40]]) for (const [n, k] of l) if (!heard.has(k)) { const q = all.find(q => q.n === n); if (!q) continue; heard.set(k, t); setTimeout(() => q.r.reply().catch(e => { heard.delete(k); count('trouble: ' + e.message); }), (lo + Math.random() * (hi - lo)) * 1000 / speed); }
+      const { waves, asks, picks } = await call(null, 'GET', 'residents/waiting'), t = Date.now(); for (const [k, at] of heard) if (t - at > 30 * 3600e3) heard.delete(k);
+      for (const [l, lo, hi] of [[waves, 1, 4], [asks, 8, 40], [picks, 5, 30]]) for (const [n, k] of l) if (!heard.has(k)) { const q = all.find(q => q.n === n); if (!q) continue; heard.set(k, t); setTimeout(() => q.r.reply().catch(e => { heard.delete(k); count('trouble: ' + e.message); }), (lo + Math.random() * (hi - lo)) * 1000 / speed); }
     } catch (e) { count('waiting for the server: ' + e.message); }
     await sleep(Math.max(100, 2000 / speed));
   }
