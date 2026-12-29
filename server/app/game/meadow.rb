@@ -3,7 +3,7 @@
 class Meadow
   GUESTS = 6              # for a player
   HAUNTS = %w[cave lake snow].freeze # the places to explore, each with its regulars (ENC-039)
-  LINGER = 3              # residents in each of a player's places
+  LINGER = 3              # residents in each place a player knows
   SPARE = 12              # kept free for other players' meadows before anyone lingers elsewhere
   COMPANY = 2             # for a resident with nobody to visit (RES-005)
   STAY = 12..50           # minutes
@@ -48,10 +48,10 @@ class Meadow
 
   # Whoever is playing right now comes first, so a wave is often answered soon.
   def fill
-    limits = @me.resident? ? { "meadow" => COMPANY } : { "meadow" => GUESTS, **HAUNTS.to_h { |h| [ h, LINGER ] } }
+    limits = @me.resident? ? { "meadow" => COMPANY } : { "meadow" => GUESTS, **(HAUNTS & @me.places).to_h { |h| [ h, LINGER ] } }
     here = strangers(Visit.now)
     short = limits.select { |place, limit| here[place].to_i < limit }.keys
-    return if @me.last_wild_on.nil? || @me.guide_id || short.empty? # Pip teaches first (ONB-011)
+    return if @me.last_wild_on.nil? || short.empty?
     return if (short & HAUNTS) == short && free("cave").count <= SPARE
     ApplicationRecord.transaction do
       @me.lock!
@@ -83,7 +83,7 @@ class Meadow
     busy = Visit.joins(:host).where("not exists (select 1 from friendships f where f.low_id = least(guest_id, host_id) and f.high_id = greatest(guest_id, host_id))")
     busy = busy.where(players: { resident_number: nil }) unless @me.resident?
     busy = busy.where(place: "meadow").or(busy.where(host_id: @me.id)) if place == "meadow" && !@me.resident?
-    all = Player.residents.where(guide_id: nil).where.not(last_wild_on: nil).where.not(id: [ @me.id, *@me.hidden_ids, *@me.friend_ids ]).where.not(id: Parting.recent.where(player_id: @me.id).select(:resident_id)).where.not(id: busy.select(:guest_id))
+    all = Player.residents.where.not(last_wild_on: nil).where.not(id: [ @me.id, *@me.hidden_ids, *@me.friend_ids ]).where.not(id: Parting.recent.where(player_id: @me.id).select(:resident_id)).where.not(id: busy.select(:guest_id))
     @me.resident? ? all.where.not(id: Visit.select(:host_id)) : all
   end
 

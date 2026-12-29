@@ -17,30 +17,37 @@ class ApiTest < ActionDispatch::IntegrationTest
     a, a_me = join
     b, = join
     [ a, b ].each do |k|
-      guide = call(k, :post, "me/start", genus: offer(k))["guide"]
+      call(k, :post, "me/start", genus: offer(k))
       assert_response :created
-      assert_equal guide["id"], call(k, :get, "me").dig("me", "guide", "id")
-      call(k, :post, "me/guide_egg"); assert_response :created
-      assert_nil call(k, :get, "me").dig("me", "guide")
     end
     r = call(b, :post, "code/scan", code: call(a, :post, "code")["code"])
     assert_equal a_me["name"], r["friend"]["name"]
-    extra = ->(k) { call(k, :get, "me")["creatures"].find { |c| c["place"] == "home" }["id"] }
-    circle = call(a, :post, "circles", ticket: call(a, :get, "circle_names")["names"][0]["ticket"], creature_id: extra[a])
+    friend = call(a, :get, "me")["friends"][0]["id"]
+    call(a, :post, "me/places", place: "snow", player_id: friend); assert_response :not_found
+    assert_equal %w[cave], call(a, :post, "me/places", place: "cave", player_id: friend)["places"]
+    assert_equal({ "due" => nil }, call(a, :post, "me/beat"))
+    grove = call(a, :post, "groves", friend_id: friend)
     assert_response :created
-    call(a, :post, "circles/#{circle['id']}/invites", player_id: call(a, :get, "me")["friends"][0]["id"])
-    call(b, :post, "invites/#{call(b, :get, 'me')['invites'][0]['id']}/accept", creature_id: extra[b])
-    seen = call(b, :get, "circles/#{circle['id']}")
-    assert_equal 2, seen["people"]
-    theirs = seen["residents"].find { |c| c["owner_id"] == a_me["id"] }
-    call(a, :post, "creatures/#{theirs['id']}/open")
-    call(a, :post, "creatures/#{theirs['id']}/table")
-    assert_equal [ theirs["id"] ], call(b, :get, "circles/#{circle['id']}")["table"].pluck("id")
-    mine = call(b, :get, "me")["creatures"].find { |c| c["place"] == "walk" && !c["heirloom"] }
-    ask = call(b, :post, "requests", kind: "trade", offered_id: mine["id"], wanted_id: theirs["id"])
+    call(b, :post, "invites/#{call(b, :get, 'me')['invites'][0]['id']}/accept")
+    assert_equal 2, call(b, :get, "groves/#{grove['id']}")["people"]
+    call(b, :patch, "me/place", place: grove["id"]); assert_response :no_content
+
+    # Each has a Peeper to match with and another one to swap.
+    [ a_me["id"], friend ].each { |id| Player.find(id).creatures.update_all(opened: true) }
+    x, y = [ a_me["id"], friend ].map { |id| creature(Player.find(id)).id }
+    call(a, :post, "creatures/#{x}/dip", grove_id: grove["id"]); assert_response :not_found
+    assert_includes call(a, :get, "creatures/#{x}/cards")["cards"].pluck("id"), y
+    assert_operator call(a, :get, "friends")["matches"][friend], :>=, 1
+    assert_nil call(a, :post, "creatures/#{x}/picks", card_id: y, yes: true)["egg"]
+    egg = call(b, :post, "creatures/#{y}/picks", card_id: x, yes: true)["egg"]
+    assert_equal [ x, y ].sort, egg["parents"].pluck("id").sort
+    travel(6.minutes) { call(b, :post, "creatures/#{egg['id']}/open"); assert_response :ok }
+    z, w = [ a_me["id"], friend ].map { |id| creature(Player.find(id)).id }
+    ask = call(b, :post, "requests", kind: "trade", offered_id: w, wanted_id: z)
     call(a, :post, "requests/#{ask['id']}/accept")
     assert_response :ok
-    assert_includes call(b, :get, "me")["creatures"].pluck("id"), theirs["id"]
+    assert_includes call(b, :get, "me")["creatures"].pluck("id"), z
+    call(b, :delete, "groves/#{grove['id']}"); assert_response :no_content
     call(a, :delete, "me")
     assert_response :no_content
     call(a, :get, "me")
@@ -108,12 +115,14 @@ class ApiTest < ActionDispatch::IntegrationTest
   end
 
   test "hidden genes, keys and family owners never leave the server (GEN-015, COL-010, PRV-004)" do
-    a, b, circle, x, y = shared_circle
+    a, b, grove, x, y = shared_grove
     x.update!(slots: x.slots.merge("tail" => %w[Stub Lantern], "aura" => %w[None Aurora]))
-    out = [ View.new(b).circle(circle), View.new(a).world ].to_json
+    card = Deck.new(b).cards(y.id)
+    assert_includes card[:cards].find { |c| c[:id] == x.id }[:hides], "tail"
+    match(x, y)
+    out = [ card, View.new(b).friend(a.id), View.new(b).grove(grove), View.new(a).world, View.new(b).world ].to_json
     assert_not_includes out, "Lantern"
-    assert_includes View.new(b).circle(circle)[:residents].find { |c| c[:id] == x.id }[:hides], "tail"
-    %w[key_digest seed parent slots mutated seen_at].each { |w| assert_not_includes out, "\"#{w}" }
+    %w[key_digest seed parent_a_id slots mutated seen_at played beat_at].each { |w| assert_not_includes out, "\"#{w}\"" }
   end
 
   test "every door needs a key, and bad input is refused (QLT-003, QLT-005)" do
@@ -129,23 +138,36 @@ class ApiTest < ActionDispatch::IntegrationTest
     call(a, :post, "requests"); assert_response :bad_request
   end
 
-  test "an unchanged circle costs nothing to check again (TEC-014)" do
+  test "the residents' program hears who is waiting for an answer (RES-019)" do
+    old, ENV["RESIDENTS_KEY"] = ENV["RESIDENTS_KEY"], "w" * 40
+    get "/v1/residents/waiting"
+    assert_response :unauthorized
+    hear = -> { get "/v1/residents/waiting", headers: { "Authorization" => "Bearer #{'w' * 40}" }; response.parsed_body }
+    assert_equal({ "waves" => [], "asks" => [], "picks" => [] }, hear.())
     key, me = join
+    r = Player.create!(key_digest: "resident:x", name: Names.player, resident_number: 7)
+    Wave.create!(from_id: me["id"], to: r, sent_at: Time.current)
+    Wave.create!(from: r, to_id: me["id"], sent_at: Time.current)
+    first = hear.()
+    assert_equal [ 7 ], first["waves"].map(&:first)
     p = Player.find(me["id"])
-    creature(p, place: "walk", walk_order: 0)
-    c = Play.new(p).start_circle(Play.new(p).circle_names.first[:ticket], creature(p).id)
-    call(key, :get, "circles/#{c.id}")
-    get "/v1/circles/#{c.id}", headers: { "Authorization" => "Bearer #{key}", "If-None-Match" => response.headers["ETag"] }
-    assert_response :not_modified
+    Meeting.create!(Pair.of(p.id, r.id))
+    mine, theirs = [ p, r ].map { |o| creature(o, genus: "Bobbin", species: "Moombo", place: "walk", walk_order: 0); creature(o) }
+    Play.new(p).pick(mine.id, theirs.id, true)
+    first = hear.()
+    assert_equal [ 7 ], first["picks"].map(&:first)
+    assert_equal first, hear.(), "the same name every time, so it is answered once"
+  ensure
+    ENV["RESIDENTS_KEY"] = old
   end
 end
 
 class RaceTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
-  teardown { ApplicationRecord.connection.execute("truncate players, circles cascade") }
+  teardown { ApplicationRecord.connection.execute("truncate players, circles, creatures, meetings, picks, friendships, waves, requests cascade") }
 
   test "accepting twice at once trades only once (QLT-003, TRD-001)" do
-    a, b, _, x, y = shared_circle
+    a, b, _, x, y = shared_grove
     r = Play.new(b).ask("trade", y.id, x.id)
     results = Array.new(4) { Thread.new { ApplicationRecord.connection_pool.with_connection { Play.new(Player.find(a.id)).accept(r.id); :ok } rescue $!.class.name } }.map(&:value)
     assert_equal 1, results.count(:ok), results.inspect
@@ -155,49 +177,45 @@ end
 
 class BlockedPageTest < ActionDispatch::IntegrationTest
   test "a block holds however the ID is written (ENC-034)" do
-    a, b, circle, = shared_circle
+    a, b, grove, = shared_grove
     key = SecureRandom.urlsafe_base64(32)
     b.update!(key_digest: Player.digest(key))
     Play.new(a).block(b.id)
-    [ a.id, a.id.upcase ].each { |id| get "/v1/circles/#{circle.id}/members/#{id}", headers: { "Authorization" => "Bearer #{key}" }; assert_response :not_found }
-  end
-end
-
-class FreshnessTest < ActionDispatch::IntegrationTest
-  test "a circle is fresh after every change someone could notice (TEC-014)" do
-    a, b, circle, x, y = shared_circle
-    key = SecureRandom.urlsafe_base64(32)
-    a.update!(key_digest: Player.digest(key))
-    tag = nil
-    peek = -> { get "/v1/circles/#{circle.id}", headers: { "Authorization" => "Bearer #{key}", "If-None-Match" => tag.to_s }; tag = response.headers["ETag"]; response.status }
-    peek.call
-    assert_equal 304, peek.call
-    extra = creature(b)
-    { move_in: -> { Play.new(b).move(extra.id, "circle", circle_id: circle.id) }, move_out: -> { Play.new(b).move(extra.id, "home") }, showcase: -> { Play.new(b).move(extra.id, "walk", order: 0) },
-      list: -> { Play.new(b).list(y.id, true) }, block: -> { Play.new(a).block(b.id) }, unblock: -> { Play.new(a).unblock(b.id) }, bred: -> { Play.new(b).accept(Play.new(a).ask("breed", x.id, y.id).id) } }.each { |what, act| act.call; assert_equal 200, peek.call, what }
-    travel(6.minutes) { assert_equal 200, peek.call, "hatched" }
-    Play.new(b).erase
-    assert_equal 200, peek.call, "erased"
-    assert_not_includes response.body, b.name
+    head = { "Authorization" => "Bearer #{key}" }
+    [ a.id, a.id.upcase ].each { |id| get "/v1/friends/#{id}/creatures", headers: head; assert_response :unprocessable_entity }
+    get "/v1/groves/#{grove.id.upcase}", headers: head
+    assert_empty response.parsed_body["members"]
   end
 end
 
 class TimingTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
-  teardown { ApplicationRecord.connection.execute("truncate players, circles cascade") }
+  teardown { ApplicationRecord.connection.execute("truncate players, circles, creatures, meetings, picks, friendships, waves, requests cascade") }
 
   def together(*acts) = acts.map { |act| Thread.new { ApplicationRecord.connection_pool.with_connection { act.call } rescue nil } }.each(&:join)
+  def fresh(p) = Play.new(Player.find(p.id))
 
-  test "a block wins every race (ENC-034, CIR-006)" do
+  test "a block wins every race (ENC-034)" do
     12.times do
-      a, b, circle, x, y = shared_circle
-      extra = creature(a, place: "circle", circle_id: circle.id)
-      fresh = ->(p) { Play.new(Player.find(p.id)) }
-      code = fresh[b].code
-      together(-> { fresh[b].ask("trade", y.id, x.id) }, -> { fresh[a].scan(code) }, -> { fresh[a].block(b.id) }, -> { fresh[a].give(extra.id, b.id) }, -> { fresh[b].move(y.id, "home", leave: true) })
+      a, b, _, x, y = shared_grove
+      code = fresh(b).code
+      together(-> { fresh(b).ask("trade", y.id, x.id) }, -> { fresh(a).scan(code) }, -> { fresh(a).pick(x.id, y.id, true) }, -> { fresh(a).block(b.id) }, -> { fresh(b).pick(y.id, x.id, true) })
       assert_not a.friend?(b)
       assert_empty Request.live.where(from: b, to: a)
-      assert_empty Creature.where(owner: b, circle:) unless b.in_circle?(circle)
+      assert_equal [ 0, 0 ], [ Meeting.where(Pair.of(a.id, b.id)).count, Pick.touching([ x.id, y.id ]).count ]
+    end
+  end
+
+  test "however many pick at once, a creature gets one match (BRD-015, QLT-003)" do
+    6.times do
+      a = player
+      2.times { creature(a) }
+      x = creature(a)
+      others = Array.new(4) { b = player; befriend(a, b); creature(b); [ b, creature(b) ] }
+      others.each { |_, c| Play.new(a).pick(x.id, c.id, true) }
+      together(*others.flat_map { |b, c| [ -> { fresh(b).pick(c.id, x.id, true) } ] * 2 })
+      assert_equal [ 2, 1 ], [ Creature.where(generation: 1).where("parent_a_id = :x or parent_b_id = :x", x: x.id).count, x.reload.breeds ]
+      assert_equal 3, Pick.where(to: x, yes: true).count, "the rest are kept"
     end
   end
 end

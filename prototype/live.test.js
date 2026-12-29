@@ -8,6 +8,6 @@ test('a creature looks the same from what the server shows as from all its genes
 });
 test('an egg shows its color and nothing else (CRE-007)', () => { const h = Live.genes({ genus: 'Bobbin', hatched: false, looks: { color: ['Coral'] } }, G); assert.ok(h.egg); assert.deepEqual(G.shown(h, 'color'), ['Coral']); });
 test('every refusal a player can meet has words', () => {
-  const codes = [...new Set([...read('server/app/game/play.rb').matchAll(/refuse\(:(\w+)\)/g)].map(m => m[1]))], inner = ['unknown_genus', 'already_started', 'no_guide', 'bad_place', 'bad_kind', 'not_in_circle', 'last_in_circle', 'gifted_lately'];   // the app never lets you get there
+  const codes = [...new Set([...read('server/app/game/play.rb').matchAll(/refuse\(:(\w+)\)/g)].map(m => m[1]))], inner = ['unknown_genus', 'already_started', 'bad_place', 'bad_kind', 'not_in_circle', 'last_in_circle', 'gifted_lately'];   // the app never lets you get there
   for (const c of codes) assert.ok(Live.SAY[c] || inner.includes(c), c);
 });

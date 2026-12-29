@@ -32,26 +32,29 @@ class MeadowTest < ActiveSupport::TestCase
     assert_equal 1, Visit.distinct.count(:host_id)
   end
 
-  test "someone who hasn't finished the lesson is in nobody's meadow (RES-012)" do
-    resident(guide: creature(player))
+  test "someone who hasn't hatched an egg yet is in nobody's meadow (RES-012)" do
     player.update!(resident_number: number)
     assert_empty meet(started)
     resident
     assert_empty meet(player), "and has nobody in theirs"
-    assert_empty meet(started.tap { |p| p.update!(guide: creature(player)) }), "not while the guide is teaching (ONB-011)"
   end
 
-  test "a wave needs the same meadow, and waving back makes friends (ENC-003)" do
+  test "a wave needs the same meadow, and waving back means you've met (ENC-003, ENC-043)" do
     a, r, far = started, resident, started
+    [ a, r ].each { |p| p.update!(first_friend_paid: true) }
     refused(:not_near) { Play.new(a).wave(r.id) }
     meet(a)
-    assert_equal({ friend: false }, Play.new(a).wave(r.id))
+    assert_equal({ met: false, friend: false }, Play.new(a).wave(r.id))
     refused(:waved_already) { Play.new(a).wave(r.id) }
     refused(:not_near) { Play.new(a).wave(far.id) }
     assert_equal [ a.id ], View.new(r).world[:waves].pluck(:id)
-    travel 55.minutes do assert_equal({ friend: true }, Play.new(r).wave(a.id), "it can be answered after they part") end
-    assert a.friend?(r)
+    travel 55.minutes do assert_equal({ met: true, friend: false }, Play.new(r).wave(a.id), "it can be answered after they part") end
+    assert a.knows?(r) && !a.friend?(r)
+    assert View.new(a).meadow[:people].find { |p| p[:id] == r.id }[:met]
     assert_empty Wave.all
+    meet(a)
+    assert_equal({ met: false, friend: false }, Play.new(a).wave(r.id), "they can wave again")
+    befriend(a, r)
     refused(:already_friends) { Play.new(a).wave(r.id) }
   end
 
@@ -62,6 +65,11 @@ class MeadowTest < ActiveSupport::TestCase
     assert_equal [ 2, 2 ], [ a, r ].map { |p| p.creatures.count }
     wave.(r, s)
     assert_equal [ 2, 2 ], [ r, s ].map { |p| p.creatures.count }, "r had a first friend already"
+    assert r.friend?(s)
+    fresh = resident
+    wave.(a, fresh)
+    assert a.friend?(fresh), "the first friend it ever had (ENC-043)"
+    assert_equal 2, fresh.creatures.count
   end
 
   test "a wave fades, and nobody can keep waving (ENC-003)" do
@@ -72,7 +80,7 @@ class MeadowTest < ActiveSupport::TestCase
       assert_empty View.new(r).world[:waves]
       meet(a)
       refused(:waved_already) { Play.new(a).wave(r.id) }
-      assert_equal({ friend: false }, Play.new(r).wave(a.id))
+      assert_equal({ met: false, friend: false }, Play.new(r).wave(a.id))
     end
     travel 25.hours do meet(a); Play.new(a).wave(r.id) end
   end
@@ -83,6 +91,9 @@ class MeadowTest < ActiveSupport::TestCase
     Friendship.create!(Pair.of(r.id, s.id))
     assert View.new(a).meadow[:people].all? { |p| p[:lives_here] }
     assert View.new(a).world[:friends].all? { |p| p[:lives_here] }
+    8.times { befriend(r, resident) }; 3.times { befriend(r, started) }
+    kinds = View.new(r).meadow[:people].map { |p| Player.find(p[:id]).resident? }
+    assert_operator kinds.count(true), :>, View::LOCALS, "no special treatment of either kind"
     [ View.new(r).meadow, View.new(r).world, View.new(s).meadow ].each { |v| assert_no_match(/lives_here|resident/, v.to_json) }
     assert_not View.new(started).person(a).key?(:lives_here)
   end
@@ -108,15 +119,12 @@ class MeadowTest < ActiveSupport::TestCase
     assert_equal before + 3 * Meadow::EACH, Meadow.wanted
   end
 
-  test "the server keeps when someone last asked, for swaps, eggs and invitations (RES-018)" do
-    a, b, c, x, y = shared_circle
-    a.reload.update!(asked_at: nil)
-    Play.new(a).ask("trade", x.id, y.id)
+  test "the server keeps when someone last asked for a swap (RES-018)" do
+    a, b = player, player
+    befriend(a, b)
+    Play.new(a).ask("trade", creature(a).id, creature(b).id)
     assert_in_delta Time.current, View.new(a.reload).world[:me][:asked_at], 5
     assert_nil b.reload.asked_at
-    befriend(b, d = player)
-    Play.new(b).invite(c.id, d.id)
-    assert b.reload.asked_at
   end
 
   test "friends are always in each other's meadow, but a friend's friend is not (ENC-031)" do
@@ -134,13 +142,13 @@ class MeadowTest < ActiveSupport::TestCase
     a, r = started, resident
     v = Visit.create!(guest: r, host: a, leaves_at: 1.minute.from_now)
     assert_empty Meadow.new(a).people.where(id: r.id)
-    assert_equal({ friend: false }, Play.new(a).wave(r.id))
+    assert_equal({ met: false, friend: false }, Play.new(a).wave(r.id))
     Wave.delete_all
     travel_to(v.leaves_at + 1) { refused(:not_near) { Play.new(a).wave(r.id) } }
   end
 
   test "each place to explore has its own residents, mostly the same ones, once the meadow has its visitors (ENC-039, RES-011)" do
-    a = started
+    a = started.tap { |p| p.update!(places: Meadow::HAUNTS) }
     all = Array.new(40) { resident }
     seen = View.new(a).meadow[:people].group_by { |p| p[:place] }
     assert_equal({ "meadow" => 6, "cave" => 3, "lake" => 3, "snow" => 3 }, seen.transform_values(&:size))
@@ -148,11 +156,11 @@ class MeadowTest < ActiveSupport::TestCase
     assert_equal 15, Visit.distinct.count(:guest_id)
     assert_equal seen, View.new(a).meadow[:people].group_by { |p| p[:place] }, "nobody hops around between looks"
     w = seen["cave"].first[:id]
-    assert_equal({ friend: false }, Play.new(a).wave(w))
+    assert_equal({ met: false, friend: false }, Play.new(a).wave(w))
   end
 
   test "with few residents around, the meadow comes first and other players' meadows keep some to spare (ENC-039)" do
-    a = started
+    a = started.tap { |p| p.update!(places: Meadow::HAUNTS) }
     Array.new(14) { resident }
     assert_equal({ "meadow" => 6 }, View.new(a).meadow[:people].map { |p| p[:place] }.tally)
   end
@@ -160,6 +168,7 @@ class MeadowTest < ActiveSupport::TestCase
   test "friends see which place you are in while you play, and nobody else is told (ENC-031, ENC-039)" do
     a, b = started, started
     befriend(a, b)
+    b.update!(places: %w[lake])
     Play.new(b).go("lake")
     place = -> { View.new(a.reload).meadow[:people].find { |p| p[:id] == b.id }[:place] }
     b.update!(seen_at: Time.current)
@@ -174,7 +183,7 @@ class MeadowTest < ActiveSupport::TestCase
   end
 
   test "when many play at once, every meadow gets its visitors before anyone lingers elsewhere (RES-011)" do
-    players = Array.new(10) { started }
+    players = Array.new(10) { started.tap { |p| p.update!(places: Meadow::HAUNTS) } }
     Array.new(64) { resident }
     players.each { |p| View.new(p).meadow }
     counts = players.map { |p| View.new(p).meadow[:people].count { |q| q[:place] == "meadow" } }
@@ -205,13 +214,11 @@ class MeadowTest < ActiveSupport::TestCase
     refused(:not_today) { ask.() }
   end
 
-  test "residents leave alone whoever isn't answering them, asks and invitations together (RES-018)" do
+  test "residents leave alone whoever isn't answering them (RES-018)" do
     a = started
     ask = -> { r = resident; befriend(a, r); Play.new(r).ask("trade", creature(r).id, creature(a).id) }
-    invite = -> { r = resident; befriend(a, r); c = Circle.create!(name: "C#{number}"); Membership.create!(player: r, circle: c); Play.new(r).invite(c.id, a.id) }
-    [ ask, invite, ask ].each { |f| f.(); travel 25.hours }
+    3.times.map { ask }.each { |f| f.(); travel 25.hours }
     refused(:not_today) { ask.() }
-    refused(:not_today) { invite.() }
     b = started
     befriend(a, b)
     Play.new(a).decline(Play.new(b).ask("trade", creature(b).id, creature(a).id).id)
@@ -229,7 +236,7 @@ class MeadowTest < ActiveSupport::TestCase
     Visit.create!(guest: r, host: a, place: "meadow", leaves_at: 30.minutes.from_now)
     refused(:not_today) { Play.new(r).wave(a.id) }
     Play.new(a).wave(r.id)
-    assert Play.new(r).wave(a.id)[:friend]
+    assert Play.new(r).wave(a.id)[:met]
     assert_empty Parting.all
     b = started
     befriend(a, b)

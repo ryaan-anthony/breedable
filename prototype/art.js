@@ -65,6 +65,15 @@
     x.drawImage(tint(im, 4 + CREST.indexOf(see('crest')[0]), S, P), 0, 0);
     aura(x, see('aura')[0], S, 1); return c;
   }
+  // Grove glow: moonlight along the edge, and freckles of light that belong to this one creature.
+  async function drawn(g, face, S) {
+    const c = await draw(g, face, S); if (!g.moon) return c; const t = document.createElement('canvas'), o = document.createElement('canvas'); t.width = t.height = o.width = o.height = S; const x = t.getContext('2d'), y = o.getContext('2d'), u = S / 400;
+    x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-atop'; const q = x.createLinearGradient(0, S * .2, 0, S); q.addColorStop(0, 'rgba(120,255,235,0)'); q.addColorStop(.6, 'rgba(70,190,255,.14)'); q.addColorStop(1, 'rgba(120,80,255,.42)'); x.fillStyle = q; x.fillRect(0, 0, S, S);
+    y.fillStyle = '#7dffe9'; y.fillRect(0, 0, S, S); y.globalCompositeOperation = 'destination-out'; y.filter = `blur(${7 * u}px)`; y.drawImage(c, 0, 0); y.drawImage(c, 0, 0); y.filter = 'none'; x.globalCompositeOperation = 'lighter'; const m = document.createElement('canvas'); m.width = m.height = S; const z = m.getContext('2d'); z.drawImage(o, 0, 0); z.globalCompositeOperation = 'destination-in'; z.drawImage(c, 0, 0); x.drawImage(m, 0, 0);
+    const r = G.rng(g.moon), body = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, S, S).data, eye = (await sheet(g.species))[2], e = cell(eye, FACE[face], S).data, near = (px, py) => { for (let i = -14; i <= 14; i += 7) for (let j = -14; j <= 14; j += 7) { const k = ((py + j * u | 0) * S + (px + i * u | 0)) * 4; if (!(body[k + 3] > 200) || e[k + 1] > 20) return false; } return true; };
+    z.globalCompositeOperation = 'source-over'; z.clearRect(0, 0, S, S); for (let i = 0, n = 0; i < 260 && n < 26; i++) { const px = (70 + r() * 260) * u, py = (90 + r() * 260) * u; if (!near(px, py)) continue; n++; const w = (2.4 + r() * r() * 6) * u, h = z.createRadialGradient(px, py, 0, px, py, w * 2.1); h.addColorStop(0, '#ffffff'); h.addColorStop(.28, '#8ffff0'); h.addColorStop(.46, '#2fd6c266'); h.addColorStop(1, '#5ff5e000'); z.fillStyle = h; z.beginPath(); z.arc(px, py, w * 2.1, 0, 7); z.fill(); } x.drawImage(m, 0, 0);
+    const f = document.createElement('canvas'); f.width = f.height = S; const w = f.getContext('2d'); w.filter = `blur(${13 * u}px)`; w.globalAlpha = .85; const sil = document.createElement('canvas'); sil.width = sil.height = S; const v = sil.getContext('2d'); v.drawImage(c, 0, 0); v.globalCompositeOperation = 'source-in'; v.fillStyle = '#5ff0ff'; v.fillRect(0, 0, S, S); w.drawImage(sil, 0, 0); w.filter = 'none'; w.globalAlpha = 1; w.drawImage(t, 0, 0); return f;
+  }
   // Just the eyes, glowing, for creatures you can't see yet.
   async function eyes(g, S) {
     const im = await sheet(g.species), { colors: P, size: s } = parts(g), L = cell(im[2], FACE.still, S), d = L.data, c = document.createElement('canvas'), t = document.createElement('canvas'); c.width = c.height = t.width = t.height = S; const x = c.getContext('2d');
@@ -91,11 +100,11 @@
 
   /* On the page: every creature is a canvas that remembers its genome */
   const cache = new Map(), genomes = new Map(), wait = []; let busy = false;
-  const keyOf = g => g.species + G.KEYS.map(k => k === 'ink' && G.shown(g, 'pattern')[0] === 'Plain' ? '' : G.shown(g, k).join('+'));
+  const keyOf = g => g.species + (g.moon ? 'moon' + g.moon : '') + G.KEYS.map(k => k === 'ink' && G.shown(g, 'pattern')[0] === 'Plain' ? '' : G.shown(g, k).join('+'));
   async function picture(key, face, S) {
     const id = `${key}|${face}|${S}`; let p = cache.get(id);
     if (p) { cache.delete(id); cache.set(id, p); return p; }
-    const e = genomes.get(key); p = key.startsWith('egg') ? egg(e, +face, S) : draw(e, face, S); cache.set(id, p); p.catch(() => cache.delete(id));
+    const e = genomes.get(key); p = key.startsWith('egg') ? egg(e, +face, S) : drawn(e, face, S); cache.set(id, p); p.catch(() => cache.delete(id));
     let px = 0; for (const [k] of [...cache].reverse()) { px += (+k.split('|')[2]) ** 2; if (px > 9e6) cache.delete(k); }
     return p;
   }
@@ -116,7 +125,7 @@
   const label = g => { const s = k => G.shown(g, k).join(' and '); return `${s('color')} ${g.species}${s('pattern') === 'Plain' ? '' : `, ${s('ink')} ${s('pattern')}`}, ${s('crest')} crest, ${s('tail')} tail`; };
   const tag = (key, cls, S, face, text) => `<canvas class="${cls}" data-art="${key}" data-face="${face}" width="${S}" height="${S}" role="img" aria-label="${text}"></canvas>`;
   root.Art = {
-    a: w => (/^[AEIO]/.test(w) ? 'an ' : 'a ') + w, key: keyOf, draw, parts, aura, eggPic: egg,
+    a: w => (/^[AEIO]/.test(w) ? 'an ' : 'a ') + w, key: keyOf, draw: drawn, parts, aura, eggPic: egg,
     GENERA: SPECIES, COLOR: Object.fromEntries(Object.entries(COLOR).map(([k, [m, p, s]]) => [k, [m, s, p]])), label, eyes,
     creature(g, o = {}) { if (g.egg) return this.egg(g); const k = keyOf(g); genomes.set(k, g); return tag(k, 'creature', o.still ? 200 : 400, o.face || 'still', label(g)); },
     egg(g, cracks = 0) { const k = 'egg' + G.shown(g, 'color').join('+'); genomes.set(k, g); return tag(k, 'egg', 400, cracks, 'Egg'); },

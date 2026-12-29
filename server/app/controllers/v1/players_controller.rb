@@ -15,9 +15,12 @@ module V1
     def show = render(json: View.new(@me).world)
 
     def eggs = render(json: { eggs: @me.last_wild_on ? [] : play.first_eggs.map { |e| e.as_seen.slice(:genus, :looks) } })
-    def start = render(json: { creatures: play.start(params.require(:genus)).map(&:as_mine), guide: @me.guide.as_seen }, status: :created)
-    def guide_egg = render(json: { creatures: [ play.guide_egg.as_mine ] }, status: :created)
+    def start = render(json: { creatures: play.start(params.require(:genus)).map(&:as_mine) }, status: :created)
     def place = play.go(params.require(:place).to_s).then { head :no_content }
+    # The place a neighbor may now ask them along to, if it's time (ONB-012).
+    def beat = render(json: { due: play.beat })
+    def discover = render(json: { places: play.discover(params.require(:place).to_s, id(:player_id)).places })
+    def not_now = play.not_now.then { head :no_content }
     def destroy = play.erase.then { head :no_content }
   end
 end

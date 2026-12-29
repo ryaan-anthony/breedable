@@ -17,8 +17,7 @@ class GeneticsTest < ActiveSupport::TestCase
   test "first eggs and rerolls match the app's engine (GEN-019, GEN-020)" do
     pick = ->(n) { r = Genetics.rng(n); -> { (r.call * 4294967296).floor } }
     SAME["varied"].each { |v| assert_equal v["slots"], Genetics.varied(v["seed"]) }
-    SAME["guides"].each { |g| assert_equal [ g["species"], g["seed"] ], Genetics.guide(g["slots"], "Quizzle", %w[Glimpy Lookalo Fivesy], pick: pick.(g["pick"])) }
-    SAME["fresh"].each { |f| assert_equal f["seed"], Genetics.fresh(f["a"], f["b"], "Quizzle", f["other"], novel: f["novel"], once: f["once"], pick: pick.(f["pick"])) }
+    SAME["fresh"].each { |f| assert_equal f["seed"], Genetics.fresh(f["a"], f["b"], "Quizzle", f["other"], novel: f["novel"], pick: pick.(f["pick"])) }
   end
 
   test "inheritance and mutation keep to their rates (GEN-004, GEN-006, BRD-011, GEN-017)" do
