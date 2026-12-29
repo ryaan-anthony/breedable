@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,13 +57,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_010000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "opened", default: true, null: false
+    t.boolean "dipped", default: false, null: false
+    t.boolean "glows", default: false, null: false
     t.index ["circle_id"], name: "index_creatures_on_circle_id"
     t.index ["owner_id", "place"], name: "index_creatures_on_owner_id_and_place"
     t.index ["parent_a_id"], name: "index_creatures_on_parent_a_id"
     t.index ["parent_b_id"], name: "index_creatures_on_parent_b_id"
     t.check_constraint "(place::text = 'circle'::text) = (circle_id IS NOT NULL)", name: "creature_circle"
     t.check_constraint "NOT listed OR place::text = 'circle'::text", name: "creature_listed"
-    t.check_constraint "place::text = ANY (ARRAY['wild'::character varying::text, 'home'::character varying::text, 'walk'::character varying::text, 'circle'::character varying::text])", name: "creature_place"
+    t.check_constraint "place::text = ANY (ARRAY['home'::character varying, 'walk'::character varying, 'circle'::character varying, 'nest'::character varying, 'wild'::character varying]::text[])", name: "creature_place"
   end
 
   create_table "events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -97,6 +99,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_010000) do
     t.index ["to_id"], name: "index_invites_on_to_id"
   end
 
+  create_table "meetings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "low_id", null: false
+    t.uuid "high_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["high_id"], name: "index_meetings_on_high_id"
+    t.index ["low_id", "high_id"], name: "index_meetings_on_low_id_and_high_id", unique: true
+    t.check_constraint "low_id < high_id", name: "meetings_order"
+  end
+
   create_table "memberships", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "circle_id", null: false
     t.uuid "player_id", null: false
@@ -128,6 +139,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_010000) do
     t.index ["resident_id"], name: "index_partings_on_resident_id"
   end
 
+  create_table "picks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "from_id", null: false
+    t.uuid "to_id", null: false
+    t.boolean "yes", null: false
+    t.datetime "created_at", null: false
+    t.index ["from_id", "to_id"], name: "index_picks_on_from_id_and_to_id", unique: true
+    t.index ["to_id", "yes"], name: "index_picks_on_to_id_and_yes"
+  end
+
   create_table "players", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "key_digest", null: false
     t.string "name", null: false
@@ -142,6 +162,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_010000) do
     t.string "place", default: "meadow", null: false
     t.datetime "reached_at"
     t.datetime "reached_before"
+    t.integer "played", default: 0, null: false
+    t.integer "ask_after", default: 0, null: false
+    t.datetime "beat_at"
+    t.string "places", default: [], null: false, array: true
+    t.datetime "dipped_at"
     t.index ["guide_id"], name: "index_players_on_guide_id"
     t.index ["key_digest"], name: "index_players_on_key_digest", unique: true
     t.index ["name"], name: "index_players_on_name", unique: true

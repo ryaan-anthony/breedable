@@ -6,11 +6,12 @@ module V1
 
     def index = render(json: { wanted: Meadow.wanted, numbers: Player.residents.order(:resident_number).pluck(:resident_number) })
 
-    # Who has a wave or a request to answer, whoever sent it, so nobody waits for long (RES-019). Each has a name of its own, to answer it once.
+    # Who has a wave, a request or a pick to answer, whoever sent it, so nobody waits for long (RES-019). Each has a name of its own, to answer it once.
     def waiting
       waves = Wave.live.joins(:to).merge(Player.residents).pluck("players.resident_number", :from_id, :sent_at).map { |n, from, at| [ n, "wave #{from} #{at.to_f}" ] }
       asks = Request.live.joins(:to).merge(Player.residents).pluck("players.resident_number", "requests.id").map { |n, id| [ n, id ] }
-      render json: { waves:, asks: }
+      picks = Deck.unanswered.map { |n, id| [ n, id ] }
+      render json: { waves:, asks:, picks: }
     end
 
     # Nobody can sign in with its own key: what is stored is no key's digest.

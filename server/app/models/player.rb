@@ -15,6 +15,9 @@ class Player < ApplicationRecord
 
   def friend_ids = Friendship.where(low_id: id).pluck(:high_id) + Friendship.where(high_id: id).pluck(:low_id)
   def friend?(other) = Friendship.exists?(Pair.of(id, other.id))
+  # Everyone they've waved with. Friends always count (ENC-043).
+  def met_ids = Meeting.where(low_id: id).pluck(:high_id) + Meeting.where(high_id: id).pluck(:low_id)
+  def knows?(other) = Meeting.exists?(Pair.of(id, other.id)) || friend?(other)
   # Silent and mutual (ENC-034).
   def hidden_ids = Block.where(player_id: id).pluck(:blocked_id) + Block.where(blocked_id: id).pluck(:player_id)
   def hidden_from?(other) = Block.where(player_id: id, blocked_id: other.id).or(Block.where(player_id: other.id, blocked_id: id)).exists?

@@ -65,45 +65,15 @@ class PlayTest < ActiveSupport::TestCase
   end
 
   test "blocking is silent, mutual and only undone by the one who blocked (ENC-034)" do
-    a, b, circle, = shared_circle
+    a, b, grove, = shared_grove
     Play.new(a).block(b.id)
     assert_not a.friend?(b)
     refused(:code_expired) { befriend(a, b) }
-    [ [ a, b ], [ b, a ] ].each { |me, other| assert_not_includes View.new(me).circle(circle).to_json, other.name }
+    [ [ a, b ], [ b, a ] ].each { |me, other| assert_not_includes View.new(me).grove(grove).to_json, other.name }
     Play.new(b).unblock(a.id)
     assert a.hidden_from?(b)
     Play.new(a).unblock(b.id)
     assert_not a.hidden_from?(b)
-  end
-
-  test "invitations spread only through friends, and nobody owns a circle (CIR-002, CIR-010, CIR-036)" do
-    a, b, circle, = shared_circle
-    c = player
-    refused(:not_friends) { Play.new(a).invite(circle.id, c.id) }
-    befriend(b, c)
-    refused(:not_found) { Play.new(c).invite(circle.id, b.id) }
-    i = Play.new(b).invite(circle.id, c.id)
-    refused(:not_found) { Play.new(a).accept_invite(i.id, a.creatures.first.id) }
-    Play.new(c).accept_invite(i.id, creature(c).id)
-    assert_equal b.name, View.new(a).circle(circle)[:members].find { |m| m[:id] == c.id }[:brought_by][:name]
-    assert_not a.friend?(c)
-    refused(:already_member) { Play.new(b).invite(circle.id, a.id) if befriend(a, b) }
-  end
-
-  test "a circle's name can't be made up (CIR-033)" do
-    a = player
-    ticket = Play.new(player).circle_names.first[:ticket]
-    [ "x", ticket ].each { |t| refused(:name_expired) { Play.new(a).start_circle(t, creature(a).id) } }
-  end
-
-  test "a creature lives in one place, and the last one out leaves the circle only when asked (CIR-005, CIR-006, CIR-034)" do
-    a, _, circle, x, = shared_circle
-    refused(:last_in_circle) { Play.new(a).move(x.id, "home") }
-    assert_equal circle.id, x.reload.circle_id
-    second = Play.new(a).start_circle(Play.new(a).circle_names.first[:ticket], creature(a).id)
-    refused(:last_in_circle) { Play.new(a).move(x.id, "circle", circle_id: second.id) }
-    Play.new(a).move(x.id, "home", leave: true)
-    assert_not a.in_circle?(circle)
   end
 
   test "three walk with you, one always does, and you pick who leads (ENC-006)" do
@@ -117,207 +87,112 @@ class PlayTest < ActiveSupport::TestCase
     refused(:last_walker) { Play.new(p).move(four[1].id, "home") }
   end
 
-  test "a trade swaps owners and places, and cancels other asks (TRD-001, TRD-002, TRD-006, TRD-008, TRD-010)" do
-    a, b, circle, x, y = shared_circle
-    mine = b.showcase.first
-    Play.new(a).list(x.id, true)
+  test "a swap trades owners and places, and cancels other asks (TRD-001, TRD-002, TRD-006, TRD-008)" do
+    a, b = player, player
+    befriend(a, b)
+    x, _, mine, y = creature(a), creature(a, place: "walk", walk_order: 0), creature(b, place: "walk", walk_order: 0), creature(b)
     r = Play.new(b).ask("trade", mine.id, x.id)
     refused(:already_asking) { Play.new(b).ask("trade", mine.id, x.id) }
+    refused(:bad_kind) { Play.new(b).ask("breed", y.id, x.id) }
     other = Play.new(b).ask("trade", y.id, x.id)
     refused(:not_found) { Play.new(b).accept(r.id) }
     Play.new(a).accept(r.id)
-    assert_equal [ b.id, "walk", nil, false ], x.reload.values_at(:owner_id, :place, :circle_id, :listed)
-    assert_equal [ a.id, "circle", circle.id ], mine.reload.values_at(:owner_id, :place, :circle_id)
+    assert_equal [ b.id, "walk", 0 ], x.reload.values_at(:owner_id, :place, :walk_order)
+    assert_equal [ a.id, "home", nil ], mine.reload.values_at(:owner_id, :place, :walk_order)
     assert_equal "revoked", other.reload.status
     refused(:not_found) { Play.new(a).accept(r.id) }
-    h = creature(a, heirloom: true)
-    refused(:heirloom) { Play.new(a).ask("trade", h.id, y.id) }
+    refused(:heirloom) { Play.new(a).ask("trade", creature(a, heirloom: true).id, y.id) }
+    r = Play.new(a).ask("trade", mine.id, y.id)
+    Play.new(b).unfriend(a.id)
+    refused(:not_found) { Play.new(b).accept(r.id) }
+    refused(:not_found) { Play.new(a).ask("trade", mine.id, y.id) }
   end
 
-  test "asks expire and can be declined or revoked (TRD-006, BRD-009)" do
-    a, b, _, x, y = shared_circle
+  test "someone you've met can swap while you're together, but not from afar (TRD-003)" do
+    a, b, grove, x, = shared_grove
+    c = player
+    befriend(b, c)
+    z = creature(c)
+    refused(:not_found) { Play.new(a).ask("trade", x.id, z.id) }
+    Play.new(c).accept_invite(Play.new(b).invite(grove.id, c.id).id)
+    refused(:not_found) { Play.new(a).ask("trade", x.id, z.id) } # in the same grove, but they haven't waved
+    assert_equal({ met: false, friend: false }, Play.new(a).wave(c.id))
+    assert_equal({ met: true, friend: false }, Play.new(c).wave(a.id))
+    r = Play.new(a).ask("trade", x.id, z.id)
+    Play.new(c).accept(r.id)
+    assert_equal [ c.id, a.id ], [ x.reload.owner_id, z.reload.owner_id ]
+    assert_not a.friend?(c), "real friends are only made in person (CIR-002)"
+    Play.new(a).leave_grove(grove.id)
+    refused(:not_found) { Play.new(a).ask("trade", z.id, x.id) }
+  end
+
+  test "asks expire and can be declined or revoked (TRD-006)" do
+    a, b = player, player
+    befriend(a, b)
+    x, y = creature(a), creature(b)
     r = Play.new(b).ask("trade", y.id, x.id)
     travel(25.hours) { refused(:not_found) { Play.new(a).accept(r.id) }; assert Play.new(b).ask("trade", y.id, x.id) }
     Request.live.each { |q| Play.new(a).decline(q.id) }
     r = Play.new(b).ask("trade", y.id, x.id)
     Play.new(a).revoke(r.id)
     assert_equal "open", r.reload.status
+    Block.create!(player: a, blocked: b)
+    refused(:not_found) { Play.new(a).accept(r.id) }
     Play.new(b).revoke(r.id)
     assert_equal "revoked", r.reload.status
   end
 
-  test "breeding gives each player their own egg and follows every rule (BRD-001 to BRD-011, CIR-034)" do
-    a, b, circle, x, y = shared_circle
-    r = Play.new(a).ask("breed", x.id, y.id)
-    perform_enqueued_jobs { assert_equal 1, Play.new(b).accept(r.id).size }
-    eggs = Creature.where(parent_a: x)
-    assert_equal [ a.id, b.id ].sort, eggs.map(&:owner_id).sort
-    assert eggs.all? { |e| e.novel && e.generation == 1 && e.circle_id == circle.id && !e.hatched? }
-    assert_not_equal eggs[0].seed, eggs[1].seed
-    assert_equal 2, x.reload.descendants
-    e = eggs.first
-    assert_equal e.slots, Genetics.breed(x.slots, y.slots, x.species, y.species, e.seed, novel: true)[:slots]
-    assert_in_delta 4.hours.from_now, x.ready_at, 5
-    refused(:resting) { Play.new(a).ask("breed", x.id, y.id) }
-    travel 6.minutes do assert eggs.reload.all?(&:hatched?); eggs.each { |g| g.update!(opened: true) }; refused(:related) { Play.new(a).ask("breed", *eggs.sort_by { |g| g.owner_id == a.id ? 0 : 1 }.map(&:id)) } end
-    travel 5.hours do
-      r = Play.new(a).ask("breed", x.id, y.id)
-      Play.new(b).accept(r.id)
-      assert_not Creature.order(:created_at).last.novel
-      assert_in_delta 7.hours.from_now, x.reload.ready_at, 5
-    end
-    z = creature(a, place: "circle", circle_id: circle.id, genus: "Bobbin", species: "Moombo")
-    refused(:different_family) { Play.new(a).ask("breed", z.id, creature(b, place: "circle", circle_id: circle.id).id) }
-    Friendship.delete_all
-    refused(:not_found) { Play.new(a).ask("breed", creature(a).id, creature(b).id) } # not friends: only inside the circle
-    refused(:not_in_circle) { Play.new(a).ask("breed", creature(a).id, creature(b, place: "circle", circle_id: circle.id).id) }
-  end
-
-  test "friends trade and breed anywhere, near or apart, with no circle (ENC-031, BRD-006, TRD-003)" do
-    a, b = player, player
-    befriend(a, b)
-    x, x2, y, y2 = creature(a, place: "walk", walk_order: 0), creature(a), creature(b, place: "walk", walk_order: 0), creature(b)
-    eggs = Play.new(b).accept(Play.new(a).ask("breed", x.id, y.id).id)
-    assert_equal [ [ b.id, "home" ] ], eggs.map { |e| [ e.owner_id, e.place ] }
-    r = Play.new(a).ask("trade", x2.id, y.id)
-    assert_nil r.circle_id
-    Play.new(b).accept(r.id)
-    assert_equal [ [ b.id, "walk", 0 ], [ a.id, "home", nil ] ], [ x2, y ].map { |c| c.reload.then { [ c.owner_id, c.place, c.walk_order ] } }
-    r = Play.new(a).ask("trade", y.id, y2.id)
-    Play.new(b).unfriend(a.id)
-    refused(:not_found) { Play.new(b).accept(r.id) }
-    refused(:not_found) { Play.new(a).ask("trade", y.id, y2.id) }
-    befriend(a, b)
-    r = Play.new(a).ask("trade", y.id, y2.id)
-    Play.new(b).block(a.id)
-    assert_equal "revoked", r.reload.status
-  end
-
-  test "a creature left in a circle can be swapped with a friend outside it, and nobody drops out (CIR-006, TRD-003)" do
-    a, b, circle, x, = shared_circle
-    c = player
-    befriend(a, c)
-    z = creature(c)
-    Play.new(a).accept(Play.new(c).ask("trade", z.id, x.id).id)
-    assert_equal [ a.id, "circle", circle.id ], z.reload.then { [ z.owner_id, z.place, z.circle_id ] }
-    assert_equal [ c.id, "home", nil ], x.reload.then { [ x.owner_id, x.place, x.circle_id ] }
-    assert a.reload.in_circle?(circle) && !c.reload.in_circle?(circle)
-  end
-
-  test "gifts go to a friend anywhere, never the last one walking (TRD-004, TRD-005)" do
+  test "gifts go to a friend, once a week, never the last one walking (TRD-004, TRD-005, TRD-008)" do
     a, b = player, player
     befriend(a, b)
     walk, home = creature(a, place: "walk", walk_order: 0), creature(a)
     refused(:last_walker) { Play.new(a).give(walk.id, b.id) }
     Play.new(a).give(home.id, b.id)
-    assert_equal [ b.id, "home" ], home.reload.then { [ home.owner_id, home.place ] }
+    assert_equal [ b.id, "home" ], home.reload.values_at(:owner_id, :place)
+    refused(:gifted_lately) { Play.new(b).give(home.id, a.id) }
     second = creature(a, place: "walk", walk_order: 1)
     Play.new(a).give(walk.id, b.id)
     assert_equal 0, second.reload.walk_order, "someone always walks in front"
-    refused(:not_found) { Play.new(b).give(home.id, player.id) }
+    refused(:not_found) { Play.new(a).give(second.id, player.id) }
   end
 
-  test "a friend's creatures can be seen wherever they live, but not which circles they are in or what hasn't hatched (ENC-031)" do
-    a, b, _, x, = shared_circle
+  test "a friend's creatures can be seen wherever they live, but not where or what hasn't hatched (ENC-031)" do
+    a, b, _, x, = shared_grove
     creature(a, opened: false)
+    x.update!(place: "nest")
     seen = View.new(b).friend(a.id)[:creatures]
-    assert_equal a.creatures.where(opened: true).pluck(:id).sort, seen.map { |c| c[:id] }.sort
-    assert_includes seen.map { |c| c[:id] }, x.id
-    assert_empty seen.flat_map(&:keys) & %i[place circle_id listed]
+    assert_equal a.creatures.where(opened: true).pluck(:id).sort, seen.pluck(:id).sort
+    assert_equal [ x.id ], seen.select { |c| c[:nesting] }.pluck(:id)
+    assert_empty seen.flat_map(&:keys) & %i[place opened ready_at]
     assert_raises(Refused) { View.new(player).friend(a.id) }
   end
 
-  test "a code shown inside a circle brings whoever scans it there (ENC-004, CIR-010)" do
-    a, _, circle, = shared_circle
-    c = player.tap { |p| p.update!(last_wild_on: Date.current) }
-    z = creature(c)
-    r = Play.new(c).scan(Play.new(a).code(circle.id))
-    assert_equal [ a, circle ], r.values_at(:friend, :circle)
-    assert_not c.in_circle?(circle), "one creature still has to move in (CIR-006)"
-    Play.new(c).accept_invite(Invite.find_by!(circle:, to: c).id, z.id)
-    assert c.reload.in_circle?(circle)
-    refused(:not_found) { Play.new(player).code(circle.id) }
-    assert_nil Play.new(player).scan(Play.new(a).code)[:circle]
-  end
-
-  test "breeding requests between the same two players wait longer each time (BRD-005)" do
-    a, b, circle, = shared_circle
-    ask = -> { Play.new(a).ask("breed", creature(a, place: "circle", circle_id: circle.id).id, creature(b, place: "circle", circle_id: circle.id).id) }
-    ask.call
-    t = Time.current
-    travel_to(t + 29.minutes) { refused(:too_soon) { ask.call } }
-    travel_to(t + 31.minutes) { ask.call }
-    travel_to(t + 80.minutes) { refused(:too_soon) { ask.call } }
-    travel_to(t + 95.minutes) { ask.call }
-    travel_to(t + 5.days) { ask.call }
-    travel_to(t + 5.days + 31.minutes) { ask.call }
-  end
-
-  test "gifts stay in the circle and wait a week (TRD-004, TRD-005, TRD-008)" do
-    a, b, circle, x, = shared_circle
-    refused(:last_in_circle) { Play.new(a).give(x.id, b.id) }
-    extra = creature(a, place: "circle", circle_id: circle.id)
-    refused(:not_found) { Play.new(a).give(extra.id, player.id) }
-    Play.new(a).give(extra.id, b.id)
-    assert_equal [ b.id, circle.id ], extra.reload.values_at(:owner_id, :circle_id)
-    refused(:gifted_lately) { Play.new(b).give(extra.id, a.id) }
-  end
-
   test "erasing a player removes them and keeps family history (REL-003)" do
-    a, b, circle, x, y = shared_circle
-    Play.new(b).accept(Play.new(a).ask("breed", x.id, y.id).id)
+    a, b, grove, x, y = shared_grove
+    match(x, y)
     Play.new(a).erase
     assert_not Player.exists?(a.id)
     assert x.reload.released_at && x.owner_id.nil?
-    assert_equal [ b.id ], View.new(b).circle(circle)[:members].pluck(:id)
-  end
-end
-
-class ReviewTest < ActiveSupport::TestCase
-  test "your own two can breed if they aren't family (BRD-004)" do
-    p = player
-    a, b = creature(p, place: "walk", walk_order: 0), creature(p)
-    eggs = perform_enqueued_jobs { Play.new(p).breed_own(a.id, b.id) }
-    assert_equal [ [ p.id, "home", 1 ] ], eggs.map { |e| [ e.owner_id, e.place, e.generation ] }
-    refused(:resting) { Play.new(p).breed_own(a.id, b.id) }
-    refused(:not_found) { Play.new(player).breed_own(a.id, b.id) }
-    assert_equal 1, a.reload.descendants
-    CountDescendantsJob.perform_now(eggs.map(&:id))
-    assert_equal 1, a.reload.descendants
-  end
-
-  test "a request can't be accepted after a block (ENC-034)" do
-    a, b, _, x, y = shared_circle
-    r = Play.new(b).ask("trade", y.id, x.id)
-    Block.create!(player: a, blocked: b)
-    refused(:not_found) { Play.new(a).accept(r.id) }
-  end
-
-  test "one member's crowd never hides another's creatures (CIR-037)" do
-    a, b, circle, x, = shared_circle
-    70.times { creature(b, place: "circle", circle_id: circle.id, listed: true) }
-    seen = View.new(a).circle(circle)
-    assert_includes seen[:residents].pluck(:id), x.id
-    assert_equal View::EACH, seen[:residents].count { |c| c[:owner_id] == b.id }
-    pages = [ 0, 60 ].map { |n| View.new(a).member(circle, b.id, after: n) }
-    assert_equal [ 71, [ true, false ] ], [ pages.flat_map { |g| g[:creatures].pluck(:id) }.uniq.size, pages.pluck(:more) ]
-    assert seen[:table_more]
-    refused(:not_found) { View.new(a).member(circle, player.id) }
+    assert_empty View.new(b).grove(grove)[:members]
+    assert_equal [ 0, 0, 0 ], [ Meeting, Pick, Invite ].map(&:count)
+    travel(6.minutes) { assert Play.new(b).open(b.creatures.find_by!(opened: false).id).opened }
+    Play.new(b).erase
+    assert_equal 0, Circle.count, "a grove with nobody left closes"
   end
 
   test "every egg waits to be opened by whoever it belongs to, and a swapped one is already open" do
     a = player
-    Play.new(a).start(Play.new(a).first_eggs.first.genus)
+    Play.new(a).start(offered(a))
     first = a.creatures.sole
     assert_not first.as_mine[:opened]
     Play.new(a).open(first.id)
     assert first.reload.as_mine[:opened]
     assert_not_includes first.as_seen.keys, :opened
-    raw = creature(a, hatches_at: 5.minutes.from_now)
-    assert_equal "not_hatched", assert_raises(Refused) { Play.new(a).open(raw.id) }.code.to_s
-    assert_equal "not_found", assert_raises(Refused) { Play.new(player).open(first.id) }.code.to_s
-    a, b, _, x, y = shared_circle
-    [ x, y ].each { |c| c.update!(opened: false) }
+    refused(:not_hatched) { Play.new(a).open(creature(a, hatches_at: 5.minutes.from_now).id) }
+    refused(:not_found) { Play.new(player).open(first.id) }
+    b = player
+    befriend(a, b)
+    x, y = creature(a, opened: false), creature(b, opened: false)
     refused(:not_hatched) { Play.new(a).ask("trade", x.id, y.id) } # nobody spoils a hatching
     y.update!(opened: true)
     Play.new(b).accept(Play.new(a).ask("trade", x.id, y.id).id)

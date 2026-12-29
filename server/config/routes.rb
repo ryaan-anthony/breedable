@@ -7,27 +7,27 @@ Rails.application.routes.draw do
     post "me/start" => "players#start"
     get "meadow" => "meadow#show"
     patch "me/place" => "players#place"
+    post "me/beat" => "players#beat"
+    post "me/places" => "players#discover"
+    delete "me/places" => "players#not_now"
     post "players/:id/wave" => "meadow#wave"
     resources :residents, only: %i[index create] do
       get :waiting, on: :collection
     end
     post "code" => "friends#code"
     post "code/scan" => "friends#scan"
-    resources :friends, only: :destroy do
+    resources :friends, only: %i[index destroy] do
       get :creatures, on: :member
     end
     post "players/:id/block" => "friends#block"
     delete "players/:id/block" => "friends#unblock"
-    get "circle_names" => "circles#names"
-    resources :circles, only: %i[show create] do
+    resources :groves, only: %i[show create destroy] do
       post :invites, on: :member, action: :invite
-      get :table, on: :member
-      get "members/:player_id", on: :member, action: :member
     end
-    post "invites/:id/accept" => "circles#accept"
-    delete "invites/:id" => "circles#decline"
+    post "invites/:id/accept" => "groves#accept"
+    delete "invites/:id" => "groves#decline"
     resources :creatures, only: :update do
-      member { post :open; post :breed; post :table, action: :list; delete :table, action: :unlist; post :give; post :release }
+      member { get :cards, to: "cards#index"; post :picks, to: "cards#create"; post :open; post :dip; post :give; post :release }
     end
     resources :requests, only: %i[create destroy] do
       member { post :accept; post :decline }
