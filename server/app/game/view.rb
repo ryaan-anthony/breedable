@@ -12,7 +12,7 @@ class View
     invites = Invite.where(to: @me).includes(:circle, :from).to_a
     waves = Wave.live.where(to: @me).where.not(from_id: @me.hidden_ids).includes(:from).order(:sent_at).to_a
     look_up(friends + invites.map(&:from) + waves.map(&:from))
-    { me: { id: @me.id, name: @me.name, started: @me.last_wild_on.present?, asked_at: @me.asked_at, places: @me.places, dipped_at: @me.dipped_at }, creatures: @me.creatures.includes(:parent_a, :parent_b).order(:walk_order, :created_at).map(&:as_mine), picked: Deck.new(@me).picked, friends: friends.map { |p| face(p) },
+    { now: Time.current, me: { id: @me.id, name: @me.name, started: @me.last_wild_on.present?, asked_at: @me.asked_at, places: @me.places, dipped_at: @me.dipped_at }, creatures: @me.creatures.includes(:parent_a, :parent_b).order(:walk_order, :created_at).map(&:as_mine), picked: Deck.new(@me).picked, friends: friends.map { |p| face(p) },
       groves: @me.circles.order(:created_at).map { |c| brief(c) }, invites: invites.map { |i| { id: i.id, grove: brief(i.circle), from: face(i.from) } },
       requests: Request.live.where(from: @me).or(Request.live.where(to: @me)).includes(:from, :to, :offered, :wanted).order(:created_at).map { |r| ask(r) },
       waves: waves.map { |w| face(w.from) },
@@ -26,7 +26,7 @@ class View
     friends, met = @me.friend_ids, @me.met_ids
     meadow = Meadow.new(@me)
     pals = Player.where(id: friends - @me.hidden_ids).order(Arel.sql("seen_at desc nulls last"))
-    all = meadow.people.to_a | pals.people.limit(PALS).to_a | pals.residents.limit(LOCALS).to_a # friends are always there (ENC-031)
+    all = meadow.people.to_a | (@me.resident? ? pals.limit(PALS).to_a : pals.people.limit(PALS).to_a | pals.residents.limit(LOCALS).to_a) # friends are always there (ENC-031)
     walkers = Creature.where(owner_id: all.map(&:id), place: "walk").order(:walk_order).group_by(&:owner_id)
     spots = meadow.spots
     sent, got = Wave.live.where(from: @me).pluck(:to_id), Wave.live.where(to: @me).pluck(:from_id)
@@ -76,7 +76,7 @@ class View
 
   def pals = @pals ||= @me.friend_ids.to_set
   def circle_ids = @circle_ids ||= @me.memberships.pluck(:circle_id) + Invite.where(to: @me).pluck(:circle_id)
-  def people = @people ||= Membership.where(circle_id: circle_ids).group(:circle_id).count
+  def people = @people ||= Membership.where(circle_id: circle_ids).where.not(player_id: @me.hidden_ids).group(:circle_id).count
 
   def page(creatures, after)
     found = creatures.order(updated_at: :desc, id: :asc).offset(after).limit(TABLE + 1).to_a

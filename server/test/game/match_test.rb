@@ -180,4 +180,20 @@ class MatchTest < ActiveSupport::TestCase
     assert_equal [ 2, 1, 30 ], [ seen[pals[0].id], seen[pals[1].id], seen.size ]
     assert_operator n, :<, 14
   end
+
+  test "someone who came for one creature finds it on top, if it is one of the cards (ENC-032)" do
+    a, b, x, y = couple
+    60.times { creature(b) }
+    8.times { assert_equal y.id, Deck.new(a).cards(x.id, first: y.id)[:cards].first[:id] }
+    stranger = creature(player)
+    assert_not_includes Deck.new(a).cards(x.id, first: stranger.id)[:cards].pluck(:id), stranger.id
+  end
+
+  test "opening an old egg doesn't wake a parent that sits on another one (BRD-016)" do
+    a, b, x, y = couple
+    old = creature(a, parent_a: x, generation: 1, opened: false, place: "nest")
+    match(x, creature(b))
+    Play.new(a).open(old.id)
+    assert_equal %w[nest home], [ x, old ].map { |c| c.reload.place }
+  end
 end

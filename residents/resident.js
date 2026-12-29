@@ -39,7 +39,7 @@ class Resident {
   // Someone waved, asked for a swap or picked one of its creatures. It answers at once, whatever it was doing and whatever the hour: nobody should stand there waiting (RES-019).
   async reply(me) {
     me ||= await this.api('GET', 'me');
-    for (const w of me.waves) { const r = await this.try('waved back', 'POST', `players/${w.id}/wave`); if (r?.friend) await this.hatch(await this.api('GET', 'me')); }   // a first friend brings a present
+    for (const w of me.waves) { const r = await this.try('waved back', 'POST', `players/${w.id}/wave`); if (r?.met) await this.hatch(await this.api('GET', 'me')); }   // a first friend brings a present
     for (const r of me.requests) if (!r.mine) { const yes = M.answer(r, this.p); await this.try(yes ? 'agreed to swap' : 'said no', 'POST', `requests/${r.id}/${yes ? 'accept' : 'decline'}`); }
     let room = most(this.p) - M.lately(me, this.real());   // casual, however many people pick it (RES-017). The rest waits, and a pick is never lost
     for (const id of me.picked || []) if (room > 0) for (const c of (await this.try('looked at who picked it', 'GET', `creatures/${id}/cards`))?.cards || []) if (c.picked_you) if (await this.pick(id, c, M.likes(this.random))) { room--; break; }   // it went off to nest

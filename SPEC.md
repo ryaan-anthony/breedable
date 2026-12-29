@@ -57,3 +57,4 @@ Order: see ROADMAP.md.
 - Pending bonuses (ONB-008): which badges exist, and can any repeat? Suggestions only: first grove, first trade, first gift.
 - Crowds: notification limits per hour? Room mode and room size cap?
 - Friend list cap? Meadow cap (ENC-009)? How many hours does a passing encounter stay (ENC-001)?
+- Not built yet though agreed: the new-partner shimmer on an egg (BRD-012). Push (TRD-007, BRD-010).

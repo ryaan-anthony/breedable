@@ -68,7 +68,8 @@ class MeadowTest < ActiveSupport::TestCase
     assert r.friend?(s)
     fresh = resident
     wave.(a, fresh)
-    assert_not a.friend?(fresh), "a newcomer among residents is only met (ENC-043)"
+    assert a.friend?(fresh), "the first friend it ever had (ENC-043)"
+    assert_equal 2, fresh.creatures.count
   end
 
   test "a wave fades, and nobody can keep waving (ENC-003)" do
@@ -90,6 +91,9 @@ class MeadowTest < ActiveSupport::TestCase
     Friendship.create!(Pair.of(r.id, s.id))
     assert View.new(a).meadow[:people].all? { |p| p[:lives_here] }
     assert View.new(a).world[:friends].all? { |p| p[:lives_here] }
+    8.times { befriend(r, resident) }; 3.times { befriend(r, started) }
+    kinds = View.new(r).meadow[:people].map { |p| Player.find(p[:id]).resident? }
+    assert_operator kinds.count(true), :>, View::LOCALS, "no special treatment of either kind"
     [ View.new(r).meadow, View.new(r).world, View.new(s).meadow ].each { |v| assert_no_match(/lives_here|resident/, v.to_json) }
     assert_not View.new(started).person(a).key?(:lives_here)
   end

@@ -21,7 +21,7 @@ class Deck
     select t.*, #{BACK} as picked_you from creatures m join creatures t on t.owner_id in (:people) and #{PAIR}
     where m.id = :me and t.genus = :genus and #{NOT_REFUSED} and #{SPARE}
       and (#{BACK} or not exists (select 1 from picks p where p.to_id in (m.id, t.id) and p.from_id in (m.id, t.id) and p.yes))
-    order by picked_you desc, (t.ready_at is null or t.ready_at <= :now) desc, random() limit :round
+    order by t.id is not distinct from :first::uuid desc, picked_you desc, (t.ready_at is null or t.ready_at <= :now) desc, random() limit :round
   SQL
   PICKED = "select distinct m.id from picks y join creatures m on m.id = y.to_id and m.owner_id = :mine join creatures t on t.id = y.from_id and #{PAIR} where y.yes and #{RESTED} and #{NOT_REFUSED} and #{SPARE}".freeze
   UNANSWERED = "select r.resident_number, y.id as pick from picks y join creatures m on m.id = y.to_id join players r on r.id = m.owner_id and r.resident_number is not null join creatures t on t.id = y.from_id and #{PAIR} where y.yes and #{RESTED} and #{NOT_REFUSED} and #{SPARE} and y.created_at > :now::timestamp - interval '10 minutes' order by y.created_at desc limit 500".freeze
@@ -32,12 +32,13 @@ class Deck
 
   def initialize(player) = @me = player
 
-  def cards(id)
+  # first: the card to put on top, for someone who came looking for that one. It still has to be one of the cards.
+  def cards(id, first: nil)
     me = @me.creatures.find_by(id:) or raise Refused, :not_found
     raise Refused, :nesting if me.place == "nest"
     raise Refused, :not_hatched unless me.free?
     return { cards: [], last: true } if alone?
-    found = Creature.find_by_sql([ CARDS, { me: me.id, genus: me.genus, people:, round: ROUND, now: Time.current } ])
+    found = Creature.find_by_sql([ CARDS, { me: me.id, genus: me.genus, first:, people:, round: ROUND, now: Time.current } ])
     owners = Player.where(id: found.map(&:owner_id)).index_by(&:id)
     view = View.new(@me)
     { cards: found.map { |c| c.as_seen.except(:place).merge(owner: view.person(owners[c.owner_id]), picked_you: c.picked_you, resting: c.cooling?) }, ready_at: me.cooling? ? me.ready_at : nil }

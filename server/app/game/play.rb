@@ -42,7 +42,8 @@ class Play
       @me.lock!
       c = mine(id)
       refuse(:not_hatched) unless c.hatched?
-      Creature.where(id: c.parent_ids, owner: @me, place: "nest").where.not(id: c.id).update_all(place: "home", updated_at: Time.current) if c.place == "nest"
+      busy = @me.creatures.where(place: "nest", opened: false).where.not(id: c.id).pluck(:parent_a_id, :parent_b_id).flatten
+      Creature.where(id: c.parent_ids - busy, owner: @me, place: "nest", opened: true).update_all(place: "home", updated_at: Time.current) if c.place == "nest"
       c.update!(opened: true, place: c.place == "nest" ? "home" : c.place)
       c
     end
@@ -129,6 +130,9 @@ class Play
       ours = Circle.where(id: @me.memberships.select(:circle_id))
       shared = ours.where(id: friend.memberships.select(:circle_id)).or(ours.where(id: Invite.where(from: @me, to: friend).select(:circle_id))).order(:created_at).first
       next shared if shared
+      # One nobody came to yet is offered again, so they never pile up.
+      empty = ours.find { |c| c.memberships.count == 1 && Invite.where(circle: c).none? }
+      next empty.tap { |c| Invite.create!(circle: c, from: @me, to: friend) } if empty
       Circle.create!(name: Names.circles(1).first).tap { |c| Membership.create!(circle: c, player: @me); Invite.create!(circle: c, from: @me, to: friend) }
     end
   end
@@ -173,9 +177,9 @@ class Play
   def dip(id, circle_id)
     tx do
       @me.lock!
-      refuse(:not_found) if my_circle(circle_id).memberships.count < 2
+      refuse(:not_found) if my_circle(circle_id).memberships.where.not(player_id: [ @me.id, *@me.hidden_ids ]).none?
       c = mine(id)
-      refuse(:not_found) unless c.place == "walk"
+      refuse(:not_found) unless c.place == "walk" && c.walk_order == 0
       refuse(:not_today) if @me.dipped_at && @me.dipped_at > DIP_WAIT.ago
       @me.update!(dipped_at: Time.current)
       c.update!(dipped: true)
@@ -204,7 +208,7 @@ class Play
     end
   end
 
-  # --- Matching (BRD-014 to BRD-017) ---
+  # --- Matching (BRD-014 to BRD-016) ---
   # One creature's answer to another's card. When both said yes and both are rested, they nest at once: the first to pick back gets the match. Every other yes is kept.
   def pick(mine_id, theirs_id, yes)
     owner = Creature.find_by(id: theirs_id)&.owner or refuse(:not_found)
@@ -276,7 +280,7 @@ class Play
       refuse(:heirloom) if c.heirloom
       refuse(:gifted_lately) if c.gifted_at && c.gifted_at > GIFT_WAIT.ago
       let_go([ c.id ])
-      c.update!(owner: to, gifted_at: Time.current, opened: true, place: "home", walk_order: nil)
+      c.update!(owner: to, gifted_at: Time.current, opened: true, dipped: false, place: "home", walk_order: nil)
       close_ranks
       c
     end
@@ -383,11 +387,8 @@ class Play
     Meeting.insert({ **Pair.of(@me.id, other.id), created_at: Time.current }, unique_by: %i[low_id high_id])
     Parting.where(player: [ @me, other ], resident: [ @me, other ]).delete_all
   end
-  # Whoever's very first it is: a player's with a resident, or one between residents. A resident who is new makes no friend of a player who isn't.
-  def newcomer?(other)
-    new = [ @me, other ].reject(&:first_friend_paid)
-    !real?(other) && new.any? && (new.any? { |p| !p.resident? } || @me.resident? && other.resident?)
-  end
+  # The very first friend of either one. The same whoever they are, so it tells a resident nothing (RES-015).
+  def newcomer?(other) = !real?(other) && [ @me, other ].any? { |p| !p.first_friend_paid }
   # Two real people. That kind of friendship is only ever made in person (CIR-002).
   def real?(other) = !@me.resident? && !other.resident?
   def real_friend(id) = Player.find_by(id:).then { |p| p && p.id != @me.id && real?(p) && @me.friend?(p) ? p : refuse(:not_friends) }
@@ -475,8 +476,8 @@ class Play
   def swap(a, b)
     let_go([ a.id, b.id ])
     was_a, was_b = [ a, b ].map { |c| c.attributes.slice("owner_id", "place", "walk_order") }
-    a.update!(**was_b, opened: true)
-    b.update!(**was_a, opened: true)
+    a.update!(**was_b, opened: true, dipped: false)
+    b.update!(**was_a, opened: true, dipped: false)
   end
 
   def offspring(a, b, owner_id, novel:, **rest)
@@ -495,10 +496,11 @@ class Play
     [ a, b ].each { |c| c.update!(place: "nest", walk_order: nil, dipped: false, ready_at: (4 + 3 * c.breeds).hours.from_now, breeds: c.breeds + 1) } # BRD-002
     [ a, b ].each { |c| close_ranks(c.owner) }
     closer(a.owner_id == @me.id ? b.owner : a.owner)
+    Player.where(id: eggs.select(&:glows).map(&:owner_id)).update_all(glowed: true)
     CountDescendantsJob.perform_later(eggs.map(&:id))
     eggs
   end
 
   # A look from the pool, not a gene, so it is never passed on (CIR-042).
-  def glowing?(parent) = parent.dipped && (!Creature.exists?(owner_id: parent.owner_id, glows: true) || SecureRandom.random_number < GLOWS)
+  def glowing?(parent) = parent.dipped && (!Player.where(id: parent.owner_id).pick(:glowed) || SecureRandom.random_number < GLOWS)
 end

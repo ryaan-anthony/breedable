@@ -22,9 +22,10 @@ self.Live = (() => {
     let mine = [], world = null, invites = [], groves = [], picked = new Set(), acts = 0, waiting = 0, turn = Promise.resolve(), codes = 0, pulling = false, next = 0, down = 0, first = true, peopled = false, ripeAt = Infinity, due = null, beatAt = 0, keen = 0, seenPals = null, seenAsks = null, seenInvites = null, dipped = 0, mated = false;
     K.minutes = minutes; clearInterval(timer);
 
+    let ahead = 0; const when = t => Date.parse(t) + ahead;   // the server's times, on this phone's clock, which may be off
     function being(d, own) {
       const sig = JSON.stringify([d.species, d.looks, d.hatched, d.glows]); let v = all.get(d.id); if (!v) all.set(d.id, v = K.make(genes(d, G), { sid: d.id, sig })); else if (v.sig !== sig) { v.g = genes(d, G); v.sig = sig; v.key = null; }
-      v.gen = d.generation || 0; v.kids = d.descendants || 0; v.heirloom = !!d.heirloom; v.due = Date.parse(d.hatches_at); v.ripe = d.hatched; v.nesting = !!d.nesting || d.place === 'nest'; if (own) { v.ready_at = d.ready_at && Date.parse(d.ready_at); v.dipped = !!d.dipped; }
+      v.gen = d.generation || 0; v.kids = d.descendants || 0; v.heirloom = !!d.heirloom; v.due = when(d.hatches_at); v.ripe = d.hatched; v.nesting = !!d.nesting || d.place === 'nest'; if (own) { v.ready_at = d.ready_at && when(d.ready_at); v.dipped = !!d.dipped; }
       const egg = own ? !d.opened && !watched.has(d.id) : mine.includes(v) ? !!v.g.egg : !d.hatched; if (egg !== !!v.g.egg) { v.g = { ...v.g, egg }; v.key = null; } v.egg = egg;
       const at = own ? d.place : 'theirs'; if (v.at !== at) { v.at = at; v.was = { x: v.wx, y: v.wy }; v.wx = v.wy = v.px = v.py = v.gx = undefined; } return v;
     }
@@ -38,9 +39,9 @@ self.Live = (() => {
 
     /* From the server into the game */
     function apply(w) {
-      world = w; for (const i of [...watched]) { const c = w.creatures.find(c => c.id === i); if (!c || c.opened) watched.delete(i); else tellOpened(i); } keep();
+      world = w; if (w.now) { const a = Date.now() - Date.parse(w.now); if (Math.abs(a - ahead) > 3e3) ahead = a; } for (const i of [...watched]) { const c = w.creatures.find(c => c.id === i); if (!c || c.opened) watched.delete(i); else tellOpened(i); } keep();
       const before = mine; mine = w.creatures.map(d => Object.assign(being(d, true), { d })); ripeAt = Math.min(...mine.filter(v => !v.ripe).map(v => v.due));
-      fill(me.team, mine.filter(v => v.d.place === 'walk')); fill(den.res, mine.filter(v => v.d.place === 'home' || v.d.place === 'nest' && !v.egg && v.d.parents)); hatching(); for (const k of w.me.places) known.add(k); dipped = Date.parse(w.me.dipped_at) || 0; picked = new Set(w.picked); groves = w.groves;
+      fill(me.team, mine.filter(v => v.d.place === 'walk')); fill(den.res, mine.filter(v => v.d.place === 'home' || v.d.place === 'nest' && !v.egg && v.d.parents)); hatching(); for (const k of w.me.places) known.add(k); dipped = when(w.me.dipped_at) || 0; picked = new Set(w.picked); groves = w.groves;
       const out = [...sent]; fill(sent, []); fill(asks, []); for (const r of w.requests) { const q = { rid: r.id, p: person(r.mine ? r.to : r.from), a: other(r.mine ? r.offered : r.wanted), o: other(r.mine ? r.wanted : r.offered) }; (r.mine ? sent : asks).push(q); }
       for (const q of out) if (!sent.some(s => s.rid === q.rid) && mine.includes(q.o) && !before.includes(q.o)) { K.sfx.win(); K.toast(`${K.short(q.p.name)} said yes! ${q.o.g.species} is yours`); }   // a no is never announced
       const pals = w.friends.map(f => Object.assign(person(f), { friend: true, bond: true })).filter(seen); for (const p of friends) if (!pals.includes(p)) { p.bond = p.friend = false; } fill(friends, pals); invites = w.invites.map(i => ({ id: i.id, p: person(i.from), g: i.grove })).filter(i => seen(i.p));
@@ -113,7 +114,7 @@ self.Live = (() => {
 
     /* Matching: a round of cards for each of your creatures, asked for when you play as it. */
     const card = c => ({ o: other(c), p: Object.assign(person(c.owner)), back: c.picked_you }), blank = { cards: [], ready: false };
-    async function deal(v, want) { const d = decks.get(v.sid) || { cards: [], ready: false }; decks.set(v.sid, d); try { const r = await call('GET', `creatures/${v.sid}/cards`); d.cards = r.cards.map(card); d.last = r.last; d.ready = true; if (want) { const i = d.cards.findIndex(q => q.o === want); if (i > 0) d.cards.unshift(...d.cards.splice(i, 1)); } } catch (e) { d.ready = true; wrong(e); } if (X.sheet?.k === 'deck' && X.as === v) X.show(X.sheet); return d; }
+    async function deal(v, want) { const d = decks.get(v.sid) || { cards: [], ready: false }; decks.set(v.sid, d); try { const r = await call('GET', `creatures/${v.sid}/cards${want ? `?first=${want.sid}` : ''}`); d.cards = r.cards.map(card); d.last = r.last; d.ready = true; if (want) { const i = d.cards.findIndex(q => q.o === want); if (i > 0) d.cards.unshift(...d.cards.splice(i, 1)); } } catch (e) { d.ready = true; wrong(e); } if (X.sheet?.k === 'deck' && X.as === v) X.show(X.sheet); return d; }
     async function choose(v, q, yes) {
       const d = decks.get(v.sid); d.cards = d.cards.filter(c => c !== q); d.seen = true; picked.delete(v.sid); acts++; try { const { egg } = await call('POST', `creatures/${v.sid}/picks`, { card_id: q.o.sid, yes: !!yes }); if (egg) { decks.clear(); mated = true; await pull(true); return egg; } } catch (e) { if (e.code !== 'not_found') wrong(e); } if (!d.cards.length && yes !== null) { const l = (await deal(v)).cards; if (l.length) d.seen = false; } return null;
     }
@@ -130,6 +131,7 @@ self.Live = (() => {
       // The first of yours that could match this one, with its card on top.
       async meet() { const { o } = X.sheet; for (const v of X.free().filter(v => v.g.genus === o.g.genus)) { const d = await deal(v, o); if (d.cards[0]?.o === o) { X.as = v; return X.show({ k: 'deck' }); } } K.sfx.no(); K.toast('Too close family, or picked already'); },
       unfriend() { const { p } = X.sheet; X.show(null); return act(() => call('DELETE', `friends/${p.sid}`)); }, block() { const { p } = X.sheet; X.show(null); return act(() => call('POST', `players/${p.sid}/block`), () => { gone(p); }); },
+      unblock(id) { return act(() => call('DELETE', `players/${id}/block`), () => X.show(world.blocked.length ? { k: 'blocked' } : { k: 'pals' })); }, leave() { X.show(null); return act(() => call('DELETE', `groves/${grove.sid}`), async () => { grove.members = []; await X.go(X.cave); grove.sid = null; }); },
       dip() { const v = me.team[0]; return act(() => call('POST', `creatures/${v.sid}/dip`, { grove_id: grove.sid }), () => { grove.glow_ = 1; K.cheer(v); K.sfx.win(); K.puff(K.W / 2, K.H * .5, 'star', 12); K.toast(`${v.g.species}'s next egg may glow`); }); },
       // Someone opened the door for you. You both stand in front of it, and then you're in.
       enter(id) { const i = invites.find(i => i.id === id); if (!i) return; X.show(null); return act(() => call('POST', `invites/${id}/accept`), async g => { known.add('cave'); i.p.host = 'cave'; if (X.here !== X.cave) await X.go(X.cave); await X.openGate(i.p, g); }); },
@@ -174,7 +176,7 @@ self.Live = (() => {
     }
 
     return {
-      on, begin, scanned, spare, deal, choose, discover, openGrove, grove: () => group().catch(wrong), invites: () => invites, groves: () => groves, due: () => due, picked: v => picked.has(v.sid), anyPicked: () => picked.size > 0, deck: v => decks.get(v?.sid) || blank,
+      on, begin, scanned, spare, deal, choose, discover, openGrove, grove: () => group().then(() => true, e => { wrong(e); return false; }), blocked: () => world?.blocked || [], invites: () => invites, groves: () => groves, due: () => due, picked: v => picked.has(v.sid), anyPicked: () => picked.size > 0, deck: v => decks.get(v?.sid) || blank,
       later() { due = null; call('DELETE', 'me/places').catch(() => {}); }, dippable: v => !!v && grove.members.length > 0 && !v.egg && !v.dipped && Date.now() - dipped > 20 * 3600e3,
       // What only a real friend can do with you: bring you to places they know, and open or share a grove.
       ways(p) { if (p.lives || !X.open() && X.here !== den) return []; const l = []; for (const key of ['cave', ...(p.places || []).filter(k => k !== 'cave')]) if (!known.has(key)) l.push([`show_:${p.sid}:${key}`, `See ${X.lands.find(q => q.key === key).name} together`]); if (known.has('cave')) { if (!groves.length) l.push([`open_:${p.sid}`, 'Open a secret door together']); else for (const g of groves) if (!(g.id === grove.sid && grove.members.includes(p))) l.push([`invite:${p.sid}:${g.id}`, `Invite to ${g.name}`]); } return l; },

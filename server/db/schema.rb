@@ -168,6 +168,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_020000) do
     t.datetime "beat_at"
     t.string "places", default: [], null: false, array: true
     t.datetime "dipped_at"
+    t.boolean "glowed", default: false, null: false
     t.index ["guide_id"], name: "index_players_on_guide_id"
     t.index ["key_digest"], name: "index_players_on_key_digest", unique: true
     t.index ["name"], name: "index_players_on_name", unique: true
@@ -378,8 +379,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_020000) do
   add_foreign_key "creatures", "creatures", column: "parent_a_id"
   add_foreign_key "creatures", "creatures", column: "parent_b_id"
   add_foreign_key "creatures", "players", column: "owner_id"
-  add_foreign_key "events", "circles"
-  add_foreign_key "events", "players", on_delete: :nullify
   add_foreign_key "friendships", "players", column: "high_id"
   add_foreign_key "friendships", "players", column: "low_id"
   add_foreign_key "invites", "circles"
@@ -388,8 +387,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_020000) do
   add_foreign_key "memberships", "circles"
   add_foreign_key "memberships", "players"
   add_foreign_key "memberships", "players", column: "invited_by_id"
-  add_foreign_key "pair_waits", "players", column: "high_id"
-  add_foreign_key "pair_waits", "players", column: "low_id"
   add_foreign_key "partings", "players"
   add_foreign_key "partings", "players", column: "resident_id"
   add_foreign_key "players", "creatures", column: "guide_id"

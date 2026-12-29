@@ -141,6 +141,8 @@ class PlacesTest < ActiveSupport::TestCase
     a, b, g, x, y = shared_grove
     refused(:not_found) { Play.new(a).dip(x.id, g.id) } # not here with you
     Play.new(a).move(x.id, "walk")
+    refused(:not_found) { Play.new(a).dip(x.id, g.id) } # only whoever leads
+    Play.new(a).move(x.id, "walk", order: 0)
     refused(:not_found) { Play.new(a).dip(x.id, player.id) }
     assert Play.new(a).dip(x.id, g.id).as_mine[:dipped]
     refused(:not_today) { Play.new(a.reload).dip(x.id, g.id) }
@@ -150,5 +152,24 @@ class PlacesTest < ActiveSupport::TestCase
     travel 1.day
     glows = Array.new(200) { c = creature(a, dipped: true); match(c, creature(b)); a.creatures.order(:created_at, :id).where(parent_a: c).or(a.creatures.where(parent_b: c)).sole.glows }
     assert_in_delta 50, glows.count(true), 25
+  end
+
+  test "doors nobody came through are offered again, and a blocked friend isn't in there any more (CIR-040, ENC-034)" do
+    a, b, c = started, started, started
+    [ b, c ].each { |f| befriend(a, f) }
+    a.update!(places: %w[cave])
+    groves = [ b, c, b ].map { |f| Play.new(a.reload).open_grove(f.id).tap { Play.new(f).decline_invite(Invite.find_by!(to: f).id) } }
+    assert_equal 1, groves.uniq.size
+    a, b, g, = shared_grove
+    Play.new(a).block(b.id)
+    assert_equal 1, View.new(a).grove(g)[:people]
+    refused(:not_found) { Play.new(a).dip(a.creatures.find_by!(place: "walk").id, g.id) }
+  end
+
+  test "people who played before this version can still start over (REL-003)" do
+    a, b = started, started
+    ApplicationRecord.connection.execute("insert into pair_waits (id,low_id,high_id,step,last_at,created_at,updated_at) values (gen_random_uuid(),'#{[ a.id, b.id ].min}','#{[ a.id, b.id ].max}',0,now(),now(),now())")
+    Play.new(a).erase
+    assert_not Player.exists?(a.id)
   end
 end
