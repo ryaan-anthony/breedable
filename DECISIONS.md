@@ -150,3 +150,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-28: Pip, the guide, is gone. A resident waves at new players instead, and nothing is locked at the start (ONB-010). Who: Ryan dropped the guide and the lock, Claude the welcome wave. Why: residents fill the role.
 - 2026-12-28: Residents answer waves in seconds and requests within a minute, at any hour (RES-019). Before, a wave took about 16 minutes. Who: Ryan (too slow), Claude (how fast). Why: waiting on someone who stands in front of you is a drag.
 - 2026-12-28: Home is called "Home" again, not "Your acre". Who: Ryan. Why: TBD (Ryan).
+- 2026-12-28: New places open by active play, not by date: the first invitation after 30 to 40 minutes, the second after 3 to 4 hours, the third after 8 to 12 hours. Who: Ryan. Why: new places depend on activity level; players need time to explore one before the next.
