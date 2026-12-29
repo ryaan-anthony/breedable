@@ -151,3 +151,4 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-28: Residents answer waves in seconds and requests within a minute, at any hour (RES-019). Before, a wave took about 16 minutes. Who: Ryan (too slow), Claude (how fast). Why: waiting on someone who stands in front of you is a drag.
 - 2026-12-28: Home is called "Home" again, not "Your acre". Who: Ryan. Why: TBD (Ryan).
 - 2026-12-28: New places open by active play, not by date: the first invitation after 30 to 40 minutes, the second after 3 to 4 hours, the third after 8 to 12 hours. The order is lake, snow, cave. Who: Ryan. Why: new places depend on activity level; players need time to explore one before the next.
+- 2026-12-28: Real friends speed things up. With a real friend, a trail of light in the meadow leads you both to the cave and its secret door without the wait, and a real friend can bring you to any place they already have. Who: Ryan. Why: real friends expedite the fun.
