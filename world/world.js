@@ -52,7 +52,7 @@ Kit.games = { world: K => {
 
   const crowd = () => den.res.length + me.team.length, grow = (ms = 900) => { const r = Math.max(330, 92 * Math.sqrt(crowd())); if (Math.abs(r - (den.goalR || den.R)) < 3) return; den.goalR = r; ms ? K.to(den, { R: r }, ms, 'inout') : (den.R = r); };
   async function go(to) {
-    if (busy) return; busy = true; hold = null; near = sel = null; bar(); K.sfx.whoosh(); await K.to(K, { veil: 1 }, 280, 'inout'); const from = here; here = to; if (from.land) { places_.leave(); rings = []; drops = []; }
+    if (busy) return; busy = true; hold = null; near = sel = deal = null; bar(); K.sfx.whoosh(); await K.to(K, { veil: 1 }, 280, 'inout'); const from = here; here = to; if (from.land) { places_.leave(); rings = []; drops = []; }
     if (to === meadow) put(me, clamp(from.x, lo() + 120, hi() - 120), clamp(from.y + 135, lo() + 160, hi() - 90));
     else { put(me, 650, 650 + to.R * .72 - 130); if (to === cave) { came = K.t; cave.gems.forEach(g => { g.on = g.k = 0; }); cave.members.forEach(p => { p.slot = null; }); cave.members.forEach(p => places_.settle(cave, p)); } else if (to.land) places_.enter(to); to.res.forEach((c, i, l) => { const a = i * 2.39996 + 1, r = to.R * .86 * Math.sqrt((i + 1.5) / (l.length + 1.5)); c.px = 650 + Math.cos(a) * r; c.py = 650 + Math.sin(a) * r * .72; c.gx = undefined; }); }
     if (from === grove && to === cave) put(me, gate.x, gate.y + 120); if (from === inn && to === den) put(me, 650, 650 - den.R * .72 * .86 + 120); live.at(to, from);
