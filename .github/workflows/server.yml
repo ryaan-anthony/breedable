@@ -54,7 +54,7 @@ jobs:
           docker run -d --name residents --network game --memory 256m --cap-drop ALL --security-opt no-new-privileges --read-only \
             -e SERVER_URL=http://breedable-server:3000 -e RESIDENTS_KEY="$KEY" -e SPEED=60 "$IMAGE" node /game/residents/run.js
           sleep 40; docker logs residents 2>&1 | tail -3
-          docker logs residents 2>&1 | grep -q '"second egg"'
+          docker logs residents 2>&1 | grep -q '"waved back"'
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: docker save "$IMAGE" | gzip -1 > image.tar.gz
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
