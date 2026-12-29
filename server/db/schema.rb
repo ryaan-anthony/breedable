@@ -144,6 +144,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_020000) do
     t.uuid "to_id", null: false
     t.boolean "yes", null: false
     t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_picks_on_created_at"
     t.index ["from_id", "to_id"], name: "index_picks_on_from_id_and_to_id", unique: true
     t.index ["to_id", "yes"], name: "index_picks_on_to_id_and_yes"
   end

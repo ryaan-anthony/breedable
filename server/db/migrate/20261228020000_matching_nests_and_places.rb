@@ -16,6 +16,7 @@ class MatchingNestsAndPlaces < ActiveRecord::Migration[8.1]
       t.datetime :created_at, null: false
       t.index %i[from_id to_id], unique: true
       t.index %i[to_id yes]
+      t.index :created_at
     end
     change_table :players do |t|
       t.integer :played, default: 0, null: false

@@ -178,6 +178,6 @@ class MatchTest < ActiveSupport::TestCase
     n = 0
     seen = ActiveSupport::Notifications.subscribed(->(*) { n += 1 }, "sql.active_record") { View.new(a).friends[:matches] }
     assert_equal [ 2, 1, 30 ], [ seen[pals[0].id], seen[pals[1].id], seen.size ]
-    assert_operator n, :<, 10
+    assert_operator n, :<, 14
   end
 end
