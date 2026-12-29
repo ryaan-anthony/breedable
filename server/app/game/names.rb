@@ -1,4 +1,4 @@
-# Player and circle names. Players never type one (PRV-006, NAM-008, CIR-033).
+# Player and grove names. Players never type one (PRV-006, NAM-008, CIR-040).
 module Names
   DIR = Rails.root.join("..", "data", "names")
   words = ->(f) { File.readlines(DIR.join(f), chomp: true).map(&:strip).reject { |l| l.empty? || l.start_with?("#") } }
@@ -7,7 +7,7 @@ module Names
   BAD_PAIRS = words["bad_pairs.txt"].to_set.freeze
   BAD_TERMS = (words["blocklist.txt"] + words["joined_terms.txt"]).map(&:downcase).uniq.freeze
   CIRCLE_FIRST = %w[Moonlit Golden Starlit Dancing Velvet Merry Glowing Whispering Sunny Misty Humming Silver Drifting Cozy Twinkling Rosy].freeze
-  CIRCLE_LAST = %w[Cove Glade Hollow Grove Lagoon Hilltop Garden Bay Meadow Brook Harbor Clearing Terrace Island Valley Orchard].freeze
+  CIRCLE_LAST = %w[Grove Glade Hollow Garden Clearing Orchard].freeze
 
   module_function
 

@@ -21,15 +21,15 @@ async function grow() {
     await sleep(Math.max(50, (40 + Math.random() * 100) * 1000 / speed));
   }
 }
-// Whoever is waiting for an answer gets it in a few seconds, as if the other one were right there (RES-019). One question for everybody, so it costs next to nothing.
+// Whoever waves gets an answer in a second or two, and whoever asks or picks within a minute, as if the other one were right there (RES-019). One question for everybody, so it costs next to nothing.
 const heard = new Map();
 async function listen() {
   for (;;) {
     try {
       const { waves, asks, picks } = await call(null, 'GET', 'residents/waiting'), t = Date.now(); for (const [k, at] of heard) if (t - at > 30 * 3600e3) heard.delete(k);
-      for (const [l, lo, hi] of [[waves, 1, 4], [asks, 8, 40], [picks, 5, 30]]) for (const [n, k] of l) if (!heard.has(k)) { const q = all.find(q => q.n === n); if (!q) continue; heard.set(k, t); setTimeout(() => q.r.reply().catch(e => { heard.delete(k); count('trouble: ' + e.message); }), (lo + Math.random() * (hi - lo)) * 1000 / speed); }
+      for (const [l, lo, hi] of [[waves, .3, 1.2], [asks, 8, 40], [picks, 5, 30]]) for (const [n, k] of l) if (!heard.has(k)) { const q = all.find(q => q.n === n); if (!q) continue; heard.set(k, t); setTimeout(() => q.r.reply().catch(e => { heard.delete(k); count('trouble: ' + e.message); }), (lo + Math.random() * (hi - lo)) * 1000 / speed); }
     } catch (e) { count('waiting for the server: ' + e.message); }
-    await sleep(Math.max(100, 2000 / speed));
+    await sleep(Math.max(100, 700 / speed));
   }
 }
 async function play() {

@@ -1,5 +1,5 @@
 // One resident playing. It uses the same doors as the app and gets no favors (RES-002).
-const M = require('./mind.js'), { nextVisit, waking, awake, eggsToday, theirDay, dayOf } = require('./persona.js');
+const M = require('./mind.js'), { nextVisit, waking, awake, eggsToday, most, theirDay, dayOf } = require('./persona.js');
 
 const MIN = 60e3, WAVE_EVERY = 5, ASK_EVERY = 7;   // days between bothering the same person (RES-018)
 class Resident {
@@ -26,11 +26,10 @@ class Resident {
     if (!this.visit) this.visit = this.met ? t : t + this.random() * (nextVisit(p, t, this.random) - t); this.met = true;
 
     let soon = this.rand(...p.glance);
-    await this.reply(me);
+    await this.hatch(me); await this.reply(me);
 
     if (t >= this.visit) {
       await this.try('went exploring', 'PATCH', 'me/place', { place: this.chance(.45) ? this.any(['cave', 'lake', 'snow']) : 'meadow' }); this.until = t + this.rand(...p.stay) * MIN; this.visit = Math.max(this.until, nextVisit(p, t, this.random)); this.count('visits');
-      for (const c of me.creatures) if (c.hatched && c.opened === false) await this.try('watched one hatch', 'POST', `creatures/${c.id}/open`);
       me = await this.api('GET', 'me'); await this.cards(me); await this.swap(me); await this.walk(me);
     }
     if (t < this.until) { await this.out(); return t + Math.min(soon, this.rand(1, 4)) * MIN; }
@@ -40,10 +39,14 @@ class Resident {
   // Someone waved, asked for a swap or picked one of its creatures. It answers at once, whatever it was doing and whatever the hour: nobody should stand there waiting (RES-019).
   async reply(me) {
     me ||= await this.api('GET', 'me');
-    for (const w of me.waves) await this.try('waved back', 'POST', `players/${w.id}/wave`);
+    for (const w of me.waves) { const r = await this.try('waved back', 'POST', `players/${w.id}/wave`); if (r?.friend) await this.hatch(await this.api('GET', 'me')); }   // a first friend brings a present
     for (const r of me.requests) if (!r.mine) { const yes = M.answer(r, this.p); await this.try(yes ? 'agreed to swap' : 'said no', 'POST', `requests/${r.id}/${yes ? 'accept' : 'decline'}`); }
-    for (const id of me.picked || []) for (const c of (await this.try('looked at who picked it', 'GET', `creatures/${id}/cards`))?.cards || []) if (c.picked_you) if (await this.pick(id, c, M.likes(this.random))) break;   // it went off to nest
+    let room = most(this.p) - M.lately(me, this.real());   // casual, however many people pick it (RES-017). The rest waits, and a pick is never lost
+    for (const id of me.picked || []) if (room > 0) for (const c of (await this.try('looked at who picked it', 'GET', `creatures/${id}/cards`))?.cards || []) if (c.picked_you) if (await this.pick(id, c, M.likes(this.random))) { room--; break; }   // it went off to nest
   }
+
+  // An egg that's ready doesn't wait for a proper visit.
+  async hatch(me) { for (const c of me.creatures) if (c.hatched && c.opened === false) await this.try('watched one hatch', 'POST', `creatures/${c.id}/open`); }
 
   // In the meadow: wave at some new faces.
   async out() { const { people } = await this.api('GET', 'meadow'); for (const q of people) if (!q.friend && !q.met && !q.you_waved && !q.waved && this.chance(this.p.bold * .5) && this.may(q.id, WAVE_EVERY)) await this.try('waved', 'POST', `players/${q.id}/wave`); }   // the server refuses a second one within a day

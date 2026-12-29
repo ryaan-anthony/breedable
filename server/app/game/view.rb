@@ -3,6 +3,7 @@ class View
   NEIGHBORS = 40      # members sent at a time (TEC-016)
   TABLE = 60
   PALS = 12           # friends in your meadow, whoever played last first (ENC-009)
+  LOCALS = 4          # and residents among them, so it never gets crowded
 
   def initialize(player) = @me = player
 
@@ -24,7 +25,8 @@ class View
   def meadow
     friends, met = @me.friend_ids, @me.met_ids
     meadow = Meadow.new(@me)
-    all = meadow.people.to_a | Player.where(id: friends - @me.hidden_ids).order(Arel.sql("seen_at desc nulls last")).limit(PALS).to_a # friends are always there (ENC-031)
+    pals = Player.where(id: friends - @me.hidden_ids).order(Arel.sql("seen_at desc nulls last"))
+    all = meadow.people.to_a | pals.people.limit(PALS).to_a | pals.residents.limit(LOCALS).to_a # friends are always there (ENC-031)
     walkers = Creature.where(owner_id: all.map(&:id), place: "walk").order(:walk_order).group_by(&:owner_id)
     spots = meadow.spots
     sent, got = Wave.live.where(from: @me).pluck(:to_id), Wave.live.where(to: @me).pluck(:from_id)
@@ -33,8 +35,11 @@ class View
 
   def brief(c) = { id: c.id, name: c.name, people: people[c.id].to_i }
 
-  # How many of each friend's creatures could match with one of mine.
-  def friends = { matches: Deck.new(@me).with_friends }
+  # For the friends list: how many of each one's creatures could match with one of mine, and which kinds they have to look for (ENC-045).
+  def friends
+    kinds = Creature.free.where(owner_id: @me.friend_ids - @me.hidden_ids).distinct.pluck(:owner_id, :genus, :species).group_by(&:first).transform_values { |l| l.flat_map { |_, *k| k }.uniq }
+    { matches: Deck.new(@me).with_friends, kinds: }
+  end
 
   # Everything a friend has, wherever it lives. Which groves they are in stays out of it (ENC-031).
   def friend(player_id, after: 0)

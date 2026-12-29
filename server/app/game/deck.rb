@@ -30,11 +30,11 @@ class Deck
       select t.*, #{back} as picked_you from creatures m join creatures t on t.owner_id in (:people) and #{PAIR}
       where m.id = :me and #{NOT_REFUSED} and #{SPARE}
         and (#{back} or not exists (select 1 from picks p where p.to_id in (m.id, t.id) and p.from_id in (m.id, t.id) and p.yes))
-      order by picked_you desc, random() limit :round
+      order by picked_you desc, #{RESTED['t']} desc, random() limit :round
     SQL
     owners = Player.where(id: found.map(&:owner_id)).index_by(&:id)
     view = View.new(@me)
-    { cards: found.map { |c| c.as_seen.except(:place).merge(owner: view.person(owners[c.owner_id]), picked_you: c.picked_you) }, ready_at: me.cooling? ? me.ready_at : nil }
+    { cards: found.map { |c| c.as_seen.except(:place).merge(owner: view.person(owners[c.owner_id]), picked_you: c.picked_you, resting: c.cooling?) }, ready_at: me.cooling? ? me.ready_at : nil }
   end
 
   # Which of my creatures somebody picked and could nest with right now.

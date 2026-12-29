@@ -28,10 +28,11 @@ class Play
     [ first ]
   end
 
-  # Someone with a creature of the same genus if there is one, so the two can match.
+  # Someone with a free, rested creature of the same genus if there is one, so the two can match right away.
   def welcome(genus)
     here = Meadow.new(@me).people.ids
-    who = Player.residents.where(id: here).sort_by { |p| [ p.creatures.exists?(genus:) ? 0 : 1, -p.seen_at.to_f ] }.first or return
+    ready = Creature.free.where(ready_at: [ nil, ..Time.current ])
+    who = Player.residents.where(id: here).sort_by { |p| [ p.creatures.free.count > 1 ? 0 : 1, p.creatures.merge(ready).exists?(genus:) ? 0 : 1, -p.seen_at.to_f ] }.first or return
     Wave.upsert({ from_id: who.id, to_id: @me.id, sent_at: Time.current }, unique_by: %i[from_id to_id])
   end
 
@@ -432,8 +433,11 @@ class Play
     end
   end
 
-  # One they've already met, if they can, so the egg doesn't spoil a hatching.
-  def like(friend) = friend.creatures.select(&:hatched?).then { |l| l.select(&:opened).presence || l }.sample(random: SecureRandom)
+  # One that's out and rested if they can, so the two could match, and never one that would spoil a hatching if there is another.
+  def like(friend)
+    l = friend.creatures.select(&:hatched?)
+    [ l.select { |c| c.free? && !c.cooling? }, l.select(&:opened), l ].find(&:any?)&.sample(random: SecureRandom)
+  end
 
   def parted?(other) = @me.resident? && Parting.recent.exists?(player: other, resident: @me)
 

@@ -14,11 +14,13 @@ const dayOf = (p, now) => Math.floor((now + p.zone * 3600e3) / 864e5);   // its 
 function persona(i) {
   const r = G.rng(hash(`resident ${i}`)), rand = (a, b) => a + r() * (b - a), any = l => l[Math.floor(r() * l.length)];
   let x = r(); const { share, visits, ...pace } = PACES.find(p => (x -= p.share) < 0) || PACES[0];
-  return { i, ...pace, visits: rand(...visits), zone: -Math.floor(rand(5, 9)), up: rand(6, 10), bed: rand(20.5, 24), bold: rand(.35, .95), sociable: rand(.35, 1), fair: rand(.75, 1.05), loves: any(GENERA), dream: any(RARE), room: Math.round(rand(14, 60)) };
+  return { i, ...pace, visits: rand(...visits), zone: -Math.floor(rand(5, 9)), up: rand(6, 10), bed: rand(20.5, 24), bold: rand(.35, .95), sociable: rand(.35, 1), fair: rand(.7, 1), loves: any(GENERA), dream: any(RARE), room: Math.round(rand(14, 60)) };
 }
 
 // Today's appetite for eggs. Some days it doesn't feel like it.
 const eggsToday = (p, now) => { const [lo, hi] = p.eggs; return lo + hash(`eggs ${p.i} ${dayOf(p, now)}`) % (hi - lo + 1); };
+// And the most it says yes to, picks of others included. After that they wait for another day, and it never says no for being tired.
+const most = p => p.eggs[1] + 2;
 // Nobody is pestered: each person has one day in so many when this one may bother them. Worked out, not remembered, so a restart can't forget it (RES-018).
 const theirDay = (p, id, every, now) => (dayOf(p, now) + hash(`${p.i} ${id}`)) % every === 0;
 
@@ -30,4 +32,4 @@ const waking = (p, t, random = Math.random) => { for (let n = 0; n < 200 && !awa
 // When it next sits down to play: spread over the hours it is awake.
 const nextVisit = (p, now, random = Math.random) => waking(p, now + (p.bed - p.up) / p.visits * 3600e3 * (.4 + random() * 1.2), random);
 
-module.exports = { persona, awake, waking, nextVisit, eggsToday, theirDay, dayOf, hourFor, PACES, GENERA };
+module.exports = { persona, awake, waking, nextVisit, eggsToday, most, theirDay, dayOf, hourFor, PACES, GENERA };

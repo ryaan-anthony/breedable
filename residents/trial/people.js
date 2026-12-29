@@ -46,7 +46,7 @@ class Person {
   async swipe(me) {
     for (const mine of me.creatures.filter(c => c.hatched && c.opened && c.place !== 'nest').sort(() => this.random() - .5).slice(0, 2)) {
       const { cards } = await this.api('GET', `creatures/${mine.id}/cards`); this.log.decks.push({ t: this.now(), n: cards.length, first: this.now() - this.start < DAY });
-      for (const c of cards.slice(0, 6)) { const yes = c.picked_you || this.chance(this.is.yes * .6), r = await this.try('POST', `creatures/${mine.id}/picks`, { card_id: c.id, yes }); if (yes && r) this.log.picks.push({ t: this.now(), h: this.id, r: c.owner.id, from: mine.id, to: c.id, rested: !mine.ready_at, back: !!c.picked_you, egg: !!r.egg }); if (r?.egg) break; }
+      for (const c of cards.slice(0, 6)) { const yes = c.picked_you || this.chance(this.is.yes * .6), r = await this.try('POST', `creatures/${mine.id}/picks`, { card_id: c.id, yes }); if (yes && r) this.log.picks.push({ t: this.now(), h: this.id, r: c.owner.id, from: mine.id, to: c.id, rested: !mine.ready_at && !c.resting, back: !!c.picked_you, egg: !!r.egg }); if (r?.egg) break; }
     }
   }
   async ask() {
