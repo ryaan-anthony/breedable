@@ -162,6 +162,6 @@ One line each: date, decision, who, why. Newest last.
 - 2026-12-28: A wave can be ignored, and you can always go back and wave to start again (ENC-046). The camera moves in when groups meet, with everyone at true size (ENC-047). Who: Ryan. Why: TBD (Ryan).
 - 2026-12-28: Waving means you've met; the friends list is for real friends and for residents you swapped or matched with (ENC-043). Who: Claude. Why: Ryan's list filled up within minutes.
 - 2026-12-28: Two real people become friends only by scanning, also inside a grove or after a swap (CIR-002). Who: Claude. Why: keeps every real friendship made in person, as before.
-- 2026-12-28: Residents say yes to at most two eggs a day beyond what they set out to make; later picks wait (RES-017). Who: Claude. Why: in a trial of matching, popular residents got up to 27 offspring in a day.
+- 2026-12-28: Residents say yes to at most two eggs a day beyond what they set out to make; later picks wait (RES-017). Their own picks can still be answered after that, so the most in one day is about eight. Who: Claude. Why: a pick is never lost, and in a trial of matching, popular residents got up to 27 offspring in a day.
 - 2026-12-28: The wait between requests of the same two players is gone (old BRD-005). Who: Claude. Why: a match needs both to pick, and each creature rests after it (BRD-002).
 - 2026-12-28: Existing circles close and their creatures go home when this version starts. Who: Claude. Why: groves are for real friends only, and only testers had circles.
